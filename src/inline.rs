@@ -303,6 +303,11 @@ pub(crate) struct Footnotes<'a> {
 }
 
 impl<'a> Footnotes<'a> {
+    pub(crate) fn clear_references(&mut self) {
+        self.used.clear();
+        self.index.clear();
+    }
+
     /// Records a reference. Returns `(index, occurrence)`, both from 1.
     fn reference(&mut self, label: Cow<'a, str>) -> (u32, u32) {
         let pos = match self.index.get(label.as_ref()) {

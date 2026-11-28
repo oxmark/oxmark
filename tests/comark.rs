@@ -211,3 +211,35 @@ fn frontmatter_requires_an_opening_delimiter_line() {
         }
     }
 }
+
+#[test]
+fn explicit_heading_ids_take_priority_over_generated_ids() {
+    let markdown = "## Notes\n\n> ## Archive {id=\"notes\"}\n\n## Archive\n\nNotes\n-----";
+    assert_eq!(
+        oxmark::to_html(markdown),
+        concat!(
+            "<h2 id=\"notes-1\">Notes</h2>\n",
+            "<blockquote>\n<h2 id=\"notes\">Archive</h2>\n</blockquote>\n",
+            "<h2 id=\"archive\">Archive</h2>\n",
+            "<h2 id=\"notes-2\">Notes</h2>\n",
+        )
+    );
+}
+
+#[test]
+fn reserving_heading_ids_preserves_footnote_order() {
+    let options = Options {
+        footnotes: true,
+        ..Options::default()
+    };
+    let doc = oxmark::parse_with(
+        "Start[^a].\n\n## Notes[^b] here {#notes}\n\n[^a]: first\n[^b]: second",
+        &options,
+    );
+    let labels: Vec<_> = doc
+        .footnotes
+        .iter()
+        .map(|f| (f.label.as_ref(), f.index, f.references))
+        .collect();
+    assert_eq!(labels, [("a", 1, 1), ("b", 2, 1)]);
+}

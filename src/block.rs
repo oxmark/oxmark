@@ -346,6 +346,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             self.finalize(self.tip, self.line_number);
         }
         self.scratch.get_mut().footnotes.defs = std::mem::take(&mut self.footnote_defs);
+        self.reserve_heading_ids();
         let children = self.convert_children(0);
         let footnotes = self.convert_footnotes();
         let mut doc = ast::Document {
@@ -1348,6 +1349,26 @@ impl<'a, 'o> BlockParser<'a, 'o> {
 
     // ----- conversion to the public tree -----
 
+    fn reserve_heading_ids(&self) {
+        if !self.opts.heading_ids || !self.opts.attributes {
+            return;
+        }
+        for node in &self.nodes {
+            if !matches!(node.kind, Kind::Heading(_)) {
+                continue;
+            }
+            let text = node.content.text(self.src).trim_matches(is_ascii_ws_char);
+            if text.ends_with('}') {
+                let (_, attrs) = self.block_inlines(text);
+                if let Some(id) = attrs.get("id") {
+                    self.heading_ids.borrow_mut().reserve(id);
+                }
+            }
+        }
+        // Number footnotes only during the main conversion, in document order.
+        self.scratch.borrow_mut().footnotes.clear_references();
+    }
+
     /// Parses the referenced footnote definitions, including the ones only
     /// referenced from other footnotes.
     fn convert_footnotes(&self) -> Vec<ast::Footnote<'a>> {
@@ -1433,11 +1454,13 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 if self.opts.heading_ids {
                     let mut ids = self.heading_ids.borrow_mut();
                     id = ids
-                        .next(&children, *level, self.opts.nested_heading_ids)
+                        .next(
+                            &children,
+                            *level,
+                            self.opts.nested_heading_ids,
+                            custom.is_some(),
+                        )
                         .map(Cow::Owned);
-                    if let Some(custom) = &custom {
-                        ids.reserve(custom);
-                    }
                 }
                 Block::Heading(ast::Heading {
                     level: *level,
