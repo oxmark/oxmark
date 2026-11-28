@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use crate::tables::{ENTITIES, PUNCTUATION, WHITESPACE};
+use crate::tables::{CASE_FOLD, ENTITIES, PUNCTUATION, WHITESPACE};
 
 pub(crate) fn in_ranges(table: &[(u32, u32)], c: char) -> bool {
     let c = c as u32;
@@ -162,24 +162,31 @@ pub(crate) fn unescape(s: &str) -> Cow<'_, str> {
 /// Normalizes a link label (without its brackets) for reference matching:
 /// trims, collapses internal whitespace and applies Unicode case folding.
 pub(crate) fn normalize_label(label: &str) -> String {
-    let mut collapsed = String::with_capacity(label.len());
+    let mut normalized = String::with_capacity(label.len());
     for word in label
         .split([' ', '\t', '\n', '\r'])
         .filter(|w| !w.is_empty())
     {
-        if !collapsed.is_empty() {
-            collapsed.push(' ');
+        if !normalized.is_empty() {
+            normalized.push(' ');
         }
-        collapsed.push_str(word);
+        if word.is_ascii() {
+            let start = normalized.len();
+            normalized.push_str(word);
+            normalized[start..].make_ascii_lowercase();
+            continue;
+        }
+        for c in word.chars() {
+            if c.is_ascii() {
+                normalized.push(c.to_ascii_lowercase());
+            } else if let Ok(i) = CASE_FOLD.binary_search_by_key(&(c as u32), |&(cp, _)| cp) {
+                normalized.push_str(CASE_FOLD[i].1);
+            } else {
+                normalized.push(c);
+            }
+        }
     }
-    if collapsed.is_ascii() {
-        collapsed.make_ascii_uppercase();
-        collapsed
-    } else {
-        // Lowercasing then uppercasing approximates full case folding
-        // (for example `ẞ` and `SS` both become `SS`).
-        collapsed.to_lowercase().to_uppercase()
-    }
+    normalized
 }
 
 /// Decodes the UTF-8 character ending just before byte `i` of `s`.

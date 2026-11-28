@@ -118,3 +118,20 @@ fn consecutive_crlf_reference_definitions_keep_trailing_content() {
         "<p>See <a href=\"/item/0\">first</a> and <a href=\"/item/2047\">last</a>.</p>\n"
     );
 }
+
+#[test]
+fn reference_labels_use_full_unicode_case_folding() {
+    let markdown = "[ı]: /dotless\n[I]: /ascii\n[Straße]: /street\n[ΟΣ]: /sigma\n\n\
+                    [dotless][ı] [ascii][i] [street][STRASSE] [sigma][ος]";
+    assert_eq!(
+        to_html_with(
+            markdown,
+            &Options::commonmark(),
+            &HtmlOptions::commonmark_trusted()
+        ),
+        concat!(
+            "<p><a href=\"/dotless\">dotless</a> <a href=\"/ascii\">ascii</a> ",
+            "<a href=\"/street\">street</a> <a href=\"/sigma\">sigma</a></p>\n",
+        )
+    );
+}
