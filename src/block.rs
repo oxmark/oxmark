@@ -1071,15 +1071,19 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         let Kind::Component(d) = &mut self.nodes[parent].kind else {
             return;
         };
-        for (key, value) in entries {
-            match value {
-                crate::yaml::Value::String(s) => d.attrs.set(Cow::Owned(key), Cow::Owned(s)),
-                v if key == "class" => d.attrs.set(Cow::Owned(key), Cow::Owned(v.to_json())),
-                v => d
-                    .attrs
-                    .set(Cow::Owned(format!(":{key}")), Cow::Owned(v.to_json())),
+        let mut attrs = std::mem::take(&mut d.attrs.0);
+        attrs.extend(entries.into_iter().map(|(key, value)| {
+            let (name, value) = match value {
+                crate::yaml::Value::String(s) => (key, s),
+                v if key == "class" => (key, v.to_json()),
+                v => (format!(":{key}"), v.to_json()),
+            };
+            ast::Attribute {
+                name: Cow::Owned(name),
+                value: Cow::Owned(value),
             }
-        }
+        }));
+        d.attrs = ast::Attributes::from_list(attrs, true);
     }
 
     fn start_block_quote(&mut self) -> Start {

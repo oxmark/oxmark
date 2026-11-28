@@ -5,6 +5,7 @@
 //! resolve like js-yaml's JSON schema, which Comark uses. Anything else is
 //! an error, and the caller keeps the text as it is.
 
+use std::collections::HashSet;
 use std::fmt::Write;
 
 /// A YAML value.
@@ -237,7 +238,8 @@ impl<'s> Parser<'s> {
     }
 
     fn mapping(&mut self, indent: usize, depth: usize) -> Result<Value> {
-        let mut entries: Vec<(String, Value)> = Vec::new();
+        let mut entries = Vec::new();
+        let mut keys = HashSet::new();
         while let Some(line) = self.peek() {
             if line.indent != indent {
                 if line.indent > indent {
@@ -255,7 +257,7 @@ impl<'s> Parser<'s> {
                 Value::Number(n) => n,
                 _ => return Err(Error),
             };
-            if entries.iter().any(|(k, _)| *k == key) {
+            if !keys.insert(key.clone()) {
                 return Err(Error);
             }
             self.i += 1;

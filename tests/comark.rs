@@ -105,3 +105,33 @@ fn heading_ids_can_be_disabled() {
         "<h1>Title</h1>\n"
     );
 }
+
+#[test]
+fn wide_yaml_props_preserve_order_and_precedence() {
+    use std::fmt::Write;
+
+    let mut input = String::from("::card{.outer title=before}\n---\nclass: inner\ntitle: after\n");
+    for i in 0..2048 {
+        writeln!(input, "key{i}: value{i}").unwrap();
+    }
+    let duplicate = format!("{input}key2047: duplicate\n---\n::");
+    input.push_str("---\n::");
+
+    let doc = oxmark::parse(&input);
+    let [oxmark::ast::Block::Component(card)] = doc.children.as_slice() else {
+        panic!("expected one component");
+    };
+    assert!(card
+        .attrs
+        .iter()
+        .map(|a| a.name.as_ref())
+        .take(4)
+        .eq(["class", "title", "key0", "key1",]));
+    assert_eq!(card.attrs.get("class"), Some("outer inner"));
+    assert_eq!(card.attrs.get("title"), Some("after"));
+    assert_eq!(card.attrs.get("key2047"), Some("value2047"));
+    assert_eq!(
+        oxmark::to_html(&duplicate),
+        "<card class=\"outer\" title=\"before\"></card>\n"
+    );
+}
