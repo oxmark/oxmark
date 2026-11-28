@@ -75,6 +75,52 @@ fn repeated_footnote_references_get_unique_ids() {
 }
 
 #[test]
+fn colliding_footnotes_keep_distinct_targets_and_backlinks() {
+    let html = footnotes(
+        "A[^a] B[^a] C[^a-2] D[^a] E[^é] F[^-e9-].\n\n[^a]: a\n[^a-2]: a-2\n[^é]: accented\n[^-e9-]: literal",
+    );
+
+    for (id, reference, number) in [
+        ("a", "a", 1),
+        ("a", "a.2", 1),
+        ("a-2", "a-2", 2),
+        ("a", "a-3", 1),
+        ("-e9-", "-e9-", 3),
+        ("-e9-:4", "-e9-:4", 4),
+    ] {
+        assert!(
+            html.contains(&format!(
+                "href=\"#fn-{id}\" id=\"fnref-{reference}\">[{number}]"
+            )),
+            "{html}"
+        );
+        assert_eq!(
+            html.matches(&format!("id=\"fnref-{reference}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+    for (id, body) in [
+        ("a", "a"),
+        ("a-2", "a-2"),
+        ("-e9-", "accented"),
+        ("-e9-:4", "literal"),
+    ] {
+        assert!(
+            html.contains(&format!(
+                "<li id=\"fn-{id}\">{body} <a href=\"#fnref-{id}\""
+            )),
+            "{html}"
+        );
+        assert_eq!(
+            html.matches(&format!("id=\"fn-{id}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+}
+
+#[test]
 fn footnotes_in_the_ast() {
     let options = Options {
         footnotes: true,

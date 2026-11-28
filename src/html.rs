@@ -1,6 +1,7 @@
 //! HTML rendering, with sanitizing of raw HTML, URLs and attributes.
 
-use std::{borrow::Cow, collections::HashMap};
+use std::borrow::Cow;
+use std::collections::{HashMap, HashSet};
 
 use crate::ast::{
     Alignment, Attribute, Attributes, Block, CodeBlock, Component, Document, Footnote, HtmlElement,
@@ -134,6 +135,7 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
         frontmatter_src: doc.frontmatter.as_deref(),
         frontmatter: None,
         scopes: Vec::new(),
+        footnote_ids: FootnoteIds::new(&doc.footnotes),
         diagrams: 0,
         #[cfg(feature = "highlight")]
         highlight: options.highlight.as_ref().map(crate::highlight::State::new),
@@ -189,6 +191,7 @@ pub(crate) struct Renderer<'o, 'w> {
     frontmatter: Option<Option<Value>>,
     /// The props of the enclosing components, for `props.x` bindings.
     scopes: Vec<Vec<(String, Value)>>,
+    footnote_ids: FootnoteIds<'w>,
     /// Mermaid diagrams rendered so far, for unique SVG ids.
     #[cfg_attr(not(feature = "mermaid"), allow(dead_code))]
     pub(crate) diagrams: usize,
@@ -576,11 +579,11 @@ impl Renderer<'_, '_> {
         self.push("\n<h2 id=\"footnotes\">Footnotes</h2>\n<ol class=\"footnotes-list\">\n");
         for f in footnotes {
             self.push("<li id=\"fn-");
-            footnote_id(self.out, &f.label);
+            self.footnote_ids.write(self.out, &f.label, 1);
             self.push("\">");
             self.inlines(&f.children);
             self.push(" <a href=\"#fnref-");
-            footnote_id(self.out, &f.label);
+            self.footnote_ids.write(self.out, &f.label, 1);
             self.push("\" class=\"footnote-backref\">\u{21A9}</a></li>\n");
         }
         self.push("</ol>\n</section>\n");
@@ -956,13 +959,9 @@ impl Renderer<'_, '_> {
             }
             Inline::FootnoteReference(r) => {
                 self.push("<sup class=\"footnote-ref\"><a href=\"#fn-");
-                footnote_id(self.out, &r.label);
+                self.footnote_ids.write(self.out, &r.label, 1);
                 self.push("\" id=\"fnref-");
-                footnote_id(self.out, &r.label);
-                if r.occurrence > 1 {
-                    self.push("-");
-                    self.push(itoa(r.occurrence, &mut [0; 10]));
-                }
+                self.footnote_ids.write(self.out, &r.label, r.occurrence);
                 self.push("\">[");
                 self.push(itoa(r.index, &mut [0; 10]));
                 self.push("]</a></sup>");
@@ -1376,9 +1375,51 @@ fn alt_text(out: &mut String, inlines: &[Inline<'_>]) {
     }
 }
 
-/// Writes a footnote label as an id, like Comark: characters other than
-/// ASCII alphanumerics, `_` and `-` become `-<hex code>-`.
-fn footnote_id(out: &mut String, label: &str) {
+/// Reserves first-reference ids before assigning ids for repeated references.
+struct FootnoteIds<'a> {
+    by_label: HashMap<&'a str, String>,
+    first: HashSet<String>,
+}
+
+impl<'a> FootnoteIds<'a> {
+    fn new(footnotes: &'a [Footnote<'_>]) -> Self {
+        let mut by_label = HashMap::with_capacity(footnotes.len());
+        let mut first = HashSet::with_capacity(footnotes.len());
+        for (i, note) in footnotes.iter().enumerate() {
+            let mut id = footnote_id(&note.label);
+            if !first.insert(id.clone()) {
+                // ':' cannot occur in an encoded label.
+                id = format!("{id}:{}", i + 1);
+                first.insert(id.clone());
+            }
+            by_label.insert(note.label.as_ref(), id);
+        }
+        Self { by_label, first }
+    }
+
+    fn write(&self, out: &mut String, label: &str, occurrence: u32) {
+        let id = self.by_label.get(label).map_or_else(
+            || Cow::Owned(footnote_id(label)),
+            |id| Cow::Borrowed(id.as_str()),
+        );
+        if occurrence <= 1 {
+            out.push_str(&id);
+        } else {
+            let candidate = format!("{id}-{occurrence}");
+            if self.first.contains(&candidate) {
+                // Only repeated references can contain '.'.
+                out.push_str(&format!("{id}.{occurrence}"));
+            } else {
+                out.push_str(&candidate);
+            }
+        }
+    }
+}
+
+/// Encodes a footnote label like Comark: characters other than ASCII
+/// alphanumerics, `_` and `-` become `-<hex code>-`.
+fn footnote_id(label: &str) -> String {
+    let mut out = String::with_capacity(label.len());
     for c in label.chars() {
         if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
             out.push(c);
@@ -1388,6 +1429,7 @@ fn footnote_id(out: &mut String, label: &str) {
             out.push('-');
         }
     }
+    out
 }
 
 fn itoa(mut n: u32, buf: &mut [u8; 10]) -> &str {
