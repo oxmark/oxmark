@@ -19,3 +19,8 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test
       - run: cargo test --all-features
+      - name: Verify packaged test fixtures
+        shell: bash
+        run: |
+          package_files=$(cargo package --locked --list)
+          diff -u <(git ls-files tests/fixtures) <(sed -n '/^tests\/fixtures\//p' <<< "$package_files" | LC_ALL=C sort)
