@@ -2004,12 +2004,17 @@ fn kebab_case(name: &str) -> Cow<'_, str> {
 /// `---` and a later line is `---`. Returns the YAML and where the Markdown
 /// starts.
 fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
-    let start = if src.starts_with('\u{FEFF}') { 3 } else { 0 };
-    if !src[start..].starts_with("---") {
-        return None;
-    }
+    let opener = src
+        .strip_prefix('\u{FEFF}')
+        .unwrap_or(src)
+        .strip_prefix("---")?
+        .trim_start_matches([' ', '\t']);
+    let rest = opener
+        .strip_prefix("\r\n")
+        .or_else(|| opener.strip_prefix('\n'))?;
+    let yaml_start = src.len() - rest.len();
     let b = src.as_bytes();
-    let mut from = start;
+    let mut from = yaml_start - 1;
     while let Some(p) = src[from..].find("\n---") {
         let idx = from + p;
         let mut end = idx + 4;
@@ -2025,7 +2030,7 @@ fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
             } else {
                 idx
             };
-            let yaml = src.get(start + 4..yaml_end).unwrap_or("");
+            let yaml = src.get(yaml_start..yaml_end).unwrap_or("");
             if yaml.is_empty() {
                 return None;
             }

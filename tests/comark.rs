@@ -189,3 +189,25 @@ fn soft_breaks_separate_words_around_inline_html() {
         assert_eq!(oxmark::to_html(markdown), expected);
     }
 }
+
+#[test]
+fn frontmatter_requires_an_opening_delimiter_line() {
+    let markdown = "---draft\n\n---\n\nBody";
+    assert!(oxmark::parse(markdown).frontmatter.is_none());
+    assert_eq!(
+        oxmark::to_html(markdown),
+        "<p>---draft</p>\n<hr>\n<p>Body</p>\n"
+    );
+
+    for eol in ["\n", "\r\n"] {
+        for padding in ["", " \t"] {
+            let markdown =
+                format!("\u{FEFF}---{padding}{eol}title: Draft{eol}---{padding}{eol}Body");
+            assert_eq!(
+                oxmark::parse(&markdown).frontmatter.as_deref(),
+                Some("title: Draft")
+            );
+            assert_eq!(oxmark::to_html(&markdown), "<p>Body</p>\n");
+        }
+    }
+}
