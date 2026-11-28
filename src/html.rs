@@ -1200,11 +1200,8 @@ impl<'s> CodeInfo<'s> {
                     if let Some((a, b)) = part.split_once('-') {
                         if let (Some(a), Some(b)) = (parse_int(a), parse_int(b)) {
                             if b.saturating_sub(a) <= 1000 {
-                                let mut i = a;
-                                while i <= b && ci.highlights.len() < 1000 {
-                                    ci.highlights.push(i);
-                                    i += 1;
-                                }
+                                ci.highlights
+                                    .extend((a..=b).take(1000 - ci.highlights.len()));
                             }
                         }
                     } else if let Some(n) = parse_int(part) {
@@ -1567,4 +1564,17 @@ fn tagfilter(out: &mut String, html: &str) {
         }
     }
     out.push_str(&html[last..]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CodeInfo;
+
+    #[test]
+    fn highlight_range_keeps_the_last_representable_line() {
+        let last = u32::MAX;
+        let penultimate = last - 1;
+        let info = format!("rust {{{penultimate}-{last}}}");
+        assert_eq!(CodeInfo::parse(&info).highlights, [penultimate, last]);
+    }
 }
