@@ -289,3 +289,27 @@ fn reserving_heading_ids_preserves_footnote_order() {
         .collect();
     assert_eq!(labels, [("a", 1, 1), ("b", 2, 1)]);
 }
+
+#[test]
+fn comment_markup_requires_a_literal_opening_delimiter() {
+    for markdown in [
+        r"\<!-- example -->",
+        "&lt;!-- example --&gt;",
+        "<&#33;-- example -->",
+        r"<\!-- example -->",
+    ] {
+        assert_eq!(oxmark::to_html(markdown), "<p>&lt;!-- example --&gt;</p>\n");
+    }
+    assert_eq!(
+        oxmark::to_html("&lt;!-- kept <em>inside</em> -->"),
+        "<p>&lt;!-- kept <em>inside</em> --&gt;</p>\n",
+    );
+    assert_eq!(
+        oxmark::to_html("Before <!-- actual --> after"),
+        "<p>Before <!-- actual --> after</p>\n",
+    );
+    assert_eq!(
+        oxmark::to_html("Before\n<!-- first\n\nsecond -->"),
+        "<p>Before\n</p>\n<!--\n\n first\n\nsecond \n\n-->\n",
+    );
+}

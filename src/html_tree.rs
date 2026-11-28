@@ -124,7 +124,6 @@ fn block_has_html(block: &Block<'_>) -> bool {
 fn inlines_have_html(inlines: &[Inline<'_>]) -> bool {
     inlines.iter().any(|i| match i {
         Inline::Html(_) => true,
-        Inline::Text(t) => t.starts_with("<!--"),
         Inline::Emphasis(e) | Inline::Strong(e) | Inline::Strikethrough(e) | Inline::Span(e) => {
             inlines_have_html(&e.children)
         }
@@ -312,7 +311,7 @@ impl<'a> Walk<'a> {
                 if t.is_empty() {
                     return Out::None;
                 }
-                if let Some(out) = self.comment_tag(&t) {
+                if let Some(out) = self.comment_tag(&t, false) {
                     return out;
                 }
                 Inline::Text(t)
@@ -347,7 +346,7 @@ impl<'a> Walk<'a> {
     fn html(&mut self, raw: Cow<'a, str>) -> Out<'a> {
         match parse_tag(&raw) {
             Tag::Comment(range) => Out::One(Item::Comment(sub(&raw, range))),
-            Tag::Other => match self.comment_tag(&raw) {
+            Tag::Other => match self.comment_tag(&raw, true) {
                 Some(out) => out,
                 None => Out::One(Item::Comment(raw)),
             },
@@ -400,11 +399,15 @@ impl<'a> Walk<'a> {
         }
     }
 
-    /// `<!--` and `-->` met as text or as an unfinished tag, when blank lines
-    /// split a comment: the same stack as elements, with no tag.
-    fn comment_tag(&mut self, content: &Cow<'a, str>) -> Option<Out<'a>> {
+    /// An unfinished raw HTML comment uses a frame across paragraphs.
+    fn comment_tag(&mut self, content: &Cow<'a, str>, raw: bool) -> Option<Out<'a>> {
+        let inside_comment = matches!(self.stack.last(), Some(Frame { tag: None, .. }));
+        let opens_comment = raw && content.starts_with("<!--");
+        if !inside_comment && !opens_comment {
+            return None;
+        }
         let end = content.find("-->");
-        if let (Some(i), Some(Frame { tag: None, .. })) = (end, self.stack.last()) {
+        if let Some(i) = end.filter(|_| inside_comment) {
             if i > 0 {
                 let text = Item::Inline(Inline::Text(sub(content, 0..i)));
                 let free = self.deliver_inline(Out::One(text));
@@ -413,7 +416,7 @@ impl<'a> Walk<'a> {
             let frame = self.stack.pop().unwrap();
             return Some(Out::One(frame_item(frame)));
         }
-        if !content.starts_with("<!--") {
+        if !opens_comment {
             return None;
         }
         match end {
@@ -953,7 +956,11 @@ fn raw_closer(b: &[u8], from: usize, name: &str) -> Option<(usize, usize)> {
 fn push_text<'a>(out: &mut Vec<Inline<'a>>, text: Cow<'a, str>, verbatim: bool) {
     let text = if verbatim { text } else { literal_text(text) };
     if !text.is_empty() {
-        out.push(Inline::Text(text));
+        if !verbatim && text.starts_with("<!--") {
+            out.push(Inline::Html(text));
+        } else {
+            out.push(Inline::Text(text));
+        }
     }
 }
 
