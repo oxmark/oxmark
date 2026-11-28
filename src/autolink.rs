@@ -120,21 +120,21 @@ fn domain(b: &[u8], i: usize) -> Option<usize> {
 /// Extends a link over its path, then trims trailing punctuation.
 fn path(b: &[u8], start: usize, domain_end: usize) -> usize {
     let mut end = domain_end;
+    let (mut open, mut close) = (0, 0);
     while end < b.len() && !matches!(b[end], b' ' | b'\t' | b'\n' | b'\r' | b'<') {
+        match b[end] {
+            b'(' => open += 1,
+            b')' => close += 1,
+            _ => {}
+        }
         end += 1;
     }
     loop {
         match b[end - 1] {
             b'?' | b'!' | b'.' | b',' | b':' | b'*' | b'_' | b'~' => end -= 1,
-            b')' => {
-                let s = &b[start..end];
-                let open = s.iter().filter(|&&c| c == b'(').count();
-                let close = s.iter().filter(|&&c| c == b')').count();
-                if close > open {
-                    end -= 1;
-                } else {
-                    break;
-                }
+            b')' if close > open => {
+                close -= 1;
+                end -= 1;
             }
             b';' => {
                 let mut k = end - 1;
@@ -212,4 +212,16 @@ fn email(b: &[u8], at: usize, done: usize) -> Option<(usize, usize)> {
         return None;
     }
     Some((start, end))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn trims_autolink_suffix_but_keeps_balanced_parentheses() {
+        let input = "(https://example.org/wiki/Act_(play)))!";
+        assert_eq!(
+            crate::to_html(input),
+            "<p>(<a href=\"https://example.org/wiki/Act_(play)\">https://example.org/wiki/Act_(play)</a>))!</p>\n"
+        );
+    }
 }
