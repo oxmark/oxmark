@@ -175,3 +175,53 @@ fn mermaid_component_preserves_template_attribute_precedence() {
     );
     assert_eq!(out, "<mermaid class=\"wide\" theme-dark=\"dark\" title=\"Flow\" theme=\"forest\" content=\"graph TD\n\"></mermaid>\n");
 }
+
+#[cfg(feature = "highlight")]
+#[test]
+fn pre_styles_use_the_resolved_themes() {
+    let mut hl = highlighter();
+    for (default, json) in [
+        (
+            oxmark::DEFAULT_LIGHT_THEME,
+            include_str!("fixtures/shiki/themes/github-light.json"),
+        ),
+        (
+            oxmark::DEFAULT_DARK_THEME,
+            include_str!("fixtures/shiki/themes/github-dark.json"),
+        ),
+    ] {
+        let mut theme: Value = serde_json::from_str(json).unwrap();
+        theme["name"] = default.into();
+        hl.load_theme_json(&theme.to_string()).unwrap();
+    }
+
+    for (light, dark, style) in [
+        (
+            None,
+            Some("github-dark"),
+            "background-color:#24292e;color:#e1e4e8",
+        ),
+        (
+            Some("github-dark"),
+            Some("github-dark"),
+            "background-color:#24292e;color:#e1e4e8",
+        ),
+        (
+            None,
+            None,
+            "background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8",
+        ),
+    ] {
+        let mut highlight = oxmark::Highlight::new(&hl);
+        highlight.light = light;
+        highlight.dark = dark;
+        highlight.pre_styles = true;
+        let html = HtmlOptions {
+            highlight: Some(highlight),
+            ..HtmlOptions::default()
+        };
+        let out = to_html_with("```ts\nlet a\n```\n", &Options::default(), &html);
+        let (pre, _) = out.split_once('>').unwrap();
+        assert!(pre.ends_with(&format!(" style=\"{style}\"")), "{pre}");
+    }
+}
