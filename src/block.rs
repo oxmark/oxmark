@@ -546,28 +546,27 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     }
 
     /// Parses link reference definitions at the start of a paragraph.
-    /// Returns whether at least one was found.
-    fn parse_reference_defs(&mut self, idx: usize) -> bool {
-        let mut found = false;
-        loop {
-            let text = self.nodes[idx].content.text(self.src);
-            if !text.starts_with('[') {
-                break;
-            }
+    fn parse_reference_defs(&mut self, idx: usize) {
+        let content = &mut self.nodes[idx].content;
+        let text = content.text(self.src);
+        let mut consumed = 0;
+        while text[consumed..].starts_with('[') {
+            let rest = &text[consumed..];
             let mut n = 0;
             if self.opts.footnotes {
-                n = inline::parse_footnote_def(self.src, text, &mut self.footnote_defs);
+                n = inline::parse_footnote_def(self.src, rest, &mut self.footnote_defs);
             }
             if n == 0 {
-                n = inline::parse_reference(self.src, text, &mut self.refs);
+                n = inline::parse_reference(self.src, rest, &mut self.refs);
             }
             if n == 0 {
                 break;
             }
-            self.nodes[idx].content.consume(n);
-            found = true;
+            consumed += n;
         }
-        found
+        if consumed != 0 {
+            content.consume(consumed);
+        }
     }
 
     // ----- line processing -----

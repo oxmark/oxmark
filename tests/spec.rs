@@ -99,3 +99,22 @@ fn gfm_extensions() {
     );
     let _ = run;
 }
+
+#[test]
+fn consecutive_crlf_reference_definitions_keep_trailing_content() {
+    use std::fmt::Write;
+
+    let mut markdown = String::new();
+    for n in 0..2_048 {
+        write!(markdown, "[ref-{n}]: /item/{n}\r\n").unwrap();
+    }
+    markdown.push_str("See [first][ref-0] and [last][ref-2047].");
+    assert_eq!(
+        to_html_with(
+            &markdown,
+            &Options::commonmark(),
+            &HtmlOptions::commonmark_trusted()
+        ),
+        "<p>See <a href=\"/item/0\">first</a> and <a href=\"/item/2047\">last</a>.</p>\n"
+    );
+}
