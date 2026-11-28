@@ -1,5 +1,7 @@
 //! HTML rendering, with sanitizing of raw HTML, URLs and attributes.
 
+use std::{borrow::Cow, collections::HashMap};
+
 use crate::ast::{
     Alignment, Attribute, Attributes, Block, CodeBlock, Component, Document, Footnote, HtmlElement,
     Inline, Link, List, ListItem, ListKind, Node,
@@ -282,104 +284,126 @@ impl Renderer<'_, '_> {
             }
             return;
         }
-        let mut merged: Vec<(&str, std::borrow::Cow<'_, str>)> = Vec::with_capacity(count);
-        let all = extra.iter().copied().chain(
-            lists
-                .iter()
-                .flat_map(|l| l.iter().map(|a| (&*a.name, &*a.value))),
-        );
-        let mut index: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-        for (name, value) in all {
-            let found = if count <= 16 {
-                merged.iter().position(|(n, _)| *n == name)
-            } else {
-                index.get(name).copied()
-            };
-            if found.is_none() && count > 16 {
-                index.insert(name, merged.len());
-            }
-            match found.map(|i| &mut merged[i]) {
-                Some((_, v)) if name == "class" => {
-                    let v = v.to_mut();
-                    v.push(' ');
-                    v.push_str(value);
-                }
-                Some((_, v)) => *v = std::borrow::Cow::Borrowed(value),
-                None => merged.push((name, std::borrow::Cow::Borrowed(value))),
-            }
+        for (name, value) in merge_attrs(extra, lists, count, true, |_| true) {
+            self.attr(name, &value);
         }
-        for (name, value) in &merged {
+    }
+
+    /// Writes authored attributes between generated attributes, skipping
+    /// consumed props and attributes already owned by the renderer.
+    pub(crate) fn plugin_attrs(
+        &mut self,
+        before: &[Attr<'_>],
+        lists: &[&Attributes<'_>],
+        consumed: &[&str],
+        after: &[Attr<'_>],
+    ) {
+        let count = lists.iter().map(|l| l.0.len()).sum();
+        let include = |name: &str| {
+            !consumed.contains(&name)
+                && !before
+                    .iter()
+                    .chain(after)
+                    .any(|(key, _)| is_html_attr(name, key))
+        };
+        for &(name, value) in before {
+            self.attr(name, value);
+        }
+        for (name, value) in merge_attrs(&[], lists, count, false, include) {
+            self.attr(name, &value);
+        }
+        for &(name, value) in after {
             self.attr(name, value);
         }
     }
 
-    /// Opens a tag whose `class` is set by the renderer, like Comark's
-    /// plugins do: `own` attributes first, then `lists` (where a user class
-    /// gives its position to the class, written `"{class} . {user}"`), then
-    /// `after`.
-    #[cfg_attr(not(feature = "highlight"), allow(dead_code))]
+    /// Opens a highlighted tag. An author class gives the generated class its
+    /// position and follows it with Comark's ` . ` separator.
+    #[cfg(feature = "highlight")]
     pub(crate) fn open_tag_with_class(
         &mut self,
         tag: &str,
         own: &[Attr<'_>],
         lists: &[&Attributes<'_>],
         class: &str,
-        after: &[Attr<'_>],
+        style: Option<&str>,
     ) {
-        use std::borrow::Cow;
-        let count = own.len() + lists.iter().map(|l| l.0.len()).sum::<usize>() + 1;
-        let mut merged: Vec<(&str, Cow<'_, str>)> = Vec::with_capacity(count + after.len());
-        merged.extend(own.iter().map(|&(n, v)| (n, Cow::Borrowed(v))));
-        let mut user: Option<(usize, String)> = None;
-        for list in lists {
-            for a in list.iter() {
-                let (name, value) = (&*a.name, &*a.value);
-                if name == "class" {
-                    match &mut user {
-                        Some((_, c)) => {
-                            c.push(' ');
-                            c.push_str(value);
-                        }
-                        None => {
-                            user = Some((merged.len(), value.to_owned()));
-                            merged.push(("class", Cow::Borrowed("")));
-                        }
-                    }
-                } else if let Some(i) = merged.iter().position(|(n, _)| *n == name) {
-                    merged[i].1 = Cow::Borrowed(value);
-                } else {
-                    merged.push((name, Cow::Borrowed(value)));
-                }
-            }
-        }
-        let value = match &user {
-            Some((_, u)) if !u.trim().is_empty() => format!("{class} . {}", u.trim()),
-            _ => class.to_owned(),
-        };
-        match user {
-            Some((i, _)) => merged[i].1 = Cow::Owned(value),
-            None => merged.push(("class", Cow::Owned(value))),
-        }
-        merged.extend(after.iter().map(|&(n, v)| (n, Cow::Borrowed(v))));
+        let count = own.len() + lists.iter().map(|l| l.0.len()).sum::<usize>();
+        let mut class_written = false;
+        let style = style.filter(|v| !self.opts.sanitize || is_safe_attr("style", v));
+        let mut style_written = false;
         self.push("<");
         self.push(tag);
-        for (name, value) in &merged {
-            self.attr(name, value);
+        for (name, value) in merge_attrs(own, lists, count, true, |_| true) {
+            if is_html_attr(name, "class") {
+                if !class_written {
+                    if let Some(author) = self.plugin_attr_value(name, &value) {
+                        let user = author.trim();
+                        if user.is_empty() {
+                            self.attr("class", class);
+                        } else {
+                            self.attr("class", &format!("{class} . {user}"));
+                        }
+                        class_written = true;
+                    }
+                }
+            } else if let Some(generated) = style.filter(|_| is_html_attr(name, "style")) {
+                if !style_written {
+                    if let Some(author) = self.plugin_attr_value(name, &value) {
+                        let mut combined = String::from(generated);
+                        if !combined.is_empty() && !author.is_empty() {
+                            combined.push(';');
+                        }
+                        combined.push_str(&author);
+                        self.attr("style", &combined);
+                        style_written = true;
+                    }
+                }
+            } else {
+                self.attr(name, &value);
+            }
+        }
+        if !class_written {
+            self.attr("class", class);
+        }
+        if let Some(style) = style.filter(|_| !style_written) {
+            self.attr("style", style);
         }
         self.push(">");
     }
 
+    #[cfg(feature = "highlight")]
+    fn plugin_attr_value<'a>(&mut self, name: &str, value: &'a str) -> Option<Cow<'a, str>> {
+        let (name, value) = match self.resolve_attr(name, value) {
+            Some((_, None)) => return None,
+            Some((key, Some(value))) => (key, value),
+            None => (name, Cow::Borrowed(value)),
+        };
+        (!self.opts.sanitize || is_safe_attr(name, &value)).then_some(value)
+    }
+
+    /// A resolved binding has a name and an optional rendered value.
+    fn resolve_attr<'a>(
+        &mut self,
+        name: &'a str,
+        value: &str,
+    ) -> Option<(&'a str, Option<Cow<'static, str>>)> {
+        let key = name.strip_prefix(':')?;
+        let value = match self.resolve(value)? {
+            Value::Bool(true) => Some(Cow::Borrowed("true")),
+            Value::Bool(false) | Value::Null => None,
+            Value::String(s) | Value::Number(s) => Some(Cow::Owned(s)),
+            v => Some(Cow::Owned(v.to_json())),
+        };
+        Some((key, value))
+    }
+
     pub(crate) fn attr(&mut self, name: &str, value: &str) {
-        if let Some(key) = name.strip_prefix(':') {
-            if let Some(v) = self.resolve(value) {
-                match v {
-                    Value::Bool(true) => self.attr(key, "true"),
-                    Value::Bool(false) | Value::Null => {}
-                    Value::String(s) | Value::Number(s) => self.attr(key, &s),
-                    v => self.attr(key, &v.to_json()),
-                }
-                return;
+        if let Some((key, value)) = self.resolve_attr(name, value) {
+            if let Some(value) = value {
+                self.attr(key, &value);
             }
+            return;
         }
         let key = name.strip_prefix(':').unwrap_or(name);
         if !is_safe_attr_name(key) || (name == "id" && value.is_empty()) {
@@ -925,7 +949,7 @@ impl Renderer<'_, '_> {
                 self.url(&link.url, false);
                 self.push("\"");
                 self.title(link);
-                self.attrs("a", &[], &[&link.attrs]);
+                self.link_attrs(link, false);
                 self.push(">");
                 self.inlines(&link.children);
                 self.push("</a>");
@@ -952,7 +976,7 @@ impl Renderer<'_, '_> {
                     self.push(" alt=\"");
                     alt_text(self.out, &link.children);
                     self.push("\"");
-                    self.attrs("img", &[], &[&link.attrs]);
+                    self.link_attrs(link, true);
                     self.push(">");
                 } else {
                     self.push(" alt=\"");
@@ -968,6 +992,19 @@ impl Renderer<'_, '_> {
     fn url(&mut self, url: &str, image: bool) {
         if self.opts.dangerous_urls || is_safe_url(url, image) {
             escape_href(self.out, url);
+        }
+    }
+
+    fn link_attrs(&mut self, link: &Link<'_>, image: bool) {
+        let reserved: &[_] = if image { &["src", "alt"] } else { &["href"] };
+        for attr in link.attrs.iter() {
+            let name = &attr.name;
+            if reserved.iter().any(|key| is_html_attr(name, key))
+                || (!link.title.is_empty() && is_html_attr(name, "title"))
+            {
+                continue;
+            }
+            self.attr(name, &attr.value);
         }
     }
 
@@ -996,6 +1033,49 @@ fn significant<'n, 'a>(nodes: &'n [Node<'a>]) -> Option<&'n Node<'a>> {
         }
     }
     found
+}
+
+fn merge_attrs<'a>(
+    extra: &[Attr<'a>],
+    lists: &[&'a Attributes<'_>],
+    count: usize,
+    join_classes: bool,
+    include: impl Fn(&str) -> bool,
+) -> Vec<(&'a str, Cow<'a, str>)> {
+    let mut merged: Vec<(&str, Cow<'_, str>)> = Vec::with_capacity(count);
+    let all = extra.iter().copied().chain(
+        lists
+            .iter()
+            .flat_map(|l| l.iter().map(|a| (&*a.name, &*a.value))),
+    );
+    let mut index = HashMap::new();
+    for (name, value) in all.filter(|(name, _)| include(name)) {
+        let found = if count <= 16 {
+            merged.iter().position(|(n, _)| *n == name)
+        } else {
+            index.get(name).copied()
+        };
+        if found.is_none() && count > 16 {
+            index.insert(name, merged.len());
+        }
+        match found.map(|i| &mut merged[i]) {
+            Some((_, v)) if join_classes && name == "class" => {
+                let v = v.to_mut();
+                v.push(' ');
+                v.push_str(value);
+            }
+            Some((_, v)) => *v = Cow::Borrowed(value),
+            None => merged.push((name, Cow::Borrowed(value))),
+        }
+    }
+    merged
+}
+
+/// Renderer bindings strip one colon, and HTML attribute names ignore case.
+fn is_html_attr(name: &str, key: &str) -> bool {
+    name.strip_prefix(':')
+        .unwrap_or(name)
+        .eq_ignore_ascii_case(key)
 }
 
 fn no_dupes<'s>(mut names: impl Iterator<Item = &'s str>) -> bool {

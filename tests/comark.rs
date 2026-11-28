@@ -135,3 +135,21 @@ fn wide_yaml_props_preserve_order_and_precedence() {
         "<card class=\"outer\" title=\"before\"></card>\n"
     );
 }
+
+#[test]
+fn markdown_link_and_image_keep_their_builtin_attributes() {
+    let md = concat!(
+        "[link](/url \"Link title\"){HREF=/other :title=author .link}\n\n",
+        "![label](/image \"Image title\"){SRC=/other :alt=author title=author .image}\n\n",
+        "[link](/url){title=author}\n",
+    );
+    let html = oxmark::to_html(md);
+    assert_eq!(
+        html,
+        concat!(
+            "<p><a href=\"/url\" title=\"Link title\" class=\"link\">link</a></p>\n",
+            "<p><img src=\"/image\" title=\"Image title\" alt=\"label\" class=\"image\"></p>\n",
+            "<p><a href=\"/url\" title=\"author\">link</a></p>\n",
+        ),
+    );
+}

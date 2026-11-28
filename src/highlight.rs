@@ -192,10 +192,7 @@ pub(crate) fn code_block(
     };
     class.push_str(&state.dark_class);
     let pre_style = state.pre_style.take();
-    match &pre_style {
-        Some(style) => r.open_tag_with_class("pre", own, extra, &class, &[("style", style)]),
-        None => r.open_tag_with_class("pre", own, extra, &class, &[]),
-    }
+    r.open_tag_with_class("pre", own, extra, &class, pre_style.as_deref());
     if let Some(state) = r.highlight.as_mut() {
         state.pre_style = pre_style;
     }
@@ -253,7 +250,7 @@ pub(crate) fn inline_code(r: &mut Renderer<'_, '_>, code: &Code<'_>) -> bool {
         return false;
     };
     let class = format!("shiki {}{}", result.theme_name, state.dark_class);
-    r.open_tag_with_class("code", &[], &[&code.attrs], &class, &[]);
+    r.open_tag_with_class("code", &[], &[&code.attrs], &class, None);
     let mut empty = true;
     for (i, line) in result.tokens.iter().enumerate() {
         if i > 0 {
