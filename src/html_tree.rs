@@ -188,7 +188,7 @@ impl<'a> Walk<'a> {
     fn paragraph(&mut self, attrs: Attributes<'a>, inlines: Vec<Inline<'a>>) -> (Out<'a>, bool) {
         let starts_with_html = matches!(inlines.first(), Some(Inline::Html(_)));
         let depth_before = self.stack.len();
-        let mut children = self.inlines(inlines, true);
+        let mut children = self.inlines(inlines, true, starts_with_html);
         // An HTML root that started before this paragraph was closed in it.
         if depth_before > 0 && self.stack.is_empty() {
             if children.len() == 1 && is_array(&children[0]) {
@@ -204,6 +204,14 @@ impl<'a> Walk<'a> {
             }
             let sibling = !children.is_empty();
             return (fragment(children), sibling);
+        }
+        if starts_with_html
+            && children
+                .iter()
+                .all(|c| matches!(c, Item::Element(_) | Item::Inline(Inline::SoftBreak)))
+            && children.iter().any(|c| !is_inlineish(c))
+        {
+            children.retain(|c| !matches!(c, Item::Inline(Inline::SoftBreak)));
         }
         if children.is_empty() {
             return (Out::None, false);
@@ -228,14 +236,24 @@ impl<'a> Walk<'a> {
 
     /// Comark's `processInline`. With `nest`, free nodes go into the open
     /// frame; otherwise only the frames opened in this run receive them.
-    fn inlines(&mut self, inlines: Vec<Inline<'a>>, nest: bool) -> Vec<Item<'a>> {
+    fn inlines(
+        &mut self,
+        inlines: Vec<Inline<'a>>,
+        nest: bool,
+        starts_with_html: bool,
+    ) -> Vec<Item<'a>> {
         let depth = self.stack.len();
         let mut nodes = Vec::with_capacity(inlines.len());
-        let mut after_html = false;
-        for inline in inlines {
-            let is_html = matches!(inline, Inline::Html(_));
-            let out = self.inline(inline, after_html);
-            after_html = is_html;
+        let mut inlines = inlines.into_iter().peekable();
+        while let Some(inline) = inlines.next() {
+            if matches!(inline, Inline::SoftBreak)
+                && self.stack.last().is_some_and(|frame| {
+                    block_line_boundary(frame, starts_with_html, inlines.peek())
+                })
+            {
+                continue;
+            }
+            let out = self.inline(inline);
             let out = if nest || self.stack.len() > depth {
                 self.deliver_inline(out)
             } else {
@@ -250,7 +268,7 @@ impl<'a> Walk<'a> {
     /// at its end.
     fn inline_children(&mut self, inlines: Vec<Inline<'a>>) -> Vec<Inline<'a>> {
         let depth = self.stack.len();
-        let mut items = self.inlines(inlines, false);
+        let mut items = self.inlines(inlines, false, false);
         self.close_frames(&mut items, depth, false);
         into_inlines(items)
     }
@@ -259,7 +277,7 @@ impl<'a> Walk<'a> {
     fn scoped_inlines(&mut self, inlines: Vec<Inline<'a>>) -> Vec<Inline<'a>> {
         let outer = mem::take(&mut self.stack);
         self.outer_depth += outer.len();
-        let mut items = self.inlines(inlines, true);
+        let mut items = self.inlines(inlines, true, false);
         self.close_frames(&mut items, 0, true);
         self.outer_depth -= outer.len();
         self.stack = outer;
@@ -288,7 +306,7 @@ impl<'a> Walk<'a> {
         into_blocks(items)
     }
 
-    fn inline(&mut self, inline: Inline<'a>, after_html: bool) -> Out<'a> {
+    fn inline(&mut self, inline: Inline<'a>) -> Out<'a> {
         let inline = match inline {
             Inline::Text(t) => {
                 if t.is_empty() {
@@ -299,8 +317,6 @@ impl<'a> Walk<'a> {
                 }
                 Inline::Text(t)
             }
-            // Line breaks inside open HTML separate content, they are not text.
-            Inline::SoftBreak if !self.stack.is_empty() || after_html => return Out::None,
             Inline::Html(raw) => return self.html(raw),
             Inline::Emphasis(e) => Inline::Emphasis(self.element(e)),
             Inline::Strong(e) => Inline::Strong(self.element(e)),
@@ -597,6 +613,38 @@ fn tag_of<'s>(item: &'s Item<'_>) -> Option<&'s str> {
         },
         Item::Block(_) => "div",
     })
+}
+
+/// Drop line boundaries around block tags, preserving text within a paragraph.
+fn block_line_boundary(
+    frame: &Frame<'_>,
+    starts_with_html: bool,
+    next: Option<&Inline<'_>>,
+) -> bool {
+    let Some(tag) = frame.tag.as_deref() else {
+        return true;
+    };
+    if !(frame.block || starts_with_html && !INLINE_TAGS.contains(&tag)) {
+        return false;
+    }
+
+    let previous = if frame.block {
+        frame.pending.last()
+    } else {
+        frame.children.last()
+    };
+    !previous.is_some_and(is_inlineish)
+        || next.is_none_or(|next| match next {
+            Inline::Html(raw) => {
+                let tag = match parse_tag(raw) {
+                    Tag::Open { name, .. } => &raw[name],
+                    Tag::Close(name) => name,
+                    Tag::Comment(_) | Tag::Other => return false,
+                };
+                !INLINE_TAGS.iter().any(|t| t.eq_ignore_ascii_case(tag))
+            }
+            _ => false,
+        })
 }
 
 fn is_inlineish(item: &Item<'_>) -> bool {

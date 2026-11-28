@@ -153,3 +153,39 @@ fn markdown_link_and_image_keep_their_builtin_attributes() {
         ),
     );
 }
+
+#[test]
+fn soft_breaks_separate_words_around_inline_html() {
+    for (markdown, expected) in [
+        (
+            "Hello <em>kind</em>\nworld",
+            "<p>Hello <em>kind</em>\nworld</p>\n",
+        ),
+        (
+            "<em>kind\nworld</em> today",
+            "<p><em>kind\nworld</em> today</p>\n",
+        ),
+        (
+            "<mark>kind</mark>\nworld",
+            "<p><mark>kind</mark>\nworld</p>\n",
+        ),
+        (
+            "<mark>kind\nworld</mark> today",
+            "<p><mark>kind\nworld</mark> today</p>\n",
+        ),
+        (
+            "<div>\n\nHello <em>kind</em>\nworld\n\n</div>",
+            "<div>Hello <em>kind</em>\nworld</div>\n",
+        ),
+        (
+            "<div>\nHello **world**\n</div>",
+            "<div>Hello <strong>world</strong></div>\n",
+        ),
+        (
+            "<div>first</div>\n<div>second</div>",
+            "<div>first</div>\n<div>second</div>\n",
+        ),
+    ] {
+        assert_eq!(oxmark::to_html(markdown), expected);
+    }
+}
