@@ -789,7 +789,8 @@ impl Renderer<'_, '_> {
     /// Whether a component must not be rendered at all.
     fn blocked(&self, name: &str, attrs: &Attributes<'_>) -> bool {
         self.opts.sanitize
-            && (is_blocked_tag(name)
+            && (!is_safe_tag_name(name)
+                || is_blocked_tag(name)
                 || ["as", "is", ":as", ":is"]
                     .iter()
                     .filter_map(|k| attrs.get(k))
@@ -1008,6 +1009,17 @@ fn no_dupes<'s>(mut names: impl Iterator<Item = &'s str>) -> bool {
         n += 1;
         true
     })
+}
+
+/// A dynamic tag must serialize as one HTML tag name.
+fn is_safe_tag_name(name: &str) -> bool {
+    let Some((first, rest)) = name.as_bytes().split_first() else {
+        return false;
+    };
+    first.is_ascii_alphabetic()
+        && rest
+            .iter()
+            .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b':' | b'$'))
 }
 
 fn is_blocked_tag(tag: &str) -> bool {

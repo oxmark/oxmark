@@ -386,3 +386,43 @@ fn trusted_mode_keeps_components() {
         "<a href=\"javascript:b\" onclick=\"c\">x</a>\n"
     );
 }
+
+#[test]
+fn edited_trees_require_valid_dynamic_tag_names() {
+    use oxmark::ast::{Block, Inline};
+    use oxmark::{parse, render_html};
+
+    let options = HtmlOptions::default();
+    for input in [
+        "<div>block</div>",
+        "before <small>inline</small> after",
+        "::notice-box\nblock\n::",
+        "before :notice[inline] after",
+    ] {
+        let mut doc = parse(input);
+        let expected = render_html(&doc, &options);
+        let name = match &mut doc.children[0] {
+            Block::HtmlElement(element) => &mut element.tag,
+            Block::Component(component) => &mut component.name,
+            Block::Paragraph(paragraph) => paragraph
+                .children
+                .iter_mut()
+                .find_map(|child| match child {
+                    Inline::HtmlElement(element) => Some(&mut element.tag),
+                    Inline::Component(component) => Some(&mut component.name),
+                    _ => None,
+                })
+                .expect("expected an inline element or component"),
+            other => panic!("expected a dynamic tag, got {other:?}"),
+        };
+        assert!(expected.contains(&format!("<{name}>")), "{expected:?}");
+        *name = "invalid name".into();
+        let rendered = render_html(&doc, &options);
+        assert!(
+            !rendered.contains("invalid")
+                && !rendered.contains("inline")
+                && !rendered.contains("block"),
+            "{rendered:?}"
+        );
+    }
+}
