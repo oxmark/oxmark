@@ -166,6 +166,12 @@ pub fn parse(input: &str) -> Document<'_> {
 
 /// Parses Markdown.
 pub fn parse_with<'a>(input: &'a str, options: &Options) -> Document<'a> {
+    if input.is_empty() {
+        return Document::default();
+    }
+    if let Some(doc) = block::parse_short_paragraph(input, options) {
+        return doc;
+    }
     if input.as_bytes().contains(&0) {
         // U+0000 is replaced for security reasons, as required by the spec.
         let cleaned = input.replace('\0', "\u{FFFD}");

@@ -61,7 +61,10 @@ fn split<'a>(text: Cow<'a, str>, out: &mut Vec<Inline<'a>>) {
         let url = if prefix.is_empty() {
             label.clone()
         } else {
-            Cow::Owned(format!("{prefix}{label}"))
+            let mut url = String::with_capacity(prefix.len() + label.len());
+            url.push_str(prefix);
+            url.push_str(&label);
+            Cow::Owned(url)
         };
         out.push(Inline::Link(Link {
             url,
@@ -73,7 +76,9 @@ fn split<'a>(text: Cow<'a, str>, out: &mut Vec<Inline<'a>>) {
         done = end;
         i = end;
     }
-    if done < b.len() {
+    if done == 0 {
+        out.push(Inline::Text(text));
+    } else if done < b.len() {
         out.push(Inline::Text(sub(&text, done, b.len())));
     }
 }
@@ -103,14 +108,13 @@ fn domain(b: &[u8], i: usize) -> Option<usize> {
     while end > i && b[end - 1] == b'.' {
         end -= 1;
     }
-    let d = &b[i..end];
-    let segments: Vec<&[u8]> = d.split(|&c| c == b'.').collect();
-    if segments.len() < 2 || segments.iter().any(|s| s.is_empty()) {
-        return None;
-    }
-    if segments[segments.len() - 2..]
+    let mut segments = b[i..end].rsplit(|&c| c == b'.');
+    let last = segments.next()?;
+    let penultimate = segments.next()?;
+    if [last, penultimate]
         .iter()
-        .any(|s| s.contains(&b'_'))
+        .any(|s| s.is_empty() || s.contains(&b'_'))
+        || segments.any(<[u8]>::is_empty)
     {
         return None;
     }
@@ -163,7 +167,9 @@ fn www(b: &[u8], i: usize) -> Option<usize> {
     let d = domain(b, i)?;
     let end = path(b, i, d);
     // The trimmed link must still hold a valid domain.
-    domain(&b[..end], i)?;
+    if end < d {
+        domain(&b[..end], i)?;
+    }
     Some(end)
 }
 
@@ -178,7 +184,9 @@ fn url(b: &[u8], i: usize) -> Option<usize> {
     let host = i + scheme.len();
     let d = domain(b, host)?;
     let end = path(b, i, d);
-    domain(&b[..end], host)?;
+    if end < d {
+        domain(&b[..end], host)?;
+    }
     Some(end)
 }
 
@@ -216,6 +224,15 @@ fn email(b: &[u8], at: usize, done: usize) -> Option<(usize, usize)> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn validates_domain_segments_and_keeps_trailing_periods_as_text() {
+        let html = crate::to_html("https://a_b.c.d... https://a..b https://a_b.c");
+        assert_eq!(
+            html,
+            "<p><a href=\"https://a_b.c.d\">https://a_b.c.d</a>... https://a..b https://a_b.c</p>\n"
+        );
+    }
+
     #[test]
     fn trims_autolink_suffix_but_keeps_balanced_parentheses() {
         let input = "(https://example.org/wiki/Act_(play)))!";

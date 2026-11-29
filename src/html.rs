@@ -190,7 +190,7 @@ pub(crate) struct Renderer<'o, 'w> {
     frontmatter_src: Option<&'w str>,
     frontmatter: Option<Option<Value>>,
     /// The props of the enclosing components, for `props.x` bindings.
-    scopes: Vec<Vec<(String, Value)>>,
+    scopes: Vec<Scope<'w>>,
     footnote_ids: FootnoteIds<'w>,
     /// Mermaid diagrams rendered so far, for unique SVG ids.
     #[cfg_attr(not(feature = "mermaid"), allow(dead_code))]
@@ -200,7 +200,12 @@ pub(crate) struct Renderer<'o, 'w> {
     pub(crate) highlight: Option<crate::highlight::State<'o>>,
 }
 
-impl Renderer<'_, '_> {
+enum Scope<'a> {
+    Plain(&'a Attributes<'a>),
+    Resolved(Vec<(&'a str, Value)>),
+}
+
+impl<'w> Renderer<'_, 'w> {
     #[inline]
     pub(crate) fn cr(&mut self) {
         if !self.out.is_empty() && !self.out.ends_with('\n') {
@@ -228,7 +233,7 @@ impl Renderer<'_, '_> {
         self.push(if self.comark { ">" } else { " />" });
     }
 
-    fn blocks(&mut self, blocks: &[Block<'_>], tight: bool) {
+    fn blocks(&mut self, blocks: &'w [Block<'w>], tight: bool) {
         for b in blocks {
             self.block(b, tight);
         }
@@ -236,7 +241,7 @@ impl Renderer<'_, '_> {
 
     /// The content of a container. In Comark style, a single paragraph is
     /// rendered without `<p>` (Comark's `autoUnwrap`).
-    fn container(&mut self, blocks: &[Block<'_>]) {
+    fn container(&mut self, blocks: &'w [Block<'w>]) {
         match blocks {
             [Block::Paragraph(p)] if self.comark && self.opts.unwrap => self.inlines(&p.children),
             _ => self.blocks(blocks, false),
@@ -271,10 +276,10 @@ impl Renderer<'_, '_> {
         if count == 0 {
             return;
         }
-        let single = match lists {
-            [] => extra.len() <= 1 || no_dupes(extra.iter().map(|a| a.0)),
-            [l] if extra.is_empty() => true,
-            _ => false,
+        let single = if count == extra.len() {
+            extra.len() <= 1 || no_dupes(extra.iter().map(|a| a.0))
+        } else {
+            lists.len() == 1 && extra.is_empty()
         };
         if single {
             for &(name, value) in extra {
@@ -439,8 +444,13 @@ impl Renderer<'_, '_> {
             }
             "props" => {
                 let key = parts.next()?;
-                let scope = self.scopes.last()?;
-                &scope.iter().find(|(k, _)| k == key)?.1
+                match self.scopes.last()? {
+                    Scope::Plain(attrs) if parts.next().is_none() => {
+                        return attrs.get(key).map(|v| Value::String(v.to_owned()));
+                    }
+                    Scope::Plain(_) => return None,
+                    Scope::Resolved(scope) => &scope.iter().find(|(k, _)| *k == key)?.1,
+                }
             }
             _ => return None,
         };
@@ -455,22 +465,26 @@ impl Renderer<'_, '_> {
     }
 
     /// Makes the props of a component the scope of the bindings inside it.
-    fn push_scope(&mut self, attrs: &Attributes<'_>) {
+    fn push_scope(&mut self, attrs: &'w Attributes<'w>) {
+        if !attrs.iter().any(|a| a.name.starts_with(':')) {
+            self.scopes.push(Scope::Plain(attrs));
+            return;
+        }
         let mut scope = Vec::with_capacity(attrs.0.len());
         for a in attrs.iter() {
             match a.name.strip_prefix(':') {
                 Some(key) => {
                     if let Some(v) = self.resolve(&a.value) {
-                        scope.push((key.to_owned(), v));
+                        scope.push((key, v));
                     }
                 }
-                None => scope.push((a.name.to_string(), Value::String(a.value.to_string()))),
+                None => scope.push((a.name.as_ref(), Value::String(a.value.to_string()))),
             }
         }
-        self.scopes.push(scope);
+        self.scopes.push(Scope::Resolved(scope));
     }
 
-    fn block(&mut self, block: &Block<'_>, tight: bool) {
+    fn block(&mut self, block: &'w Block<'w>, tight: bool) {
         match block {
             Block::Paragraph(p) => {
                 if tight {
@@ -533,7 +547,7 @@ impl Renderer<'_, '_> {
         }
     }
 
-    fn blockquote(&mut self, children: &[Block<'_>], extra: &[&Attributes<'_>]) {
+    fn blockquote(&mut self, children: &'w [Block<'w>], extra: &[&Attributes<'_>]) {
         self.cr();
         let mut lists: Vec<&Attributes<'_>> = Vec::new();
         if let Some(a) = self.unwrapped_attrs(children) {
@@ -549,7 +563,7 @@ impl Renderer<'_, '_> {
         self.push("</blockquote>\n");
     }
 
-    fn table(&mut self, table: &crate::ast::Table<'_>, extra: &[&Attributes<'_>]) {
+    fn table(&mut self, table: &'w crate::ast::Table<'w>, extra: &[&Attributes<'_>]) {
         self.cr();
         self.open_tag("table", &[], extra);
         self.push("\n<thead>\n<tr>\n");
@@ -572,7 +586,7 @@ impl Renderer<'_, '_> {
     }
 
     /// The footnote section, with the markup of Comark's footnotes plugin.
-    fn footnotes(&mut self, footnotes: &[Footnote<'_>]) {
+    fn footnotes(&mut self, footnotes: &'w [Footnote<'w>]) {
         self.cr();
         self.push("<section class=\"footnotes\">\n<hr");
         self.void_end();
@@ -589,7 +603,7 @@ impl Renderer<'_, '_> {
         self.push("</ol>\n</section>\n");
     }
 
-    fn cell(&mut self, tag: &str, align: Alignment, content: &[Inline<'_>]) {
+    fn cell(&mut self, tag: &str, align: Alignment, content: &'w [Inline<'w>]) {
         self.push("<");
         self.push(tag);
         let (css, html) = match align {
@@ -606,7 +620,7 @@ impl Renderer<'_, '_> {
         self.push(">\n");
     }
 
-    fn list(&mut self, list: &List<'_>, extra: &[&Attributes<'_>]) {
+    fn list(&mut self, list: &'w List<'w>, extra: &[&Attributes<'_>]) {
         self.cr();
         let mut buf = [0; 10];
         let tag = match list.kind {
@@ -633,7 +647,7 @@ impl Renderer<'_, '_> {
         self.push(">\n");
     }
 
-    fn item(&mut self, item: &ListItem<'_>, tight: bool) {
+    fn item(&mut self, item: &'w ListItem<'w>, tight: bool) {
         self.cr();
         let comark = self.comark;
         let task_class: &[Attr<'_>] = if comark && item.task.is_some() {
@@ -742,7 +756,7 @@ impl Renderer<'_, '_> {
         self.push("</code></pre>\n");
     }
 
-    fn component(&mut self, c: &Component<'_>) {
+    fn component(&mut self, c: &'w Component<'w>) {
         let name: &str = &c.name;
         if self.blocked(name, &c.attrs) {
             return;
@@ -784,12 +798,10 @@ impl Renderer<'_, '_> {
             }
         }
         self.cr();
-        let mut lists: Vec<&Attributes<'_>> = Vec::with_capacity(2);
-        if let Some(a) = self.unwrapped_attrs(&c.children) {
-            lists.push(a);
+        match self.unwrapped_attrs(&c.children) {
+            Some(a) => self.open_tag(name, &[], &[a, &c.attrs]),
+            None => self.open_tag(name, &[], &[&c.attrs]),
         }
-        lists.push(&c.attrs);
-        self.open_tag(name, &[], &lists);
         if is_void(name) {
             self.push("\n");
             return;
@@ -798,12 +810,11 @@ impl Renderer<'_, '_> {
         self.container(&c.children);
         for slot in &c.slots {
             self.cr();
-            let mut lists: Vec<&Attributes<'_>> = Vec::with_capacity(2);
-            if let Some(a) = self.unwrapped_attrs(&slot.children) {
-                lists.push(a);
+            let extra = [("name", slot.name.as_ref())];
+            match self.unwrapped_attrs(&slot.children) {
+                Some(a) => self.open_tag("template", &extra, &[a, &slot.attrs]),
+                None => self.open_tag("template", &extra, &[&slot.attrs]),
             }
-            lists.push(&slot.attrs);
-            self.open_tag("template", &[("name", &slot.name)], &lists);
             self.container(&slot.children);
             self.push("</template>\n");
         }
@@ -826,7 +837,7 @@ impl Renderer<'_, '_> {
 
     /// An element parsed from raw HTML, with the security rules of
     /// components. In Comark style, a single paragraph inside it is unwrapped.
-    fn html_element(&mut self, e: &HtmlElement<'_>) {
+    fn html_element(&mut self, e: &'w HtmlElement<'w>) {
         let tag: &str = &e.tag;
         if self.blocked(tag, &e.attrs) {
             return;
@@ -894,13 +905,13 @@ impl Renderer<'_, '_> {
         }
     }
 
-    fn inlines(&mut self, inlines: &[Inline<'_>]) {
+    fn inlines(&mut self, inlines: &'w [Inline<'w>]) {
         for inline in inlines {
             self.inline(inline);
         }
     }
 
-    fn element(&mut self, tag: &str, attrs: &Attributes<'_>, children: &[Inline<'_>]) {
+    fn element(&mut self, tag: &str, attrs: &Attributes<'_>, children: &'w [Inline<'w>]) {
         self.open_tag(tag, &[], &[attrs]);
         self.inlines(children);
         self.push("</");
@@ -908,7 +919,7 @@ impl Renderer<'_, '_> {
         self.push(">");
     }
 
-    fn inline(&mut self, inline: &Inline<'_>) {
+    fn inline(&mut self, inline: &'w Inline<'w>) {
         match inline {
             Inline::Text(t) => self.text(t),
             Inline::SoftBreak => self.push("\n"),
@@ -1121,7 +1132,13 @@ fn is_safe_attr_name(name: &str) -> bool {
 
 /// The name of the DOM property an attribute writes, as Comark's security
 /// plugin computes it: lowercase, without binding prefixes and separators.
-fn normalize_attr_name(name: &str) -> String {
+fn normalize_attr_name(name: &str) -> Cow<'_, str> {
+    if name
+        .bytes()
+        .all(|b| !b.is_ascii_uppercase() && !matches!(b, b':' | b'_' | b'-' | b'.' | b'^' | b'@'))
+    {
+        return Cow::Borrowed(name);
+    }
     let lower = name.to_ascii_lowercase();
     let mut s = lower.as_str();
     loop {
@@ -1138,22 +1155,33 @@ fn normalize_attr_name(name: &str) -> String {
         on = format!("on{rest}");
         s = &on;
     }
-    s.chars()
-        .filter(|c| !matches!(c, ':' | '_' | '-'))
-        .collect()
+    Cow::Owned(
+        s.chars()
+            .filter(|c| !matches!(c, ':' | '_' | '-'))
+            .collect(),
+    )
 }
 
 /// Comark's security rules for one attribute.
 fn is_safe_attr(name: &str, value: &str) -> bool {
-    let n = normalize_attr_name(name);
+    let normalized = normalize_attr_name(name);
+    let n = normalized.as_ref();
     if n.starts_with("on")
         || n.ends_with("html")
-        || matches!(
-            n.as_str(),
-            "srcdoc" | "formaction" | "textcontent" | "visvnode"
-        )
+        || matches!(n, "srcdoc" | "formaction" | "textcontent" | "visvnode")
     {
         return false;
+    }
+    let stem = n.strip_suffix('s').unwrap_or(n);
+    let url_prop = matches!(
+        n,
+        "to" | "action" | "poster" | "cite" | "background" | "ping" | "longdesc"
+    ) || ["href", "src", "url", "uri", "link"]
+        .iter()
+        .any(|s| stem.ends_with(s));
+    let srcset = n.ends_with("srcset");
+    if !url_prop && !srcset && !matches!(n, "attributename" | "as" | "is" | "style") {
+        return true;
     }
     // Browsers decode the character references kept by `escape_attr`, and
     // renderers JSON-decode bindings: check what they will see.
@@ -1180,7 +1208,7 @@ fn is_safe_attr(name: &str, value: &str) -> bool {
                 .all(|&c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-')
             && !is_blocked_tag(value);
     }
-    if n.ends_with("srcset") {
+    if srcset {
         return value
             .split(',')
             .filter_map(|candidate| candidate.split_ascii_whitespace().next())
@@ -1197,16 +1225,7 @@ fn is_safe_attr(name: &str, value: &str) -> bool {
             || compact.contains("expression(")
             || compact.contains("url(data:text"));
     }
-    let url_prop = matches!(
-        n.as_str(),
-        "to" | "action" | "poster" | "cite" | "background" | "ping" | "longdesc"
-    ) || ["href", "src", "url", "uri", "link"]
-        .iter()
-        .any(|s| n.ends_with(s) || n.strip_suffix('s').is_some_and(|m| m.ends_with(s)));
-    if url_prop {
-        return is_safe_url(value, n.ends_with("src") || n == "poster");
-    }
-    true
+    is_safe_url(value, n.ends_with("src") || n == "poster")
 }
 
 /// Decodes a JSON string literal (`"..."`), if `value` is one.
@@ -1402,15 +1421,15 @@ impl<'a> FootnoteIds<'a> {
             || Cow::Owned(footnote_id(label)),
             |id| Cow::Borrowed(id.as_str()),
         );
-        if occurrence <= 1 {
-            out.push_str(&id);
-        } else {
-            let candidate = format!("{id}-{occurrence}");
-            if self.first.contains(&candidate) {
+        let start = out.len();
+        out.push_str(&id);
+        if occurrence > 1 {
+            let separator = out.len();
+            out.push('-');
+            out.push_str(itoa(occurrence, &mut [0; 10]));
+            if self.first.contains(&out[start..]) {
                 // Only repeated references can contain '.'.
-                out.push_str(&format!("{id}.{occurrence}"));
-            } else {
-                out.push_str(&candidate);
+                out.replace_range(separator..separator + 1, ".");
             }
         }
     }

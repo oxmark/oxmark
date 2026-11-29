@@ -35,6 +35,26 @@ fn matches_comark() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
+#[test]
+fn component_scopes_keep_inherited_bindings_and_restore_parent_props() {
+    let input = concat!(
+        "::outer{label=outer}\n",
+        ":::inner{:copied=props.label label=inner}\n",
+        ":tag[x]{:title=props.copied} :tag[y]{:title=props.label}\n",
+        ":::\n",
+        ":tag[z]{:title=props.label}\n",
+        "::\n",
+    );
+    let html = oxmark::to_html(input);
+    for tag in [
+        "<tag title=\"outer\">x</tag>",
+        "<tag title=\"inner\">y</tag>",
+        "<tag title=\"outer\">z</tag>",
+    ] {
+        assert!(html.contains(tag), "{html}");
+    }
+}
+
 fn footnotes(md: &str) -> String {
     let options = Options {
         footnotes: true,

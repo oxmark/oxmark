@@ -25,3 +25,7 @@ oxmaid = { git = "https://github.com/oxmark/oxmaid", optional = true }
 
 [dev-dependencies]
 serde_json = "1.0.154"
+
+[[bench]]
+name = "performance"
+harness = false
