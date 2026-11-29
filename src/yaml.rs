@@ -5,6 +5,7 @@
 //! resolve like js-yaml's JSON schema, which Comark uses. Anything else is
 //! an error, and the caller keeps the text as it is.
 
+use std::collections::HashSet;
 use std::fmt::Write;
 
 /// A YAML value.
@@ -105,17 +106,8 @@ pub(crate) fn parse(src: &str) -> Result<Option<Value>> {
         }
         let indent = raw.len() - content.len();
         let text = strip_comment(content).trim_end();
-        if text.is_empty() {
-            // Blank and comment lines matter only inside block scalars.
-            lines.push(Line {
-                indent: usize::MAX,
-                text: "",
-                raw: content,
-            });
-            continue;
-        }
-        if text == "---" || text == "..." {
-            if lines.iter().any(|l: &Line| l.indent != usize::MAX) {
+        if indent == 0 && (text == "---" || text == "...") {
+            if lines.iter().any(|l: &Line| !l.text.is_empty()) {
                 return Err(Error);
             }
             continue;
@@ -172,7 +164,7 @@ struct Parser<'s> {
 
 impl<'s> Parser<'s> {
     fn skip_blank(&mut self) {
-        while self.i < self.lines.len() && self.lines[self.i].indent == usize::MAX {
+        while self.i < self.lines.len() && self.lines[self.i].text.is_empty() {
             self.i += 1;
         }
     }
@@ -237,7 +229,8 @@ impl<'s> Parser<'s> {
     }
 
     fn mapping(&mut self, indent: usize, depth: usize) -> Result<Value> {
-        let mut entries: Vec<(String, Value)> = Vec::new();
+        let mut entries = Vec::new();
+        let mut keys = HashSet::new();
         while let Some(line) = self.peek() {
             if line.indent != indent {
                 if line.indent > indent {
@@ -255,7 +248,7 @@ impl<'s> Parser<'s> {
                 Value::Number(n) => n,
                 _ => return Err(Error),
             };
-            if entries.iter().any(|(k, _)| *k == key) {
+            if !keys.insert(key.clone()) {
                 return Err(Error);
             }
             self.i += 1;
@@ -321,7 +314,7 @@ impl<'s> Parser<'s> {
         let mut block_indent = None;
         while self.i < self.lines.len() {
             let l = &self.lines[self.i];
-            if l.indent == usize::MAX {
+            if l.raw.is_empty() {
                 lines.push(String::new());
                 self.i += 1;
                 continue;
@@ -709,6 +702,14 @@ mod tests {
         parse(src)
             .unwrap()
             .map_or("undefined".into(), |v| v.to_json())
+    }
+
+    #[test]
+    fn keeps_indented_hash_lines_in_block_scalars() {
+        assert_eq!(
+            json("text: | # header comment\n  # Title\n\n  Content # literal\n  ---\n    # More details\n# outside\nnext: value # comment\n"),
+            r##"{"text":"# Title\n\nContent # literal\n---\n  # More details\n","next":"value"}"##
+        );
     }
 
     #[test]

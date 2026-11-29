@@ -303,6 +303,11 @@ pub(crate) struct Footnotes<'a> {
 }
 
 impl<'a> Footnotes<'a> {
+    pub(crate) fn clear_references(&mut self) {
+        self.used.clear();
+        self.index.clear();
+    }
+
     /// Records a reference. Returns `(index, occurrence)`, both from 1.
     fn reference(&mut self, label: Cow<'a, str>) -> (u32, u32) {
         let pos = match self.index.get(label.as_ref()) {
@@ -1149,7 +1154,16 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             self.pos = end;
             return true;
         }
-        if let Some(end) = scan::html_tag(self.b, start, &mut self.html_memo) {
+        let end = scan::html_tag(self.b, start, &mut self.html_memo).or_else(|| {
+            // Comark can continue a comment opened on its own line across
+            // paragraphs. Keep the literal opener distinct from decoded text.
+            let last = self.nodes[0].last;
+            (self.opts.html
+                && self.b[start..].starts_with(b"<!--")
+                && (last == NONE || !matches!(self.nodes[last].kind, Kind::Text(_))))
+            .then_some(start + 4)
+        });
+        if let Some(end) = end {
             let html = self.cow(start, end);
             self.append(Kind::Html(html));
             self.pos = end;

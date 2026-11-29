@@ -98,33 +98,8 @@ fn component(
     after.push(("content", source));
     r.cr();
     r.push("<mermaid");
-    write_attrs(r, lists, &[], &after);
+    r.plugin_attrs(&[], lists, &[], &after);
     r.push("></mermaid>\n");
-}
-
-/// Writes the attributes of `lists`, skipping `skip`, then `after`.
-fn write_attrs(
-    r: &mut Renderer<'_, '_>,
-    lists: &[&Attributes<'_>],
-    skip: &[&str],
-    after: &[(&str, &str)],
-) {
-    let mut seen: Vec<(&str, &str)> = Vec::new();
-    for list in lists {
-        for a in list.iter() {
-            let (name, value) = (&*a.name, &*a.value);
-            if skip.contains(&name) || after.iter().any(|(n, _)| *n == name) {
-                continue;
-            }
-            match seen.iter_mut().find(|(n, _)| *n == name) {
-                Some(entry) => entry.1 = value,
-                None => seen.push((name, value)),
-            }
-        }
-    }
-    for (name, value) in seen.iter().chain(after) {
-        r.attr(name, value);
-    }
 }
 
 #[cfg(feature = "mermaid")]
@@ -169,12 +144,10 @@ fn svg(
     );
     r.cr();
     r.push("<div");
-    r.attr("class", class.trim_end());
-    r.attr("style", &style);
-    write_attrs(
-        r,
+    r.plugin_attrs(
+        &[("class", class.trim_end()), ("style", &style)],
         lists,
-        &["class", "width", "height", "theme", "theme-dark", "content"],
+        &["width", "height", "theme", "theme-dark", "content"],
         &[],
     );
     r.push(">");

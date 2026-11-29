@@ -75,6 +75,52 @@ fn repeated_footnote_references_get_unique_ids() {
 }
 
 #[test]
+fn colliding_footnotes_keep_distinct_targets_and_backlinks() {
+    let html = footnotes(
+        "A[^a] B[^a] C[^a-2] D[^a] E[^é] F[^-e9-].\n\n[^a]: a\n[^a-2]: a-2\n[^é]: accented\n[^-e9-]: literal",
+    );
+
+    for (id, reference, number) in [
+        ("a", "a", 1),
+        ("a", "a.2", 1),
+        ("a-2", "a-2", 2),
+        ("a", "a-3", 1),
+        ("-e9-", "-e9-", 3),
+        ("-e9-:4", "-e9-:4", 4),
+    ] {
+        assert!(
+            html.contains(&format!(
+                "href=\"#fn-{id}\" id=\"fnref-{reference}\">[{number}]"
+            )),
+            "{html}"
+        );
+        assert_eq!(
+            html.matches(&format!("id=\"fnref-{reference}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+    for (id, body) in [
+        ("a", "a"),
+        ("a-2", "a-2"),
+        ("-e9-", "accented"),
+        ("-e9-:4", "literal"),
+    ] {
+        assert!(
+            html.contains(&format!(
+                "<li id=\"fn-{id}\">{body} <a href=\"#fnref-{id}\""
+            )),
+            "{html}"
+        );
+        assert_eq!(
+            html.matches(&format!("id=\"fn-{id}\"")).count(),
+            1,
+            "{html}"
+        );
+    }
+}
+
+#[test]
 fn footnotes_in_the_ast() {
     let options = Options {
         footnotes: true,
@@ -103,5 +149,167 @@ fn heading_ids_can_be_disabled() {
     assert_eq!(
         to_html_with("# Title", &options, &HtmlOptions::default()),
         "<h1>Title</h1>\n"
+    );
+}
+
+#[test]
+fn wide_yaml_props_preserve_order_and_precedence() {
+    use std::fmt::Write;
+
+    let mut input = String::from("::card{.outer title=before}\n---\nclass: inner\ntitle: after\n");
+    for i in 0..2048 {
+        writeln!(input, "key{i}: value{i}").unwrap();
+    }
+    let duplicate = format!("{input}key2047: duplicate\n---\n::");
+    input.push_str("---\n::");
+
+    let doc = oxmark::parse(&input);
+    let [oxmark::ast::Block::Component(card)] = doc.children.as_slice() else {
+        panic!("expected one component");
+    };
+    assert!(card
+        .attrs
+        .iter()
+        .map(|a| a.name.as_ref())
+        .take(4)
+        .eq(["class", "title", "key0", "key1",]));
+    assert_eq!(card.attrs.get("class"), Some("outer inner"));
+    assert_eq!(card.attrs.get("title"), Some("after"));
+    assert_eq!(card.attrs.get("key2047"), Some("value2047"));
+    assert_eq!(
+        oxmark::to_html(&duplicate),
+        "<card class=\"outer\" title=\"before\"></card>\n"
+    );
+}
+
+#[test]
+fn markdown_link_and_image_keep_their_builtin_attributes() {
+    let md = concat!(
+        "[link](/url \"Link title\"){HREF=/other :title=author .link}\n\n",
+        "![label](/image \"Image title\"){SRC=/other :alt=author title=author .image}\n\n",
+        "[link](/url){title=author}\n",
+    );
+    let html = oxmark::to_html(md);
+    assert_eq!(
+        html,
+        concat!(
+            "<p><a href=\"/url\" title=\"Link title\" class=\"link\">link</a></p>\n",
+            "<p><img src=\"/image\" title=\"Image title\" alt=\"label\" class=\"image\"></p>\n",
+            "<p><a href=\"/url\" title=\"author\">link</a></p>\n",
+        ),
+    );
+}
+
+#[test]
+fn soft_breaks_separate_words_around_inline_html() {
+    for (markdown, expected) in [
+        (
+            "Hello <em>kind</em>\nworld",
+            "<p>Hello <em>kind</em>\nworld</p>\n",
+        ),
+        (
+            "<em>kind\nworld</em> today",
+            "<p><em>kind\nworld</em> today</p>\n",
+        ),
+        (
+            "<mark>kind</mark>\nworld",
+            "<p><mark>kind</mark>\nworld</p>\n",
+        ),
+        (
+            "<mark>kind\nworld</mark> today",
+            "<p><mark>kind\nworld</mark> today</p>\n",
+        ),
+        (
+            "<div>\n\nHello <em>kind</em>\nworld\n\n</div>",
+            "<div>Hello <em>kind</em>\nworld</div>\n",
+        ),
+        (
+            "<div>\nHello **world**\n</div>",
+            "<div>Hello <strong>world</strong></div>\n",
+        ),
+        (
+            "<div>first</div>\n<div>second</div>",
+            "<div>first</div>\n<div>second</div>\n",
+        ),
+    ] {
+        assert_eq!(oxmark::to_html(markdown), expected);
+    }
+}
+
+#[test]
+fn frontmatter_requires_an_opening_delimiter_line() {
+    let markdown = "---draft\n\n---\n\nBody";
+    assert!(oxmark::parse(markdown).frontmatter.is_none());
+    assert_eq!(
+        oxmark::to_html(markdown),
+        "<p>---draft</p>\n<hr>\n<p>Body</p>\n"
+    );
+
+    for eol in ["\n", "\r\n"] {
+        for padding in ["", " \t"] {
+            let markdown =
+                format!("\u{FEFF}---{padding}{eol}title: Draft{eol}---{padding}{eol}Body");
+            assert_eq!(
+                oxmark::parse(&markdown).frontmatter.as_deref(),
+                Some("title: Draft")
+            );
+            assert_eq!(oxmark::to_html(&markdown), "<p>Body</p>\n");
+        }
+    }
+}
+
+#[test]
+fn explicit_heading_ids_take_priority_over_generated_ids() {
+    let markdown = "## Notes\n\n> ## Archive {id=\"notes\"}\n\n## Archive\n\nNotes\n-----";
+    assert_eq!(
+        oxmark::to_html(markdown),
+        concat!(
+            "<h2 id=\"notes-1\">Notes</h2>\n",
+            "<blockquote>\n<h2 id=\"notes\">Archive</h2>\n</blockquote>\n",
+            "<h2 id=\"archive\">Archive</h2>\n",
+            "<h2 id=\"notes-2\">Notes</h2>\n",
+        )
+    );
+}
+
+#[test]
+fn reserving_heading_ids_preserves_footnote_order() {
+    let options = Options {
+        footnotes: true,
+        ..Options::default()
+    };
+    let doc = oxmark::parse_with(
+        "Start[^a].\n\n## Notes[^b] here {#notes}\n\n[^a]: first\n[^b]: second",
+        &options,
+    );
+    let labels: Vec<_> = doc
+        .footnotes
+        .iter()
+        .map(|f| (f.label.as_ref(), f.index, f.references))
+        .collect();
+    assert_eq!(labels, [("a", 1, 1), ("b", 2, 1)]);
+}
+
+#[test]
+fn comment_markup_requires_a_literal_opening_delimiter() {
+    for markdown in [
+        r"\<!-- example -->",
+        "&lt;!-- example --&gt;",
+        "<&#33;-- example -->",
+        r"<\!-- example -->",
+    ] {
+        assert_eq!(oxmark::to_html(markdown), "<p>&lt;!-- example --&gt;</p>\n");
+    }
+    assert_eq!(
+        oxmark::to_html("&lt;!-- kept <em>inside</em> -->"),
+        "<p>&lt;!-- kept <em>inside</em> --&gt;</p>\n",
+    );
+    assert_eq!(
+        oxmark::to_html("Before <!-- actual --> after"),
+        "<p>Before <!-- actual --> after</p>\n",
+    );
+    assert_eq!(
+        oxmark::to_html("Before\n<!-- first\n\nsecond -->"),
+        "<p>Before\n</p>\n<!--\n\n first\n\nsecond \n\n-->\n",
     );
 }

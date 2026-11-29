@@ -63,7 +63,11 @@ impl HeadingIds {
         inlines: &[Inline<'_>],
         level: u8,
         nested: bool,
+        has_custom_id: bool,
     ) -> Option<String> {
+        if has_custom_id && !nested {
+            return None;
+        }
         let mut text = String::new();
         plain_text(inlines, &mut text);
         let mut slug = slugify(&text);
@@ -79,7 +83,8 @@ impl HeadingIds {
             }
             self.stack.push((level, slug.clone()));
         }
-        if slug.is_empty() {
+        // An explicit id still defines a section for nested slugs.
+        if has_custom_id || slug.is_empty() {
             return None;
         }
         let mut count = self.counts.get(&slug).copied().unwrap_or(0);

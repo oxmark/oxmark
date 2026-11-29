@@ -125,21 +125,21 @@ impl<'a> State<'a> {
             .map(|name| format!(" dark:{name}"))
             .unwrap_or_default();
         let pre_style = config.pre_styles.then(|| {
-            let colors = |name: Option<&str>| {
-                let theme = name.and_then(|n| config.highlighter.theme(n));
-                let get = |key: &str| theme.and_then(|t| t.colors.get(key)).cloned();
+            let colors = |name: &str| {
+                let theme = config.highlighter.theme(name);
+                let get = |key: &str| theme.and_then(|t| t.colors.get(key));
                 (get("editor.background"), get("editor.foreground"))
             };
             let mut styles = Vec::new();
-            let (bg, fg) = colors(config.light);
+            let (bg, fg) = colors(light);
             if let Some(bg) = bg {
                 styles.push(format!("background-color:{bg}"));
             }
             if let Some(fg) = fg {
                 styles.push(format!("color:{fg}"));
             }
-            if config.light != config.dark {
-                let (bg, fg) = colors(config.dark);
+            if light != dark {
+                let (bg, fg) = colors(dark);
                 if let Some(bg) = bg {
                     styles.push(format!("--shiki-dark-bg:{bg}"));
                 }
@@ -192,10 +192,7 @@ pub(crate) fn code_block(
     };
     class.push_str(&state.dark_class);
     let pre_style = state.pre_style.take();
-    match &pre_style {
-        Some(style) => r.open_tag_with_class("pre", own, extra, &class, &[("style", style)]),
-        None => r.open_tag_with_class("pre", own, extra, &class, &[]),
-    }
+    r.open_tag_with_class("pre", own, extra, &class, pre_style.as_deref());
     if let Some(state) = r.highlight.as_mut() {
         state.pre_style = pre_style;
     }
@@ -253,7 +250,7 @@ pub(crate) fn inline_code(r: &mut Renderer<'_, '_>, code: &Code<'_>) -> bool {
         return false;
     };
     let class = format!("shiki {}{}", result.theme_name, state.dark_class);
-    r.open_tag_with_class("code", &[], &[&code.attrs], &class, &[]);
+    r.open_tag_with_class("code", &[], &[&code.attrs], &class, None);
     let mut empty = true;
     for (i, line) in result.tokens.iter().enumerate() {
         if i > 0 {

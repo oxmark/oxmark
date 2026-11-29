@@ -128,3 +128,100 @@ fn highlighted_code_is_safe() {
         assert!(!lower.contains(needle), "{needle} in {out}");
     }
 }
+
+#[cfg(feature = "highlight")]
+#[test]
+fn highlighted_pre_combines_author_and_theme_styles() {
+    let hl = highlighter();
+    let mut highlight = oxmark::Highlight::new(&hl).themes("github-light", "github-dark");
+    highlight.pre_styles = true;
+    let html = HtmlOptions {
+        highlight: Some(highlight),
+        ..HtmlOptions::default()
+    };
+    let out = to_html_with(
+        "::pre{.wide STYLE=\"color:red\"}\n```ts\nlet a\n```\n::\n",
+        &Options::default(),
+        &html,
+    );
+    let (pre, _) = out.split_once('>').unwrap();
+    assert_eq!(
+        pre,
+        r#"<pre data-language="ts" class="shiki shiki-themes github-light github-dark dark:github-dark . wide" style="background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8;color:red""#,
+    );
+
+    let out = to_html_with(
+        "::pre{style=\"background:url(javascript:alert(1))\"}\n```ts\nlet a\n```\n::\n",
+        &Options::default(),
+        &html,
+    );
+    assert!(out.contains(r#" style="background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8""#));
+    assert!(!out.contains("javascript:"));
+}
+
+#[test]
+fn mermaid_component_preserves_template_attribute_precedence() {
+    let html = HtmlOptions {
+        mermaid: Mermaid::Component {
+            theme: Some("forest"),
+            theme_dark: None,
+        },
+        ..HtmlOptions::default()
+    };
+    let out = to_html_with(
+        "```mermaid {.wide THEME=author theme-dark=dark :content=author title=Flow}\ngraph TD\n```\n",
+        &Options::default(),
+        &html,
+    );
+    assert_eq!(out, "<mermaid class=\"wide\" theme-dark=\"dark\" title=\"Flow\" theme=\"forest\" content=\"graph TD\n\"></mermaid>\n");
+}
+
+#[cfg(feature = "highlight")]
+#[test]
+fn pre_styles_use_the_resolved_themes() {
+    let mut hl = highlighter();
+    for (default, json) in [
+        (
+            oxmark::DEFAULT_LIGHT_THEME,
+            include_str!("fixtures/shiki/themes/github-light.json"),
+        ),
+        (
+            oxmark::DEFAULT_DARK_THEME,
+            include_str!("fixtures/shiki/themes/github-dark.json"),
+        ),
+    ] {
+        let mut theme: Value = serde_json::from_str(json).unwrap();
+        theme["name"] = default.into();
+        hl.load_theme_json(&theme.to_string()).unwrap();
+    }
+
+    for (light, dark, style) in [
+        (
+            None,
+            Some("github-dark"),
+            "background-color:#24292e;color:#e1e4e8",
+        ),
+        (
+            Some("github-dark"),
+            Some("github-dark"),
+            "background-color:#24292e;color:#e1e4e8",
+        ),
+        (
+            None,
+            None,
+            "background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8",
+        ),
+    ] {
+        let mut highlight = oxmark::Highlight::new(&hl);
+        highlight.light = light;
+        highlight.dark = dark;
+        highlight.pre_styles = true;
+        let html = HtmlOptions {
+            highlight: Some(highlight),
+            ..HtmlOptions::default()
+        };
+        let out = to_html_with("```ts\nlet a\n```\n", &Options::default(), &html);
+        let (pre, _) = out.split_once('>').unwrap();
+        assert!(pre.ends_with(&format!(" style=\"{style}\"")), "{pre}");
+    }
+}

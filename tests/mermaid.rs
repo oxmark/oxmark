@@ -41,7 +41,7 @@ fn gives_each_diagram_its_own_id() {
 #[test]
 fn uses_the_props_of_the_fence() {
     let html = render(
-        "```mermaid {.wide #flow title=\"Flow\" width=50% height=\"20rem\"}\ngraph TD\n  A --> B\n```\n",
+        "```mermaid {.wide #flow title=\"Flow\" STYLE=\"width:10px\" width=50% height=\"20rem\"}\ngraph TD\n  A --> B\n```\n",
     );
     assert!(
         html.starts_with(

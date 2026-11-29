@@ -1,5 +1,8 @@
 //! HTML rendering, with sanitizing of raw HTML, URLs and attributes.
 
+use std::borrow::Cow;
+use std::collections::{HashMap, HashSet};
+
 use crate::ast::{
     Alignment, Attribute, Attributes, Block, CodeBlock, Component, Document, Footnote, HtmlElement,
     Inline, Link, List, ListItem, ListKind, Node,
@@ -132,6 +135,7 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
         frontmatter_src: doc.frontmatter.as_deref(),
         frontmatter: None,
         scopes: Vec::new(),
+        footnote_ids: FootnoteIds::new(&doc.footnotes),
         diagrams: 0,
         #[cfg(feature = "highlight")]
         highlight: options.highlight.as_ref().map(crate::highlight::State::new),
@@ -187,6 +191,7 @@ pub(crate) struct Renderer<'o, 'w> {
     frontmatter: Option<Option<Value>>,
     /// The props of the enclosing components, for `props.x` bindings.
     scopes: Vec<Vec<(String, Value)>>,
+    footnote_ids: FootnoteIds<'w>,
     /// Mermaid diagrams rendered so far, for unique SVG ids.
     #[cfg_attr(not(feature = "mermaid"), allow(dead_code))]
     pub(crate) diagrams: usize,
@@ -282,104 +287,126 @@ impl Renderer<'_, '_> {
             }
             return;
         }
-        let mut merged: Vec<(&str, std::borrow::Cow<'_, str>)> = Vec::with_capacity(count);
-        let all = extra.iter().copied().chain(
-            lists
-                .iter()
-                .flat_map(|l| l.iter().map(|a| (&*a.name, &*a.value))),
-        );
-        let mut index: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-        for (name, value) in all {
-            let found = if count <= 16 {
-                merged.iter().position(|(n, _)| *n == name)
-            } else {
-                index.get(name).copied()
-            };
-            if found.is_none() && count > 16 {
-                index.insert(name, merged.len());
-            }
-            match found.map(|i| &mut merged[i]) {
-                Some((_, v)) if name == "class" => {
-                    let v = v.to_mut();
-                    v.push(' ');
-                    v.push_str(value);
-                }
-                Some((_, v)) => *v = std::borrow::Cow::Borrowed(value),
-                None => merged.push((name, std::borrow::Cow::Borrowed(value))),
-            }
+        for (name, value) in merge_attrs(extra, lists, count, true, |_| true) {
+            self.attr(name, &value);
         }
-        for (name, value) in &merged {
+    }
+
+    /// Writes authored attributes between generated attributes, skipping
+    /// consumed props and attributes already owned by the renderer.
+    pub(crate) fn plugin_attrs(
+        &mut self,
+        before: &[Attr<'_>],
+        lists: &[&Attributes<'_>],
+        consumed: &[&str],
+        after: &[Attr<'_>],
+    ) {
+        let count = lists.iter().map(|l| l.0.len()).sum();
+        let include = |name: &str| {
+            !consumed.contains(&name)
+                && !before
+                    .iter()
+                    .chain(after)
+                    .any(|(key, _)| is_html_attr(name, key))
+        };
+        for &(name, value) in before {
+            self.attr(name, value);
+        }
+        for (name, value) in merge_attrs(&[], lists, count, false, include) {
+            self.attr(name, &value);
+        }
+        for &(name, value) in after {
             self.attr(name, value);
         }
     }
 
-    /// Opens a tag whose `class` is set by the renderer, like Comark's
-    /// plugins do: `own` attributes first, then `lists` (where a user class
-    /// gives its position to the class, written `"{class} . {user}"`), then
-    /// `after`.
-    #[cfg_attr(not(feature = "highlight"), allow(dead_code))]
+    /// Opens a highlighted tag. An author class gives the generated class its
+    /// position and follows it with Comark's ` . ` separator.
+    #[cfg(feature = "highlight")]
     pub(crate) fn open_tag_with_class(
         &mut self,
         tag: &str,
         own: &[Attr<'_>],
         lists: &[&Attributes<'_>],
         class: &str,
-        after: &[Attr<'_>],
+        style: Option<&str>,
     ) {
-        use std::borrow::Cow;
-        let count = own.len() + lists.iter().map(|l| l.0.len()).sum::<usize>() + 1;
-        let mut merged: Vec<(&str, Cow<'_, str>)> = Vec::with_capacity(count + after.len());
-        merged.extend(own.iter().map(|&(n, v)| (n, Cow::Borrowed(v))));
-        let mut user: Option<(usize, String)> = None;
-        for list in lists {
-            for a in list.iter() {
-                let (name, value) = (&*a.name, &*a.value);
-                if name == "class" {
-                    match &mut user {
-                        Some((_, c)) => {
-                            c.push(' ');
-                            c.push_str(value);
-                        }
-                        None => {
-                            user = Some((merged.len(), value.to_owned()));
-                            merged.push(("class", Cow::Borrowed("")));
-                        }
-                    }
-                } else if let Some(i) = merged.iter().position(|(n, _)| *n == name) {
-                    merged[i].1 = Cow::Borrowed(value);
-                } else {
-                    merged.push((name, Cow::Borrowed(value)));
-                }
-            }
-        }
-        let value = match &user {
-            Some((_, u)) if !u.trim().is_empty() => format!("{class} . {}", u.trim()),
-            _ => class.to_owned(),
-        };
-        match user {
-            Some((i, _)) => merged[i].1 = Cow::Owned(value),
-            None => merged.push(("class", Cow::Owned(value))),
-        }
-        merged.extend(after.iter().map(|&(n, v)| (n, Cow::Borrowed(v))));
+        let count = own.len() + lists.iter().map(|l| l.0.len()).sum::<usize>();
+        let mut class_written = false;
+        let style = style.filter(|v| !self.opts.sanitize || is_safe_attr("style", v));
+        let mut style_written = false;
         self.push("<");
         self.push(tag);
-        for (name, value) in &merged {
-            self.attr(name, value);
+        for (name, value) in merge_attrs(own, lists, count, true, |_| true) {
+            if is_html_attr(name, "class") {
+                if !class_written {
+                    if let Some(author) = self.plugin_attr_value(name, &value) {
+                        let user = author.trim();
+                        if user.is_empty() {
+                            self.attr("class", class);
+                        } else {
+                            self.attr("class", &format!("{class} . {user}"));
+                        }
+                        class_written = true;
+                    }
+                }
+            } else if let Some(generated) = style.filter(|_| is_html_attr(name, "style")) {
+                if !style_written {
+                    if let Some(author) = self.plugin_attr_value(name, &value) {
+                        let mut combined = String::from(generated);
+                        if !combined.is_empty() && !author.is_empty() {
+                            combined.push(';');
+                        }
+                        combined.push_str(&author);
+                        self.attr("style", &combined);
+                        style_written = true;
+                    }
+                }
+            } else {
+                self.attr(name, &value);
+            }
+        }
+        if !class_written {
+            self.attr("class", class);
+        }
+        if let Some(style) = style.filter(|_| !style_written) {
+            self.attr("style", style);
         }
         self.push(">");
     }
 
+    #[cfg(feature = "highlight")]
+    fn plugin_attr_value<'a>(&mut self, name: &str, value: &'a str) -> Option<Cow<'a, str>> {
+        let (name, value) = match self.resolve_attr(name, value) {
+            Some((_, None)) => return None,
+            Some((key, Some(value))) => (key, value),
+            None => (name, Cow::Borrowed(value)),
+        };
+        (!self.opts.sanitize || is_safe_attr(name, &value)).then_some(value)
+    }
+
+    /// A resolved binding has a name and an optional rendered value.
+    fn resolve_attr<'a>(
+        &mut self,
+        name: &'a str,
+        value: &str,
+    ) -> Option<(&'a str, Option<Cow<'static, str>>)> {
+        let key = name.strip_prefix(':')?;
+        let value = match self.resolve(value)? {
+            Value::Bool(true) => Some(Cow::Borrowed("true")),
+            Value::Bool(false) | Value::Null => None,
+            Value::String(s) | Value::Number(s) => Some(Cow::Owned(s)),
+            v => Some(Cow::Owned(v.to_json())),
+        };
+        Some((key, value))
+    }
+
     pub(crate) fn attr(&mut self, name: &str, value: &str) {
-        if let Some(key) = name.strip_prefix(':') {
-            if let Some(v) = self.resolve(value) {
-                match v {
-                    Value::Bool(true) => self.attr(key, "true"),
-                    Value::Bool(false) | Value::Null => {}
-                    Value::String(s) | Value::Number(s) => self.attr(key, &s),
-                    v => self.attr(key, &v.to_json()),
-                }
-                return;
+        if let Some((key, value)) = self.resolve_attr(name, value) {
+            if let Some(value) = value {
+                self.attr(key, &value);
             }
+            return;
         }
         let key = name.strip_prefix(':').unwrap_or(name);
         if !is_safe_attr_name(key) || (name == "id" && value.is_empty()) {
@@ -552,11 +579,11 @@ impl Renderer<'_, '_> {
         self.push("\n<h2 id=\"footnotes\">Footnotes</h2>\n<ol class=\"footnotes-list\">\n");
         for f in footnotes {
             self.push("<li id=\"fn-");
-            footnote_id(self.out, &f.label);
+            self.footnote_ids.write(self.out, &f.label, 1);
             self.push("\">");
             self.inlines(&f.children);
             self.push(" <a href=\"#fnref-");
-            footnote_id(self.out, &f.label);
+            self.footnote_ids.write(self.out, &f.label, 1);
             self.push("\" class=\"footnote-backref\">\u{21A9}</a></li>\n");
         }
         self.push("</ol>\n</section>\n");
@@ -789,7 +816,8 @@ impl Renderer<'_, '_> {
     /// Whether a component must not be rendered at all.
     fn blocked(&self, name: &str, attrs: &Attributes<'_>) -> bool {
         self.opts.sanitize
-            && (is_blocked_tag(name)
+            && (!is_safe_tag_name(name)
+                || is_blocked_tag(name)
                 || ["as", "is", ":as", ":is"]
                     .iter()
                     .filter_map(|k| attrs.get(k))
@@ -924,20 +952,16 @@ impl Renderer<'_, '_> {
                 self.url(&link.url, false);
                 self.push("\"");
                 self.title(link);
-                self.attrs("a", &[], &[&link.attrs]);
+                self.link_attrs(link, false);
                 self.push(">");
                 self.inlines(&link.children);
                 self.push("</a>");
             }
             Inline::FootnoteReference(r) => {
                 self.push("<sup class=\"footnote-ref\"><a href=\"#fn-");
-                footnote_id(self.out, &r.label);
+                self.footnote_ids.write(self.out, &r.label, 1);
                 self.push("\" id=\"fnref-");
-                footnote_id(self.out, &r.label);
-                if r.occurrence > 1 {
-                    self.push("-");
-                    self.push(itoa(r.occurrence, &mut [0; 10]));
-                }
+                self.footnote_ids.write(self.out, &r.label, r.occurrence);
                 self.push("\">[");
                 self.push(itoa(r.index, &mut [0; 10]));
                 self.push("]</a></sup>");
@@ -951,7 +975,7 @@ impl Renderer<'_, '_> {
                     self.push(" alt=\"");
                     alt_text(self.out, &link.children);
                     self.push("\"");
-                    self.attrs("img", &[], &[&link.attrs]);
+                    self.link_attrs(link, true);
                     self.push(">");
                 } else {
                     self.push(" alt=\"");
@@ -967,6 +991,19 @@ impl Renderer<'_, '_> {
     fn url(&mut self, url: &str, image: bool) {
         if self.opts.dangerous_urls || is_safe_url(url, image) {
             escape_href(self.out, url);
+        }
+    }
+
+    fn link_attrs(&mut self, link: &Link<'_>, image: bool) {
+        let reserved: &[_] = if image { &["src", "alt"] } else { &["href"] };
+        for attr in link.attrs.iter() {
+            let name = &attr.name;
+            if reserved.iter().any(|key| is_html_attr(name, key))
+                || (!link.title.is_empty() && is_html_attr(name, "title"))
+            {
+                continue;
+            }
+            self.attr(name, &attr.value);
         }
     }
 
@@ -997,6 +1034,49 @@ fn significant<'n, 'a>(nodes: &'n [Node<'a>]) -> Option<&'n Node<'a>> {
     found
 }
 
+fn merge_attrs<'a>(
+    extra: &[Attr<'a>],
+    lists: &[&'a Attributes<'_>],
+    count: usize,
+    join_classes: bool,
+    include: impl Fn(&str) -> bool,
+) -> Vec<(&'a str, Cow<'a, str>)> {
+    let mut merged: Vec<(&str, Cow<'_, str>)> = Vec::with_capacity(count);
+    let all = extra.iter().copied().chain(
+        lists
+            .iter()
+            .flat_map(|l| l.iter().map(|a| (&*a.name, &*a.value))),
+    );
+    let mut index = HashMap::new();
+    for (name, value) in all.filter(|(name, _)| include(name)) {
+        let found = if count <= 16 {
+            merged.iter().position(|(n, _)| *n == name)
+        } else {
+            index.get(name).copied()
+        };
+        if found.is_none() && count > 16 {
+            index.insert(name, merged.len());
+        }
+        match found.map(|i| &mut merged[i]) {
+            Some((_, v)) if join_classes && name == "class" => {
+                let v = v.to_mut();
+                v.push(' ');
+                v.push_str(value);
+            }
+            Some((_, v)) => *v = Cow::Borrowed(value),
+            None => merged.push((name, Cow::Borrowed(value))),
+        }
+    }
+    merged
+}
+
+/// Renderer bindings strip one colon, and HTML attribute names ignore case.
+fn is_html_attr(name: &str, key: &str) -> bool {
+    name.strip_prefix(':')
+        .unwrap_or(name)
+        .eq_ignore_ascii_case(key)
+}
+
 fn no_dupes<'s>(mut names: impl Iterator<Item = &'s str>) -> bool {
     let mut seen: [&str; 8] = [""; 8];
     let mut n = 0;
@@ -1008,6 +1088,17 @@ fn no_dupes<'s>(mut names: impl Iterator<Item = &'s str>) -> bool {
         n += 1;
         true
     })
+}
+
+/// A dynamic tag must serialize as one HTML tag name.
+fn is_safe_tag_name(name: &str) -> bool {
+    let Some((first, rest)) = name.as_bytes().split_first() else {
+        return false;
+    };
+    first.is_ascii_alphabetic()
+        && rest
+            .iter()
+            .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b':' | b'$'))
 }
 
 fn is_blocked_tag(tag: &str) -> bool {
@@ -1188,11 +1279,8 @@ impl<'s> CodeInfo<'s> {
                     if let Some((a, b)) = part.split_once('-') {
                         if let (Some(a), Some(b)) = (parse_int(a), parse_int(b)) {
                             if b.saturating_sub(a) <= 1000 {
-                                let mut i = a;
-                                while i <= b && ci.highlights.len() < 1000 {
-                                    ci.highlights.push(i);
-                                    i += 1;
-                                }
+                                ci.highlights
+                                    .extend((a..=b).take(1000 - ci.highlights.len()));
                             }
                         }
                     } else if let Some(n) = parse_int(part) {
@@ -1287,9 +1375,51 @@ fn alt_text(out: &mut String, inlines: &[Inline<'_>]) {
     }
 }
 
-/// Writes a footnote label as an id, like Comark: characters other than
-/// ASCII alphanumerics, `_` and `-` become `-<hex code>-`.
-fn footnote_id(out: &mut String, label: &str) {
+/// Reserves first-reference ids before assigning ids for repeated references.
+struct FootnoteIds<'a> {
+    by_label: HashMap<&'a str, String>,
+    first: HashSet<String>,
+}
+
+impl<'a> FootnoteIds<'a> {
+    fn new(footnotes: &'a [Footnote<'_>]) -> Self {
+        let mut by_label = HashMap::with_capacity(footnotes.len());
+        let mut first = HashSet::with_capacity(footnotes.len());
+        for (i, note) in footnotes.iter().enumerate() {
+            let mut id = footnote_id(&note.label);
+            if !first.insert(id.clone()) {
+                // ':' cannot occur in an encoded label.
+                id = format!("{id}:{}", i + 1);
+                first.insert(id.clone());
+            }
+            by_label.insert(note.label.as_ref(), id);
+        }
+        Self { by_label, first }
+    }
+
+    fn write(&self, out: &mut String, label: &str, occurrence: u32) {
+        let id = self.by_label.get(label).map_or_else(
+            || Cow::Owned(footnote_id(label)),
+            |id| Cow::Borrowed(id.as_str()),
+        );
+        if occurrence <= 1 {
+            out.push_str(&id);
+        } else {
+            let candidate = format!("{id}-{occurrence}");
+            if self.first.contains(&candidate) {
+                // Only repeated references can contain '.'.
+                out.push_str(&format!("{id}.{occurrence}"));
+            } else {
+                out.push_str(&candidate);
+            }
+        }
+    }
+}
+
+/// Encodes a footnote label like Comark: characters other than ASCII
+/// alphanumerics, `_` and `-` become `-<hex code>-`.
+fn footnote_id(label: &str) -> String {
+    let mut out = String::with_capacity(label.len());
     for c in label.chars() {
         if c.is_ascii_alphanumeric() || c == '_' || c == '-' {
             out.push(c);
@@ -1299,6 +1429,7 @@ fn footnote_id(out: &mut String, label: &str) {
             out.push('-');
         }
     }
+    out
 }
 
 fn itoa(mut n: u32, buf: &mut [u8; 10]) -> &str {
@@ -1555,4 +1686,17 @@ fn tagfilter(out: &mut String, html: &str) {
         }
     }
     out.push_str(&html[last..]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::CodeInfo;
+
+    #[test]
+    fn highlight_range_keeps_the_last_representable_line() {
+        let last = u32::MAX;
+        let penultimate = last - 1;
+        let info = format!("rust {{{penultimate}-{last}}}");
+        assert_eq!(CodeInfo::parse(&info).highlights, [penultimate, last]);
+    }
 }

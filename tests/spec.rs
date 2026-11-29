@@ -99,3 +99,39 @@ fn gfm_extensions() {
     );
     let _ = run;
 }
+
+#[test]
+fn consecutive_crlf_reference_definitions_keep_trailing_content() {
+    use std::fmt::Write;
+
+    let mut markdown = String::new();
+    for n in 0..2_048 {
+        write!(markdown, "[ref-{n}]: /item/{n}\r\n").unwrap();
+    }
+    markdown.push_str("See [first][ref-0] and [last][ref-2047].");
+    assert_eq!(
+        to_html_with(
+            &markdown,
+            &Options::commonmark(),
+            &HtmlOptions::commonmark_trusted()
+        ),
+        "<p>See <a href=\"/item/0\">first</a> and <a href=\"/item/2047\">last</a>.</p>\n"
+    );
+}
+
+#[test]
+fn reference_labels_use_full_unicode_case_folding() {
+    let markdown = "[ı]: /dotless\n[I]: /ascii\n[Straße]: /street\n[ΟΣ]: /sigma\n\n\
+                    [dotless][ı] [ascii][i] [street][STRASSE] [sigma][ος]";
+    assert_eq!(
+        to_html_with(
+            markdown,
+            &Options::commonmark(),
+            &HtmlOptions::commonmark_trusted()
+        ),
+        concat!(
+            "<p><a href=\"/dotless\">dotless</a> <a href=\"/ascii\">ascii</a> ",
+            "<a href=\"/street\">street</a> <a href=\"/sigma\">sigma</a></p>\n",
+        )
+    );
+}

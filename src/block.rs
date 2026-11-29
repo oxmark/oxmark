@@ -346,6 +346,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             self.finalize(self.tip, self.line_number);
         }
         self.scratch.get_mut().footnotes.defs = std::mem::take(&mut self.footnote_defs);
+        self.reserve_heading_ids();
         let children = self.convert_children(0);
         let footnotes = self.convert_footnotes();
         let mut doc = ast::Document {
@@ -546,28 +547,27 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     }
 
     /// Parses link reference definitions at the start of a paragraph.
-    /// Returns whether at least one was found.
-    fn parse_reference_defs(&mut self, idx: usize) -> bool {
-        let mut found = false;
-        loop {
-            let text = self.nodes[idx].content.text(self.src);
-            if !text.starts_with('[') {
-                break;
-            }
+    fn parse_reference_defs(&mut self, idx: usize) {
+        let content = &mut self.nodes[idx].content;
+        let text = content.text(self.src);
+        let mut consumed = 0;
+        while text[consumed..].starts_with('[') {
+            let rest = &text[consumed..];
             let mut n = 0;
             if self.opts.footnotes {
-                n = inline::parse_footnote_def(self.src, text, &mut self.footnote_defs);
+                n = inline::parse_footnote_def(self.src, rest, &mut self.footnote_defs);
             }
             if n == 0 {
-                n = inline::parse_reference(self.src, text, &mut self.refs);
+                n = inline::parse_reference(self.src, rest, &mut self.refs);
             }
             if n == 0 {
                 break;
             }
-            self.nodes[idx].content.consume(n);
-            found = true;
+            consumed += n;
         }
-        found
+        if consumed != 0 {
+            content.consume(consumed);
+        }
     }
 
     // ----- line processing -----
@@ -1071,15 +1071,19 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         let Kind::Component(d) = &mut self.nodes[parent].kind else {
             return;
         };
-        for (key, value) in entries {
-            match value {
-                crate::yaml::Value::String(s) => d.attrs.set(Cow::Owned(key), Cow::Owned(s)),
-                v if key == "class" => d.attrs.set(Cow::Owned(key), Cow::Owned(v.to_json())),
-                v => d
-                    .attrs
-                    .set(Cow::Owned(format!(":{key}")), Cow::Owned(v.to_json())),
+        let mut attrs = std::mem::take(&mut d.attrs.0);
+        attrs.extend(entries.into_iter().map(|(key, value)| {
+            let (name, value) = match value {
+                crate::yaml::Value::String(s) => (key, s),
+                v if key == "class" => (key, v.to_json()),
+                v => (format!(":{key}"), v.to_json()),
+            };
+            ast::Attribute {
+                name: Cow::Owned(name),
+                value: Cow::Owned(value),
             }
-        }
+        }));
+        d.attrs = ast::Attributes::from_list(attrs, true);
     }
 
     fn start_block_quote(&mut self) -> Start {
@@ -1345,6 +1349,26 @@ impl<'a, 'o> BlockParser<'a, 'o> {
 
     // ----- conversion to the public tree -----
 
+    fn reserve_heading_ids(&self) {
+        if !self.opts.heading_ids || !self.opts.attributes {
+            return;
+        }
+        for node in &self.nodes {
+            if !matches!(node.kind, Kind::Heading(_)) {
+                continue;
+            }
+            let text = node.content.text(self.src).trim_matches(is_ascii_ws_char);
+            if text.ends_with('}') {
+                let (_, attrs) = self.block_inlines(text);
+                if let Some(id) = attrs.get("id") {
+                    self.heading_ids.borrow_mut().reserve(id);
+                }
+            }
+        }
+        // Number footnotes only during the main conversion, in document order.
+        self.scratch.borrow_mut().footnotes.clear_references();
+    }
+
     /// Parses the referenced footnote definitions, including the ones only
     /// referenced from other footnotes.
     fn convert_footnotes(&self) -> Vec<ast::Footnote<'a>> {
@@ -1430,11 +1454,13 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 if self.opts.heading_ids {
                     let mut ids = self.heading_ids.borrow_mut();
                     id = ids
-                        .next(&children, *level, self.opts.nested_heading_ids)
+                        .next(
+                            &children,
+                            *level,
+                            self.opts.nested_heading_ids,
+                            custom.is_some(),
+                        )
                         .map(Cow::Owned);
-                    if let Some(custom) = &custom {
-                        ids.reserve(custom);
-                    }
                 }
                 Block::Heading(ast::Heading {
                     level: *level,
@@ -2000,12 +2026,17 @@ fn kebab_case(name: &str) -> Cow<'_, str> {
 /// `---` and a later line is `---`. Returns the YAML and where the Markdown
 /// starts.
 fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
-    let start = if src.starts_with('\u{FEFF}') { 3 } else { 0 };
-    if !src[start..].starts_with("---") {
-        return None;
-    }
+    let opener = src
+        .strip_prefix('\u{FEFF}')
+        .unwrap_or(src)
+        .strip_prefix("---")?
+        .trim_start_matches([' ', '\t']);
+    let rest = opener
+        .strip_prefix("\r\n")
+        .or_else(|| opener.strip_prefix('\n'))?;
+    let yaml_start = src.len() - rest.len();
     let b = src.as_bytes();
-    let mut from = start;
+    let mut from = yaml_start - 1;
     while let Some(p) = src[from..].find("\n---") {
         let idx = from + p;
         let mut end = idx + 4;
@@ -2021,7 +2052,7 @@ fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
             } else {
                 idx
             };
-            let yaml = src.get(start + 4..yaml_end).unwrap_or("");
+            let yaml = src.get(yaml_start..yaml_end).unwrap_or("");
             if yaml.is_empty() {
                 return None;
             }
