@@ -9,7 +9,26 @@ permissions:
   pull-requests: write
 
 jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.dependencies.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check registry dependency versions
+        id: dependencies
+        shell: bash
+        run: cargo metadata --locked --no-deps --format-version 1 | python3 scripts/release_ready.py >> "$GITHUB_OUTPUT"
+      - name: Verify package
+        if: steps.dependencies.outputs.ready == 'true'
+        run: cargo package --locked --all-features
+
   release-please:
+    needs: package
+    if: needs.package.outputs.ready == 'true'
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}

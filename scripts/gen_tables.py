@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate src/tables.rs: HTML5 named entities and Unicode character classes.
+"""Generate src/tables.rs: HTML5 named entities and Unicode data.
 
 Usage: python3 scripts/gen_tables.py > src/tables.rs
 
@@ -61,6 +61,17 @@ emit_ranges(
     "Non-ASCII code points in the Unicode general category M (mark).",
     ranges(lambda c: unicodedata.category(c)[0] == "M"),
 )
+
+print("/// Non-ASCII mappings for default full Unicode case folding, sorted by code point.")
+print("pub(crate) static CASE_FOLD: &[(u32, &str)] = &[")
+for cp in range(0x80, sys.maxunicode + 1):
+    char = chr(cp)
+    folded = char.casefold()
+    if folded != char:
+        escaped = "".join(c if c.isascii() else f"\\u{{{ord(c):x}}}" for c in folded)
+        print(f'    (0x{cp:04X}, "{escaped}"),')
+print("];")
+print()
 
 entities = sorted(
     (k[:-1], v) for k, v in html.entities.html5.items() if k.endswith(";")

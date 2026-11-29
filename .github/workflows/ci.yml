@@ -13,8 +13,14 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      - run: python3 -B scripts/test_release_ready.py
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test
       - run: cargo test --all-features
+      - name: Verify packaged test fixtures
+        shell: bash
+        run: |
+          package_files=$(cargo package --locked --list)
+          diff -u <(git ls-files tests/fixtures) <(sed -n '/^tests\/fixtures\//p' <<< "$package_files" | LC_ALL=C sort)

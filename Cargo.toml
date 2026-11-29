@@ -7,7 +7,7 @@ license = "Apache-2.0"
 description = "A fast Rust implementation of Comark (Markdown with components)."
 repository = "https://github.com/oxmark/oxmark"
 readme = "README.md"
-exclude = ["/scripts", "/tests/fixtures"]
+exclude = ["/scripts"]
 keywords = ["markdown", "commonmark", "gfm", "comark", "parser"]
 categories = ["parser-implementations", "text-processing"]
 
