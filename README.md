@@ -29,6 +29,7 @@ A fast Rust implementation of Comark (Markdown with components).
     and markup as Comark.
 - A typed syntax tree ([`oxmark::ast`](src/ast.rs)) that borrows text from the
   input whenever possible.
+- Incremental Markdown previews for streaming AI output.
 - An HTML renderer that is **safe by default** for untrusted input.
 - Optional code highlighting (oxlight) and Mermaid diagrams (oxmaid), with
   the markup of Comark's plugins.
@@ -98,6 +99,37 @@ Differences with Comark, on purpose:
 - Footnote definitions hold inline Markdown (Comark keeps them as plain text),
   a footnote referenced several times gets unique ids (`fnref-a`, `fnref-a-2`),
   and heading text is not NFC-normalized before computing its id.
+
+## Streaming AI Markdown
+
+Use `StreamParser` when text arrives in chunks. Feed it decoded UTF-8 text and
+render a preview when the UI is ready to update.
+
+```rust
+use oxmark::{render_html, HtmlOptions, StreamParser};
+
+let mut stream = StreamParser::default();
+let html = HtmlOptions::default();
+
+stream.push("Hello **wor");
+assert_eq!(render_html(&stream.preview(), &html), "<p>Hello <strong>wor</strong></p>\n");
+
+stream.push("ld**!");
+let finished = stream.finish();
+assert_eq!(render_html(&finished, &html), "<p>Hello <strong>world</strong>!</p>\n");
+```
+
+Previews temporarily close unfinished inline markup such as emphasis and code
+spans. Open code fences, component blocks, and GFM tables can render as they
+fill in. Incomplete links and images can show their labels before a
+destination is available. `finish()` returns the same AST as parsing the received text in
+one call with the same options.
+
+Replace the previous HTML when rendering a preview. Later text can change
+earlier output, for example when a link reference definition arrives. Oxmark
+retains parsed block state and caches eligible inline results in closed blocks.
+Each preview still builds a document and runs any document-wide processing
+needed for heading IDs, footnotes, and HTML.
 
 ## Code highlighting and Mermaid diagrams
 

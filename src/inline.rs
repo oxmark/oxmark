@@ -192,6 +192,7 @@ struct Parser<'a, 's, 'r> {
     refs: &'r RefMap<'a>,
     footnotes: Footnotes<'a>,
     opts: &'r Options,
+    preview: bool,
     nodes: Vec<Node<'a>>,
     delims: Vec<Delim>,
     delim_top: usize,
@@ -214,25 +215,15 @@ struct Parser<'a, 's, 'r> {
     unclosed_from: usize,
 }
 
-/// Parses inline content.
-pub(crate) fn parse<'a>(
+/// Parses a block's inline content and trailing block attributes. In preview
+/// mode, closes unfinished inlines in the tree.
+pub(crate) fn parse_block_with_preview<'a>(
     src: &'a str,
     subject: &str,
     refs: &RefMap<'a>,
     opts: &Options,
     scratch: &mut Scratch<'a>,
-) -> Vec<Inline<'a>> {
-    parse_block(src, subject, refs, opts, scratch).0
-}
-
-/// Parses the inline content of a block. Also returns the attributes of a
-/// trailing `{...}`, which belong to the block.
-pub(crate) fn parse_block<'a>(
-    src: &'a str,
-    subject: &str,
-    refs: &RefMap<'a>,
-    opts: &Options,
-    scratch: &mut Scratch<'a>,
+    preview: bool,
 ) -> (Vec<Inline<'a>>, Attributes<'a>) {
     let mut nodes = std::mem::take(&mut scratch.nodes);
     nodes.clear();
@@ -249,6 +240,7 @@ pub(crate) fn parse_block<'a>(
         refs,
         footnotes,
         opts,
+        preview,
         nodes,
         delims,
         delim_top: NONE,
@@ -381,10 +373,10 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
                 self.pos += 1;
             }
         }
-        if self.opts.components {
-            self.close_open_spans();
+        if self.opts.components || self.preview {
+            self.close_open_brackets();
         }
-        self.process_emphasis(NONE);
+        self.process_emphasis(NONE, self.preview);
     }
 
     // ----- arena -----
@@ -577,36 +569,49 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
                     run_end += 1;
                 }
                 if run_end - run_start == n {
-                    let raw = &self.subject[after..run_start];
-                    let content = if raw.contains('\n') {
-                        Cow::Owned(raw.replace('\n', " "))
-                    } else {
-                        to_cow(self.src, raw)
-                    };
-                    let cb = content.as_bytes();
-                    let content = if cb.len() >= 2
-                        && cb[0] == b' '
-                        && cb[cb.len() - 1] == b' '
-                        && cb.iter().any(|&c| c != b' ')
-                    {
-                        let l = cb.len();
-                        match content {
-                            Cow::Borrowed(s) => Cow::Borrowed(&s[1..l - 1]),
-                            Cow::Owned(s) => Cow::Owned(s[1..l - 1].to_owned()),
-                        }
-                    } else {
-                        content
-                    };
-                    self.append(Kind::Code(content));
-                    self.pos = run_end;
+                    self.code_span(after, run_start, run_end);
                     return true;
                 }
                 i = run_end;
             }
         }
-        self.add_text(start, after);
-        self.pos = after;
+        if self.preview && after < b.len() {
+            let trailing = b[after..].iter().rev().take_while(|&&c| c == b'`').count();
+            let end = if trailing < n {
+                b.len() - trailing
+            } else {
+                b.len()
+            };
+            self.code_span(after, end, b.len());
+        } else {
+            self.add_text(start, after);
+            self.pos = after;
+        }
         true
+    }
+
+    fn code_span(&mut self, start: usize, end: usize, next: usize) {
+        let raw = &self.subject[start..end];
+        let content = if raw.contains('\n') {
+            Cow::Owned(raw.replace('\n', " "))
+        } else {
+            to_cow(self.src, raw)
+        };
+        let bytes = content.as_bytes();
+        let content = if bytes.len() >= 2
+            && bytes[0] == b' '
+            && bytes[bytes.len() - 1] == b' '
+            && bytes.iter().any(|&c| c != b' ')
+        {
+            match content {
+                Cow::Borrowed(s) => Cow::Borrowed(&s[1..s.len() - 1]),
+                Cow::Owned(s) => Cow::Owned(s[1..s.len() - 1].to_owned()),
+            }
+        } else {
+            content
+        };
+        self.append(Kind::Code(content));
+        self.pos = next;
     }
 
     fn delim(&mut self, c: u8) -> bool {
@@ -671,7 +676,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         }
     }
 
-    fn process_emphasis(&mut self, bottom: usize) {
+    fn process_emphasis(&mut self, bottom: usize, preview: bool) {
         let mut openers_bottom = [bottom; 16];
         let mut closer = self.delim_top;
         while closer != NONE && self.delims[closer].prev != bottom {
@@ -691,10 +696,21 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             };
             let mut opener = cd.prev;
             let mut found = false;
+            let mut extend_closer = false;
             while opener != NONE && opener != bottom && opener != openers_bottom[bottom_index] {
                 let od = &self.delims[opener];
                 let cd = &self.delims[closer];
                 if od.ch == ch && od.can_open {
+                    if preview
+                        && cd.num == cd.orig
+                        && od.num > cd.num
+                        && od.num <= 3
+                        && self.nodes[cd.node].next == NONE
+                    {
+                        found = true;
+                        extend_closer = true;
+                        break;
+                    }
                     if ch == b'~' {
                         if od.num == cd.num {
                             found = true;
@@ -723,21 +739,24 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
                 };
                 let opener_node = self.delims[opener].node;
                 let closer_node = self.delims[closer].node;
-                self.delims[opener].num -= use_delims;
-                self.delims[closer].num -= use_delims;
-                for n in [opener_node, closer_node] {
-                    if let Kind::Text(t) = &mut self.nodes[n].kind {
-                        trim_cow_end(t, use_delims);
+                if extend_closer {
+                    let width = self.delims[opener].num;
+                    self.delims[opener].num = 0;
+                    self.delims[closer].num = 0;
+                    self.wrap_emphasis(opener_node, closer_node, ch, width.min(2));
+                    if width == 3 {
+                        self.wrap_emphasis(opener_node, closer_node, ch, 1);
                     }
+                } else {
+                    self.delims[opener].num -= use_delims;
+                    self.delims[closer].num -= use_delims;
+                    for n in [opener_node, closer_node] {
+                        if let Kind::Text(t) = &mut self.nodes[n].kind {
+                            trim_cow_end(t, use_delims);
+                        }
+                    }
+                    self.wrap_emphasis(opener_node, closer_node, ch, use_delims);
                 }
-                let kind = match (ch, use_delims) {
-                    (b'~', _) => Kind::Strikethrough,
-                    (_, 1) => Kind::Emphasis,
-                    _ => Kind::Strong,
-                };
-                let emph = self.new_node(kind);
-                self.adopt_following(opener_node, closer_node, emph);
-                self.insert_after(opener_node, emph);
                 // Remove the delimiters between the opener and the closer.
                 if self.delims[opener].next != closer {
                     self.delims[opener].next = closer;
@@ -762,10 +781,48 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             }
         }
         while self.delim_top != NONE && self.delim_top != bottom {
-            self.remove_delim(self.delim_top);
+            let opener = self.delim_top;
+            if preview {
+                self.complete_emphasis(opener);
+            }
+            self.remove_delim(opener);
         }
     }
 
+    fn wrap_emphasis(&mut self, opener: usize, until: usize, ch: u8, width: usize) {
+        let kind = match (ch, width) {
+            (b'~', _) => Kind::Strikethrough,
+            (_, 1) => Kind::Emphasis,
+            _ => Kind::Strong,
+        };
+        let emphasis = self.new_node(kind);
+        self.adopt_following(opener, until, emphasis);
+        self.insert_after(opener, emphasis);
+    }
+
+    fn complete_emphasis(&mut self, opener: usize) {
+        let Delim {
+            ch,
+            node,
+            can_open,
+            mut num,
+            ..
+        } = self.delims[opener];
+        if !can_open || (ch == b'~' && num == 1) || self.nodes[node].next == NONE {
+            return;
+        }
+        while num > 0 && self.nodes[self.nodes[node].next].depth < MAX_INLINE_DEPTH {
+            let width = num.min(2);
+            num -= width;
+            if let Kind::Text(text) = &mut self.nodes[node].kind {
+                trim_cow_end(text, width);
+            }
+            self.wrap_emphasis(node, NONE, ch, width);
+        }
+        if num == 0 {
+            self.unlink(node);
+        }
+    }
     fn add_bracket(&mut self, node: usize, index: usize, kind: BracketKind, close: usize) {
         let b = self.b;
         let link_text = kind == BracketKind::Link
@@ -842,21 +899,37 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         (BracketKind::Span, close)
     }
 
-    /// Turns the spans left open at the end into spans running to the end,
-    /// as Comark does.
-    fn close_open_spans(&mut self) {
+    fn close_open_brackets(&mut self) {
         while let Some(opener) = self.brackets.pop() {
-            if opener.kind != BracketKind::Span || opener.close != NONE {
-                continue;
-            }
-            self.wrap_bracket(opener, Kind::Span);
+            let kind = match opener.kind {
+                BracketKind::Component if self.preview => self.component_kind(opener.node),
+                BracketKind::Link | BracketKind::Image | BracketKind::Span
+                    if self.preview && opener.active && self.nodes[opener.node].next != NONE =>
+                {
+                    Kind::Group
+                }
+                BracketKind::Span if !self.preview && opener.close == NONE => Kind::Span,
+                _ => continue,
+            };
+            self.wrap_bracket(opener, kind, self.preview);
         }
     }
 
+    fn component_kind(&self, opener: usize) -> Kind<'a> {
+        let Kind::Text(text) = &self.nodes[opener].kind else {
+            unreachable!()
+        };
+        // The opener text is `:name[`.
+        Kind::Component(match text {
+            Cow::Borrowed(s) => Cow::Borrowed(&s[1..s.len() - 1]),
+            Cow::Owned(s) => Cow::Owned(s[1..s.len() - 1].to_owned()),
+        })
+    }
+
     /// Makes the content after a bracket opener the children of a new node.
-    fn wrap_bracket(&mut self, opener: Bracket, kind: Kind<'a>) {
+    fn wrap_bracket(&mut self, opener: Bracket, kind: Kind<'a>, preview: bool) {
         let node = self.new_node(kind);
-        self.process_emphasis(opener.prev_delim);
+        self.process_emphasis(opener.prev_delim, preview);
         self.adopt_following(opener.node, NONE, node);
         self.insert_after(opener.node, node);
         self.unlink(opener.node);
@@ -889,7 +962,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         }
         if b.get(end) == Some(&b'[') {
             let close = self.matching_bracket(end);
-            if close != NONE {
+            if close != NONE || self.preview {
                 // The opener stays a text node until its bracket closes.
                 let node = self.add_text(start, end + 1);
                 self.add_bracket(node, end, BracketKind::Component, close);
@@ -933,7 +1006,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         };
         if !props.closed {
             self.unclosed_from = self.unclosed_from.min(start);
-            if plain {
+            if plain && (!self.preview || props.attrs.is_empty()) {
                 return false;
             }
         }
@@ -960,7 +1033,9 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
 
     fn bang(&mut self) -> bool {
         if self.b.get(self.pos + 1) == Some(&b'[')
-            && !(self.opts.components && self.bracket_kind(self.pos + 1).0 == BracketKind::Span)
+            && !(self.opts.components
+                && matches!(self.bracket_kind(self.pos + 1), (BracketKind::Span, close)
+                    if !self.preview || (close != NONE && close + 1 < self.b.len())))
         {
             let node = self.add_text(self.pos, self.pos + 2);
             self.add_bracket(node, self.pos + 1, BracketKind::Image, NONE);
@@ -1008,6 +1083,82 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         Some((url, title, end + 1))
     }
 
+    /// Whether a failed inline link could still be completed by more input.
+    fn incomplete_link_destination(&self, pos: usize) -> bool {
+        let b = self.b;
+        let start = scan::spnl(b, pos + 1);
+        if start == b.len() {
+            return true;
+        }
+        if let Some((_, _, after_dest)) = scan::link_destination(b, start) {
+            let title = scan::spnl(b, after_dest);
+            if title == b.len() {
+                return true;
+            }
+            if title == after_dest {
+                return false;
+            }
+            let close = match b[title] {
+                b'"' | b'\'' => b[title],
+                b'(' => b')',
+                _ => return false,
+            };
+            let mut i = title + 1;
+            while i < b.len() {
+                match b[i] {
+                    b'\\' if i + 1 < b.len() => i += 2,
+                    c if c == close => return scan::spnl(b, i + 1) == b.len(),
+                    b'(' if close == b')' => return false,
+                    _ => i += 1,
+                }
+            }
+            return true;
+        }
+        // A destination scanner failure may mean an unfinished <...> or
+        // parenthesis group, or invalid syntax that should stay visible.
+        let angle = b[start] == b'<';
+        let mut i = start + usize::from(angle);
+        let mut depth = 0;
+        while i < b.len() {
+            match b[i] {
+                b'\\' if b.get(i + 1).is_some_and(u8::is_ascii_punctuation) => i += 2,
+                b'<' | b'>' | b'\n' | b'\r' if angle => return false,
+                b'(' if !angle => {
+                    depth += 1;
+                    if depth > 32 {
+                        return false;
+                    }
+                    i += 1;
+                }
+                b')' if !angle => {
+                    if depth == 0 {
+                        return false;
+                    }
+                    depth -= 1;
+                    i += 1;
+                }
+                c if !angle && (c <= b' ' || c == 0x7f) => return false,
+                _ => i += 1,
+            }
+        }
+        true
+    }
+
+    fn incomplete_reference_label(&self, pos: usize) -> bool {
+        if self.b.get(pos) != Some(&b'[') || self.b.len() - pos > 1 + 999 {
+            return false;
+        }
+        let mut i = pos + 1;
+        while i < self.b.len() {
+            match self.b[i] {
+                b'\\' if i + 1 < self.b.len() => i += 2,
+                b'[' | b']' => return false,
+                _ => i += 1,
+            }
+        }
+        true
+    }
+
     fn close_bracket(&mut self) -> bool {
         self.pos += 1;
         let start = self.pos;
@@ -1033,17 +1184,9 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
                 let kind = if opener.kind == BracketKind::Span {
                     Kind::Span
                 } else {
-                    let Kind::Text(t) = &self.nodes[opener.node].kind else {
-                        unreachable!()
-                    };
-                    // The opener text is `:name[`.
-                    let name = match t {
-                        Cow::Borrowed(s) => Cow::Borrowed(&s[1..s.len() - 1]),
-                        Cow::Owned(s) => Cow::Owned(s[1..s.len() - 1].to_owned()),
-                    };
-                    Kind::Component(name)
+                    self.component_kind(opener.node)
                 };
-                self.wrap_bracket(opener, kind);
+                self.wrap_bracket(opener, kind, false);
                 self.pos = start;
                 return true;
             }
@@ -1063,6 +1206,19 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             }
         }
         if target.is_none() && self.opts.footnotes && !image && self.footnote_ref(start) {
+            return true;
+        }
+        if target.is_none()
+            && self.preview
+            && match self.b.get(start) {
+                Some(b'(') => self.incomplete_link_destination(start),
+                Some(b'[') => self.incomplete_reference_label(start),
+                _ => false,
+            }
+        {
+            let opener = self.brackets.pop().unwrap();
+            self.wrap_bracket(opener, Kind::Group, true);
+            self.pos = self.b.len();
             return true;
         }
         if target.is_none() {
@@ -1085,7 +1241,11 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             }
         }
         let Some((url, title)) = target else {
-            self.brackets.pop();
+            let opener = self.brackets.pop().unwrap();
+            if self.preview && image && start == self.b.len() {
+                self.wrap_bracket(opener, Kind::Group, true);
+                return true;
+            }
             self.pos = start;
             self.add_text(start - 1, start);
             return true;
@@ -1099,7 +1259,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         let link = self.new_node(kind);
         self.adopt_following(opener.node, NONE, link);
         self.append_child(0, link);
-        self.process_emphasis(opener.prev_delim);
+        self.process_emphasis(opener.prev_delim, false);
         self.unlink(opener.node);
         if !image {
             for b in &mut self.brackets {
@@ -1133,7 +1293,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         let node = self.new_node(Kind::FootnoteRef(label, index, occurrence));
         self.adopt_following(opener.node, NONE, node);
         self.append_child(0, node);
-        self.process_emphasis(opener.prev_delim);
+        self.process_emphasis(opener.prev_delim, false);
         self.unlink(opener.node);
         self.pos = start;
         true

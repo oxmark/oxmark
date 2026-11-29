@@ -9,9 +9,10 @@
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::ops::{Index, IndexMut, Range};
 
 use crate::ast::{self, Alignment, Block, Inline};
-use crate::inline::{self, RefMap};
+use crate::inline::{self, LinkDef, RefMap};
 use crate::slug::HeadingIds;
 use crate::text::{is_space_or_tab, unescape};
 use crate::Options;
@@ -59,7 +60,7 @@ pub(crate) fn lift<'a>(src: &'a str, c: Cow<'_, str>) -> Cow<'a, str> {
 /// The accumulated text of a block. Lines that are contiguous in the source
 /// are kept as a single borrowed range; anything else switches to an owned
 /// buffer.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 struct Content {
     start: usize,
     end: usize,
@@ -167,8 +168,70 @@ struct Fence {
     offset: usize,
 }
 
-#[derive(Debug)]
-struct ComponentData<'a> {
+// A stream can grow and move its source buffer between snapshots. Keep byte
+// ranges in the retained tree and borrow text again when building its AST.
+#[derive(Debug, Clone)]
+enum SourceText {
+    Range(Range<usize>),
+    Owned(String),
+}
+
+impl SourceText {
+    fn new(src: &str, text: Cow<'_, str>) -> Self {
+        if let Cow::Borrowed(s) = &text {
+            if s.is_empty() {
+                return Self::Range(0..0);
+            }
+            if let Some(s) = reborrow(src, s) {
+                let start = s.as_ptr() as usize - src.as_ptr() as usize;
+                return Self::Range(start..start + s.len());
+            }
+        }
+        Self::Owned(text.into_owned())
+    }
+
+    fn get<'a>(&self, src: &'a str) -> Cow<'a, str> {
+        match self {
+            Self::Range(range) => Cow::Borrowed(&src[range.clone()]),
+            Self::Owned(text) => Cow::Owned(text.clone()),
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct SourceAttributes(Vec<(SourceText, SourceText)>);
+
+impl SourceAttributes {
+    fn new(src: &str, attrs: ast::Attributes<'_>) -> Self {
+        Self(
+            attrs
+                .0
+                .into_iter()
+                .map(|attr| {
+                    (
+                        SourceText::new(src, attr.name),
+                        SourceText::new(src, attr.value),
+                    )
+                })
+                .collect(),
+        )
+    }
+
+    fn get<'a>(&self, src: &'a str) -> ast::Attributes<'a> {
+        ast::Attributes(
+            self.0
+                .iter()
+                .map(|(name, value)| ast::Attribute {
+                    name: name.get(src),
+                    value: value.get(src),
+                })
+                .collect(),
+        )
+    }
+}
+
+#[derive(Debug, Clone)]
+struct ComponentData {
     /// The number of colons of the opening marker.
     count: usize,
     /// The indentation of the opening marker, in columns from the start of
@@ -177,20 +240,20 @@ struct ComponentData<'a> {
     /// The indentation removed from the last line outside a code fence;
     /// lines inside a fence lose what its opening line lost.
     shift: usize,
-    name: Cow<'a, str>,
-    attrs: ast::Attributes<'a>,
+    name: SourceText,
+    attrs: SourceAttributes,
     /// The opener started its line, so Comark sees it when matching closers.
     own_line: bool,
 }
 
-#[derive(Debug)]
-struct SlotData<'a> {
-    name: Cow<'a, str>,
-    attrs: ast::Attributes<'a>,
+#[derive(Debug, Clone)]
+struct SlotData {
+    name: SourceText,
+    attrs: SourceAttributes,
 }
 
-#[derive(Debug)]
-enum Kind<'a> {
+#[derive(Debug, Clone)]
+enum Kind {
     Document,
     BlockQuote,
     List(ListData),
@@ -201,22 +264,22 @@ enum Kind<'a> {
     CodeBlock(Fence),
     HtmlBlock(u8),
     Table(Box<TableHead>),
-    Component(Box<ComponentData<'a>>),
-    Slot(Box<SlotData<'a>>),
+    Component(Box<ComponentData>),
+    Slot(Box<SlotData>),
     /// A YAML props block of a component, ended by this exact line.
     Props(&'static str),
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct TableHead {
     alignments: Vec<Alignment>,
     header: Content,
     autocompleted: usize,
 }
 
-#[derive(Debug)]
-struct Node<'a> {
-    kind: Kind<'a>,
+#[derive(Debug, Clone)]
+struct Node {
+    kind: Kind,
     depth: u16,
     parent: usize,
     children: Vec<usize>,
@@ -224,6 +287,61 @@ struct Node<'a> {
     start_line: usize,
     end_line: usize,
     content: Content,
+}
+
+#[derive(Default)]
+struct Arena {
+    entries: Vec<Node>,
+    undo: Option<ArenaUndo>,
+}
+
+struct ArenaUndo {
+    len: usize,
+    edited: HashMap<usize, Node>,
+}
+
+impl Arena {
+    fn checkpoint(&mut self) {
+        debug_assert!(self.undo.is_none());
+        self.undo = Some(ArenaUndo {
+            len: self.entries.len(),
+            edited: HashMap::new(),
+        });
+    }
+
+    fn unchanged(&self, index: usize) -> bool {
+        self.undo
+            .as_ref()
+            .is_some_and(|undo| index < undo.len && !undo.edited.contains_key(&index))
+    }
+
+    fn rollback(&mut self) {
+        let undo = self.undo.take().expect("arena checkpoint");
+        self.entries.truncate(undo.len);
+        for (index, node) in undo.edited {
+            self.entries[index] = node;
+        }
+    }
+}
+
+impl Index<usize> for Arena {
+    type Output = Node;
+
+    fn index(&self, index: usize) -> &Node {
+        &self.entries[index]
+    }
+}
+
+impl IndexMut<usize> for Arena {
+    fn index_mut(&mut self, index: usize) -> &mut Node {
+        let node = &mut self.entries[index];
+        if let Some(undo) = &mut self.undo {
+            if index < undo.len {
+                undo.edited.entry(index).or_insert_with(|| node.clone());
+            }
+        }
+        node
+    }
 }
 
 enum Continue {
@@ -238,10 +356,32 @@ enum Start {
     Leaf,
 }
 
+type Inlines<'a> = (Vec<Inline<'a>>, ast::Attributes<'a>);
+
+#[derive(Default)]
+struct InlineCache {
+    entries: HashMap<usize, Inlines<'static>>,
+    refs: usize,
+}
+
+/// State before the first line whose interpretation can still change.
+#[derive(Default)]
+pub(crate) struct StreamState {
+    nodes: Arena,
+    refs: HashMap<String, (SourceText, SourceText)>,
+    footnotes: HashMap<String, SourceText>,
+    offset: usize,
+    tip: usize,
+    line_number: usize,
+    body_start: Option<usize>,
+    blocked_at_lf: Option<usize>,
+    inlines: InlineCache,
+}
+
 pub(crate) struct BlockParser<'a, 'o> {
     src: &'a str,
     opts: &'o Options,
-    nodes: Vec<Node<'a>>,
+    nodes: Arena,
     refs: RefMap<'a>,
     tip: usize,
     old_tip: usize,
@@ -269,10 +409,23 @@ pub(crate) struct BlockParser<'a, 'o> {
     /// Position from which a closing line was searched in vain, for each
     /// kind of props block, so the searches stay linear.
     props_unclosed: [usize; 3],
+    /// Stable passes can look ahead only through LF-terminated physical lines.
+    stable_lookahead: Option<usize>,
+    pending_props: bool,
+    preview: bool,
+    inline_cache: RefCell<InlineCache>,
 }
 
 impl<'a, 'o> BlockParser<'a, 'o> {
     pub(crate) fn new(src: &'a str, opts: &'o Options) -> Self {
+        Self::with_capacity(src, opts, src.len() / 32 + 4)
+    }
+
+    pub(crate) fn new_stream(src: &'a str, opts: &'o Options) -> Self {
+        Self::with_capacity(src, opts, 4)
+    }
+
+    fn with_capacity(src: &'a str, opts: &'o Options, capacity: usize) -> Self {
         let doc = Node {
             kind: Kind::Document,
             depth: 0,
@@ -283,12 +436,15 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             end_line: 0,
             content: Content::default(),
         };
-        let mut nodes = Vec::with_capacity(src.len() / 32 + 4);
+        let mut nodes = Vec::with_capacity(capacity);
         nodes.push(doc);
         BlockParser {
             src,
             opts,
-            nodes,
+            nodes: Arena {
+                entries: nodes,
+                undo: None,
+            },
             refs: RefMap::default(),
             tip: 0,
             old_tip: 0,
@@ -310,31 +466,181 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             footnote_defs: HashMap::new(),
             heading_ids: RefCell::default(),
             props_unclosed: [usize::MAX; 3],
+            stable_lookahead: None,
+            pending_props: false,
+            preview: false,
+            inline_cache: RefCell::default(),
         }
     }
 
     pub(crate) fn parse(mut self) -> ast::Document<'a> {
-        let src = self.src;
-        let b = src.as_bytes();
-        let mut start = 0;
-        let mut frontmatter = None;
-        if self.opts.frontmatter {
-            if let Some((yaml, end)) = split_frontmatter(src) {
-                frontmatter = Some(Cow::Borrowed(yaml));
-                start = end;
+        let (frontmatter, start) = self.frontmatter();
+        self.incorporate_lines(start, self.src.len());
+        self.document(frontmatter)
+    }
+
+    pub(crate) fn stream_preview(
+        mut self,
+        state: &mut StreamState,
+        stable_end: usize,
+        lf_end: usize,
+    ) -> ast::Document<'a> {
+        self.resume(state);
+        if stable_end != 0 && state.body_start.is_none() {
+            // A candidate closer can still change until its LF arrives.
+            if !self.opts.frontmatter || frontmatter_start(&self.src[..stable_end]).is_none() {
+                state.body_start = Some(0);
+            } else if let Some((yaml, end)) = scan_frontmatter(&self.src[..lf_end]) {
+                state.body_start = Some(if yaml.is_empty() { 0 } else { end });
+            }
+            if let Some(start) = state.body_start {
+                state.offset = start;
             }
         }
-        let has_cr = src.contains('\r');
-        while start < b.len() {
-            let end = if has_cr {
-                memchr2(b'\n', b'\r', &b[start..])
-            } else {
-                find_byte(b'\n', &b[start..])
+
+        if state.body_start.is_some()
+            && state.blocked_at_lf != Some(lf_end)
+            && state.offset < stable_end
+        {
+            self.stable_lookahead = Some(lf_end);
+            state.offset = self.incorporate_lines(state.offset, stable_end);
+            self.stable_lookahead = None;
+            state.blocked_at_lf = self.pending_props.then_some(lf_end);
+            self.save(state);
+        }
+
+        // The stable reference map is append-only. A new definition may resolve
+        // a reference in any cached block, even if the block itself is closed.
+        let mut cache = std::mem::take(&mut state.inlines);
+        if cache.refs != self.refs.len() {
+            cache.entries.clear();
+            cache.refs = self.refs.len();
+        }
+        self.inline_cache = RefCell::new(cache);
+
+        let (frontmatter, body_start) = self.frontmatter();
+        let start = if state.body_start.is_some() {
+            state.offset
+        } else {
+            body_start
+        };
+        self.preview = true;
+        self.props_unclosed = [usize::MAX; 3];
+        // EOF and the partial line can close, unlink, or reclassify old
+        // blocks. Undo only the entries that this provisional pass edits.
+        self.nodes.checkpoint();
+        self.incorporate_lines(start, self.src.len());
+        self.preview_table();
+        let doc = self.document(frontmatter);
+        self.nodes.rollback();
+        state.nodes = self.nodes;
+        state.inlines = self.inline_cache.into_inner();
+        doc
+    }
+
+    pub(crate) fn stream_finish(mut self, mut state: StreamState) -> ast::Document<'a> {
+        self.resume(&mut state);
+        let (frontmatter, start) = self.frontmatter();
+        self.incorporate_lines(state.offset.max(start), self.src.len());
+        self.document(frontmatter)
+    }
+
+    fn frontmatter(&self) -> (Option<&'a str>, usize) {
+        if self.opts.frontmatter {
+            if let Some((yaml, end)) =
+                scan_frontmatter(self.src).filter(|(yaml, _)| !yaml.is_empty())
+            {
+                return (Some(yaml), end);
             }
-            .map_or(b.len(), |p| start + p);
-            self.incorporate_line(&src[start..end]);
+        }
+        (None, 0)
+    }
+
+    fn resume(&mut self, state: &mut StreamState) {
+        if !state.nodes.entries.is_empty() {
+            self.nodes = std::mem::take(&mut state.nodes);
+        }
+        self.tip = state.tip;
+        self.line_number = state.line_number;
+        self.refs = state
+            .refs
+            .iter()
+            .map(|(key, (url, title))| {
+                (
+                    key.clone(),
+                    LinkDef {
+                        url: url.get(self.src),
+                        title: title.get(self.src),
+                    },
+                )
+            })
+            .collect();
+        self.footnote_defs = state
+            .footnotes
+            .iter()
+            .map(|(key, text)| (key.clone(), text.get(self.src)))
+            .collect();
+    }
+
+    fn save(&self, state: &mut StreamState) {
+        state.tip = self.tip;
+        state.line_number = self.line_number;
+        state.refs = self
+            .refs
+            .iter()
+            .map(|(key, def)| {
+                (
+                    key.clone(),
+                    (
+                        SourceText::new(self.src, def.url.clone()),
+                        SourceText::new(self.src, def.title.clone()),
+                    ),
+                )
+            })
+            .collect();
+        state.footnotes = self
+            .footnote_defs
+            .iter()
+            .map(|(key, text)| (key.clone(), SourceText::new(self.src, text.clone())))
+            .collect();
+    }
+
+    fn incorporate_lines(&mut self, mut start: usize, limit: usize) -> usize {
+        let src = self.src;
+        let b = src.as_bytes();
+        let has_cr = b[start..limit].contains(&b'\r');
+        while start < limit {
+            let rest = &b[start..limit];
+            let end = if has_cr {
+                memchr2(b'\n', b'\r', rest)
+            } else {
+                find_byte(b'\n', rest)
+            }
+            .map_or(limit, |p| start + p);
+            let line = &src[start..end];
+            let may_open_props = self.stable_lookahead.is_some()
+                && self.opts.components
+                && (line.ends_with("---") || line.ends_with(" [props]"));
+            if may_open_props {
+                let previous = (
+                    self.tip,
+                    self.line_number,
+                    self.refs.clone(),
+                    self.footnote_defs.clone(),
+                );
+                self.nodes.checkpoint();
+                self.incorporate_line(line);
+                if self.pending_props {
+                    self.nodes.rollback();
+                    (self.tip, self.line_number, self.refs, self.footnote_defs) = previous;
+                    return start;
+                }
+                self.nodes.undo = None;
+            } else {
+                self.incorporate_line(line);
+            }
             start = end;
-            if start < b.len() {
+            if start < limit {
                 start += if b[start] == b'\r' && b.get(start + 1) == Some(&b'\n') {
                     2
                 } else {
@@ -342,7 +648,11 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 };
             }
         }
-        while self.tip != NONE {
+        start
+    }
+
+    fn document(&mut self, frontmatter: Option<&'a str>) -> ast::Document<'a> {
+        while self.tip != 0 {
             self.finalize(self.tip, self.line_number);
         }
         self.scratch.get_mut().footnotes.defs = std::mem::take(&mut self.footnote_defs);
@@ -350,7 +660,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         let children = self.convert_children(0);
         let footnotes = self.convert_footnotes();
         let mut doc = ast::Document {
-            frontmatter,
+            frontmatter: frontmatter.map(Cow::Borrowed),
             children,
             footnotes,
         };
@@ -444,13 +754,13 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         }
     }
 
-    fn add_child(&mut self, kind: Kind<'a>) -> usize {
+    fn add_child(&mut self, kind: Kind) -> usize {
         while !Self::can_contain(&self.nodes[self.tip].kind, &kind) {
             self.finalize(self.tip, self.line_number - 1);
         }
-        let idx = self.nodes.len();
+        let idx = self.nodes.entries.len();
         let depth = self.nodes[self.tip].depth + 1;
-        self.nodes.push(Node {
+        self.nodes.entries.push(Node {
             kind,
             depth,
             parent: self.tip,
@@ -912,8 +1222,8 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             count,
             indent,
             shift: 0,
-            name: params.name,
-            attrs: params.attrs,
+            name: SourceText::new(self.src, params.name),
+            attrs: SourceAttributes::new(self.src, params.attrs),
             own_line,
         })));
         if let Some(content) = params.content {
@@ -969,8 +1279,8 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                     self.finalize(self.tip, self.line_number - 1);
                 }
                 self.add_child(Kind::Slot(Box::new(SlotData {
-                    name: p.name,
-                    attrs: p.attrs,
+                    name: SourceText::new(self.src, p.name),
+                    attrs: SourceAttributes::new(self.src, p.attrs),
                 })));
                 self.offset = line.len();
                 Start::Container
@@ -996,7 +1306,11 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 if line_end >= self.props_unclosed[kind] {
                     return Start::None;
                 }
-                if !has_closing_line(&self.src[line_end..], self.next_nonspace, closer) {
+                let lookahead = self.stable_lookahead.unwrap_or(self.src.len());
+                if line_end >= lookahead
+                    || !has_closing_line(&self.src[line_end..lookahead], self.next_nonspace, closer)
+                {
+                    self.pending_props = self.stable_lookahead.is_some();
                     self.props_unclosed[kind] = line_end;
                     return Start::None;
                 }
@@ -1071,7 +1385,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         let Kind::Component(d) = &mut self.nodes[parent].kind else {
             return;
         };
-        let mut attrs = std::mem::take(&mut d.attrs.0);
+        let mut attrs = d.attrs.get(self.src).0;
         attrs.extend(entries.into_iter().map(|(key, value)| {
             let (name, value) = match value {
                 crate::yaml::Value::String(s) => (key, s),
@@ -1083,7 +1397,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 value: Cow::Owned(value),
             }
         }));
-        d.attrs = ast::Attributes::from_list(attrs, true);
+        d.attrs = SourceAttributes::new(self.src, ast::Attributes::from_list(attrs, true));
     }
 
     fn start_block_quote(&mut self) -> Start {
@@ -1305,16 +1619,57 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             return Start::None;
         }
         let line = &self.line[self.next_nonspace..];
-        let Some(alignments) = parse_delimiter_row(line) else {
+        let partial = self.preview
+            && self.line.as_ptr() as usize - self.src.as_ptr() as usize + self.line.len()
+                == self.src.len()
+            && line.starts_with('|')
+            && line.contains('-');
+        let Some(mut alignments) = parse_delimiter_row(line, partial) else {
             return Start::None;
         };
-        let text = self.nodes[container].content.text(self.src);
-        let body = text.strip_suffix('\n').unwrap_or(text);
-        let header_start = body.rfind('\n').map_or(0, |p| p + 1);
-        let header = &body[header_start..];
-        if split_row(header).len() != alignments.len() {
+        let header = self.table_header(container);
+        let columns = split_row(header).len();
+        if partial && columns > alignments.len() && explicit_table_header(header) {
+            alignments.resize(columns, Alignment::None);
+        }
+        if columns != alignments.len() {
             return Start::None;
         }
+        self.add_table(container, alignments);
+        self.offset = self.line.len();
+        self.line_consumed = true;
+        Start::Leaf
+    }
+
+    fn table_header(&self, container: usize) -> &str {
+        let text = self.nodes[container].content.text(self.src);
+        let body = text.strip_suffix('\n').unwrap_or(text);
+        body.rsplit('\n').next().unwrap_or("")
+    }
+
+    fn preview_table(&mut self) {
+        if !self.opts.tables || !matches!(self.nodes[self.tip].kind, Kind::Paragraph) {
+            return;
+        }
+        let header = self.table_header(self.tip);
+        if !explicit_table_header(header) {
+            return;
+        }
+        let columns = split_row(header).len();
+        if columns < 2 {
+            return;
+        }
+        // Reuse the regular table transition as if a delimiter row followed.
+        self.line_number += 1;
+        self.all_closed = true;
+        self.add_table(self.tip, vec![Alignment::None; columns]);
+    }
+
+    fn add_table(&mut self, container: usize, alignments: Vec<Alignment>) {
+        let text = self.nodes[container].content.text(self.src);
+        let body = text.strip_suffix('\n').unwrap_or(text);
+        let header = self.table_header(container);
+        let header_start = body.len() - header.len();
         let mut head = Box::new(TableHead {
             alignments,
             header: Content::default(),
@@ -1342,9 +1697,6 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             self.nodes[table].start_line = self.line_number - 1;
         }
         self.tip = table;
-        self.offset = self.line.len();
-        self.line_consumed = true;
-        Start::Leaf
     }
 
     // ----- conversion to the public tree -----
@@ -1353,13 +1705,13 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if !self.opts.heading_ids || !self.opts.attributes {
             return;
         }
-        for node in &self.nodes {
+        for (index, node) in self.nodes.entries.iter().enumerate() {
             if !matches!(node.kind, Kind::Heading(_)) {
                 continue;
             }
             let text = node.content.text(self.src).trim_matches(is_ascii_ws_char);
             if text.ends_with('}') {
-                let (_, attrs) = self.block_inlines(text);
+                let (_, attrs) = self.node_inlines(index, text);
                 if let Some(id) = attrs.get("id") {
                     self.heading_ids.borrow_mut().reserve(id);
                 }
@@ -1410,24 +1762,43 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     }
 
     fn inlines(&self, text: &str) -> Vec<Inline<'a>> {
-        inline::parse(
-            self.src,
-            text,
-            &self.refs,
-            self.opts,
-            &mut self.scratch.borrow_mut(),
-        )
+        self.block_inlines(text).0
     }
 
     /// Inline content of a block, with the attributes of a trailing `{...}`.
-    fn block_inlines(&self, text: &str) -> (Vec<Inline<'a>>, ast::Attributes<'a>) {
-        inline::parse_block(
+    fn block_inlines(&self, text: &str) -> Inlines<'a> {
+        inline::parse_block_with_preview(
             self.src,
             text,
             &self.refs,
             self.opts,
             &mut self.scratch.borrow_mut(),
+            self.preview,
         )
+    }
+
+    fn node_inlines(&self, index: usize, text: &str) -> Inlines<'a> {
+        if !self.nodes.unchanged(index) {
+            return self.block_inlines(text);
+        }
+        let mut cache = self.inline_cache.borrow_mut();
+        // Provisional definitions can change on the next update. Footnote
+        // references also update numbering state, even when already resolved.
+        if (self.refs.len() != cache.refs || self.opts.footnotes) && text.contains('[') {
+            return self.block_inlines(text);
+        }
+        if let Some(parsed) = cache.entries.get(&index) {
+            return parsed.clone();
+        }
+        let (children, attrs) = self.block_inlines(text);
+        cache.entries.insert(
+            index,
+            (
+                children.iter().cloned().map(Inline::into_owned).collect(),
+                attrs.clone().into_owned(),
+            ),
+        );
+        (children, attrs)
     }
 
     fn paragraph(&self, text: &str) -> Block<'a> {
@@ -1441,11 +1812,12 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         match &node.kind {
             Kind::Paragraph => {
                 let text = node.content.text(src).trim_matches(is_ascii_ws_char);
-                self.paragraph(text)
+                let (children, attrs) = self.node_inlines(idx, text);
+                Block::Paragraph(ast::Paragraph { attrs, children })
             }
             Kind::Heading(level) => {
                 let text = node.content.text(src).trim_matches(is_ascii_ws_char);
-                let (children, mut attrs) = self.block_inlines(text);
+                let (children, mut attrs) = self.node_inlines(idx, text);
                 let custom = match attrs.0.iter().position(|a| a.name == "id") {
                     Some(i) => Some(attrs.0.remove(i).value),
                     None => None,
@@ -1534,16 +1906,16 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 for &c in &node.children {
                     match &self.nodes[c].kind {
                         Kind::Slot(s) => slots.push(ast::Slot {
-                            name: s.name.clone(),
-                            attrs: s.attrs.clone(),
+                            name: s.name.get(src),
+                            attrs: s.attrs.get(src),
                             children: self.convert_children(c),
                         }),
                         _ => children.push(self.convert(c)),
                     }
                 }
                 Block::Component(ast::Component {
-                    name: d.name.clone(),
-                    attrs: d.attrs.clone(),
+                    name: d.name.get(src),
+                    attrs: d.attrs.get(src),
                     children,
                     slots,
                 })
@@ -1664,13 +2036,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     fn cell_inlines(&self, cell: &str) -> Vec<Inline<'a>> {
         if cell.contains("\\|") {
             let unescaped = cell.replace("\\|", "|");
-            inline::parse(
-                self.src,
-                &unescaped,
-                &self.refs,
-                self.opts,
-                &mut self.scratch.borrow_mut(),
-            )
+            self.inlines(&unescaped)
         } else {
             self.inlines(cell)
         }
@@ -1733,20 +2099,30 @@ fn split_row(line: &str) -> Vec<&str> {
     cells
 }
 
+fn explicit_table_header(header: &str) -> bool {
+    let header = header.trim_matches([' ', '\t']);
+    header.len() > 2 && header.starts_with('|') && header.ends_with('|')
+}
+
 /// Parses a table delimiter row such as `| :-- | --: |`.
-fn parse_delimiter_row(line: &str) -> Option<Vec<Alignment>> {
+fn parse_delimiter_row(line: &str, partial: bool) -> Option<Vec<Alignment>> {
     let trimmed = line.trim_matches([' ', '\t']);
     if !trimmed.contains('|') && !trimmed.contains(':') {
         // A row like `---` is a setext underline or a thematic break.
         return None;
     }
     let mut out = Vec::new();
-    for cell in split_row(trimmed) {
+    let mut cells = split_row(trimmed).into_iter().peekable();
+    while let Some(cell) = cells.next() {
         let b = cell.as_bytes();
         let left = b.first() == Some(&b':');
         let right = b.len() > 1 && b.last() == Some(&b':');
         let dashes = &b[left as usize..b.len() - right as usize];
-        if dashes.is_empty() || !dashes.iter().all(|&c| c == b'-') {
+        if dashes.is_empty() {
+            if !partial || cells.peek().is_some() {
+                return None;
+            }
+        } else if !dashes.iter().all(|&c| c == b'-') {
             return None;
         }
         out.push(match (left, right) {
@@ -2025,7 +2401,7 @@ fn kebab_case(name: &str) -> Cow<'_, str> {
 /// Finds leading YAML frontmatter like Comark: the document starts with
 /// `---` and a later line is `---`. Returns the YAML and where the Markdown
 /// starts.
-fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
+fn frontmatter_start(src: &str) -> Option<usize> {
     let opener = src
         .strip_prefix('\u{FEFF}')
         .unwrap_or(src)
@@ -2034,7 +2410,11 @@ fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
     let rest = opener
         .strip_prefix("\r\n")
         .or_else(|| opener.strip_prefix('\n'))?;
-    let yaml_start = src.len() - rest.len();
+    Some(src.len() - rest.len())
+}
+
+fn scan_frontmatter(src: &str) -> Option<(&str, usize)> {
+    let yaml_start = frontmatter_start(src)?;
     let b = src.as_bytes();
     let mut from = yaml_start - 1;
     while let Some(p) = src[from..].find("\n---") {
@@ -2053,9 +2433,6 @@ fn split_frontmatter(src: &str) -> Option<(&str, usize)> {
                 idx
             };
             let yaml = src.get(yaml_start..yaml_end).unwrap_or("");
-            if yaml.is_empty() {
-                return None;
-            }
             return Some((yaml, (end + 1).min(b.len())));
         }
         from = idx + 1;
@@ -2101,4 +2478,34 @@ fn take_alert(children: &mut [Block<'_>]) -> Option<ast::AlertKind> {
         }
     }
     Some(kind)
+}
+
+#[cfg(test)]
+mod streaming_tests {
+    use super::{BlockParser, Options, StreamState};
+
+    #[test]
+    fn previews_reuse_closed_blocks_and_inlines() {
+        let options = Options::default();
+        let mut state = StreamState::default();
+        let prefix = "First **paragraph**.\n\n";
+        BlockParser::new_stream(prefix, &options).stream_preview(
+            &mut state,
+            prefix.len(),
+            prefix.len(),
+        );
+        assert_eq!(state.offset, prefix.len());
+        assert_eq!(state.line_number, 2);
+        let first = state.inlines.entries[&1].0.as_ptr();
+
+        let source = format!("{prefix}Second paragraph.\n\nUnfinished");
+        let complete = source.rfind('\n').unwrap() + 1;
+        let doc = BlockParser::new_stream(&source, &options)
+            .stream_preview(&mut state, complete, complete);
+        assert_eq!(doc.children.len(), 3);
+        assert_eq!(state.offset, complete);
+        assert_eq!(state.line_number, 4);
+        assert_eq!(state.nodes.entries.len(), 3);
+        assert_eq!(state.inlines.entries[&1].0.as_ptr(), first);
+    }
 }
