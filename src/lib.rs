@@ -45,6 +45,7 @@ mod mermaid;
 mod props;
 mod scan;
 mod slug;
+mod stream;
 mod tables;
 mod text;
 mod yaml;
@@ -61,6 +62,7 @@ pub use mermaid::Mermaid;
 pub use oxlight;
 #[cfg(feature = "mermaid")]
 pub use oxmaid;
+pub use stream::StreamParser;
 
 /// Parsing options: which syntax extensions are enabled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
