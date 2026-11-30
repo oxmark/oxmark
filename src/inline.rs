@@ -190,16 +190,16 @@ struct Parser<'a, 's, 'r> {
     b: &'s [u8],
     pos: usize,
     refs: &'r RefMap<'a>,
-    footnotes: Footnotes<'a>,
+    footnotes: &'r mut Footnotes<'a>,
     opts: &'r Options,
     preview: bool,
-    nodes: Vec<Node<'a>>,
-    delims: Vec<Delim>,
+    nodes: &'r mut Vec<Node<'a>>,
+    delims: &'r mut Vec<Delim>,
     delim_top: usize,
-    brackets: Vec<Bracket>,
+    brackets: &'r mut Vec<Bracket>,
     html_memo: scan::HtmlMemo,
-    /// Start of the last backtick run of each length, computed on the first
-    /// code span so unmatched openers are detected in constant time.
+    /// Last backtick run of each length, indexed on the first mismatch so
+    /// unmatched openers can be rejected in constant time.
     tick_runs: Option<HashMap<usize, usize>>,
     /// Bit 1 (2) is set when no closing `"` (`'`) exists for a link title.
     no_title_end: u8,
@@ -225,31 +225,41 @@ pub(crate) fn parse_block_with_preview<'a>(
     scratch: &mut Scratch<'a>,
     preview: bool,
 ) -> (Vec<Inline<'a>>, Attributes<'a>) {
-    let mut nodes = std::mem::take(&mut scratch.nodes);
-    nodes.clear();
-    let mut delims = std::mem::take(&mut scratch.delims);
-    delims.clear();
-    let mut brackets = std::mem::take(&mut scratch.brackets);
-    brackets.clear();
-    let footnotes = std::mem::take(&mut scratch.footnotes);
+    if subject.is_empty() {
+        return (Vec::new(), Attributes::default());
+    }
+    let autolink_candidates = opts.autolinks
+        && (subject.contains('@') || subject.contains("://") || subject.contains("www."));
+    let plain_end = subject
+        .bytes()
+        .position(|b| SPECIAL[b as usize])
+        .unwrap_or(subject.len());
+    if !autolink_candidates && plain_end == subject.len() {
+        return (
+            vec![Inline::Text(to_cow(src, subject))],
+            Attributes::default(),
+        );
+    }
+    scratch.nodes.clear();
+    scratch.delims.clear();
+    scratch.brackets.clear();
     let mut p = Parser {
         src,
         subject,
         b: subject.as_bytes(),
         pos: 0,
         refs,
-        footnotes,
+        footnotes: &mut scratch.footnotes,
         opts,
         preview,
-        nodes,
-        delims,
+        nodes: &mut scratch.nodes,
+        delims: &mut scratch.delims,
         delim_top: NONE,
-        brackets,
+        brackets: &mut scratch.brackets,
         html_memo: scan::HtmlMemo::default(),
         tick_runs: None,
         no_title_end: 0,
-        autolink_candidates: opts.autolinks
-            && (subject.contains('@') || subject.contains("://") || subject.contains("www.")),
+        autolink_candidates,
         bracket_pairs: None,
         block_attrs: Attributes::default(),
         rejected_until: 0,
@@ -264,12 +274,12 @@ pub(crate) fn parse_block_with_preview<'a>(
         first: NONE,
         last: NONE,
     });
+    if plain_end > 0 {
+        p.add_text(0, plain_end);
+        p.pos = plain_end;
+    }
     p.run();
     let out = p.build(0, false);
-    scratch.nodes = p.nodes;
-    scratch.delims = p.delims;
-    scratch.brackets = p.brackets;
-    scratch.footnotes = p.footnotes;
     (out, p.block_attrs)
 }
 
@@ -287,31 +297,47 @@ pub(crate) struct Scratch<'a> {
 #[derive(Default)]
 pub(crate) struct Footnotes<'a> {
     /// Content of each definition, by label.
-    pub(crate) defs: HashMap<String, Cow<'a, str>>,
+    pub(crate) defs: FootnoteDefs<'a>,
     /// Referenced labels in order, with their reference count.
     pub(crate) used: Vec<(Cow<'a, str>, u32)>,
-    /// Position of each referenced label in `used`.
-    index: HashMap<String, usize>,
+}
+
+pub(crate) type FootnoteDefs<'a> = HashMap<Cow<'a, str>, FootnoteDef<'a>>;
+
+#[derive(Clone)]
+pub(crate) struct FootnoteDef<'a> {
+    pub(crate) content: Cow<'a, str>,
+    /// Position in `Footnotes::used`, assigned on the first reference.
+    reference: Option<usize>,
+}
+
+impl<'a> FootnoteDef<'a> {
+    pub(crate) fn new(content: Cow<'a, str>) -> Self {
+        Self {
+            content,
+            reference: None,
+        }
+    }
 }
 
 impl<'a> Footnotes<'a> {
     pub(crate) fn clear_references(&mut self) {
-        self.used.clear();
-        self.index.clear();
+        for (label, _) in self.used.drain(..) {
+            self.defs.get_mut(label.as_ref()).unwrap().reference = None;
+        }
     }
 
-    /// Records a reference. Returns `(index, occurrence)`, both from 1.
-    fn reference(&mut self, label: Cow<'a, str>) -> (u32, u32) {
-        let pos = match self.index.get(label.as_ref()) {
-            Some(&p) => p,
-            None => {
-                self.index.insert(label.to_string(), self.used.len());
-                self.used.push((label, 0));
-                self.used.len() - 1
-            }
-        };
+    /// Records a defined reference. Returns `(label, index, occurrence)` with
+    /// a 1-based index and occurrence.
+    fn reference(&mut self, src: &'a str, label: &str) -> Option<(Cow<'a, str>, u32, u32)> {
+        let def = self.defs.get_mut(label)?;
+        let label = to_cow(src, label);
+        let pos = *def.reference.get_or_insert_with(|| {
+            self.used.push((label.clone(), 0));
+            self.used.len() - 1
+        });
         self.used[pos].1 += 1;
-        (pos as u32 + 1, self.used[pos].1)
+        Some((label, pos as u32 + 1, self.used[pos].1))
     }
 }
 
@@ -320,7 +346,7 @@ impl<'a> Footnotes<'a> {
 pub(crate) fn parse_footnote_def<'a>(
     src: &'a str,
     text: &str,
-    defs: &mut HashMap<String, Cow<'a, str>>,
+    defs: &mut FootnoteDefs<'a>,
 ) -> usize {
     let b = text.as_bytes();
     if !text.starts_with("[^") {
@@ -338,7 +364,7 @@ pub(crate) fn parse_footnote_def<'a>(
     let end = text[start..].find('\n').map_or(b.len(), |p| start + p);
     let content = text[start..end].trim_matches([' ', '\t']);
     // Like Comark, a later definition replaces an earlier one.
-    defs.insert(label.to_owned(), to_cow(src, content));
+    defs.insert(to_cow(src, label), FootnoteDef::new(to_cow(src, content)));
     (end + 1).min(b.len())
 }
 
@@ -541,20 +567,31 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
     fn backticks(&mut self) -> bool {
         let start = self.pos;
         let b = self.b;
-        let mut after = start;
-        while after < b.len() && b[after] == b'`' {
-            after += 1;
-        }
+        let after = start + b[start..].iter().take_while(|&&c| c == b'`').count();
         let n = after - start;
+        if self.tick_runs.is_none() {
+            match next_tick_run(b, after) {
+                Some((close, end)) if end - close == n => {
+                    self.finish_code_span(after, close, end);
+                    return true;
+                }
+                None => {
+                    if self.preview && after < b.len() {
+                        self.finish_code_span(after, b.len(), b.len());
+                    } else {
+                        self.add_text(start, after);
+                        self.pos = after;
+                    }
+                    return true;
+                }
+                // Mixed run lengths need the index to bound failed searches.
+                Some(_) => {}
+            }
+        }
         let runs = self.tick_runs.get_or_insert_with(|| {
             let mut runs = HashMap::new();
-            let mut i = 0;
-            while let Some(off) = b[i..].iter().position(|&c| c == b'`') {
-                let run_start = i + off;
-                let mut run_end = run_start;
-                while run_end < b.len() && b[run_end] == b'`' {
-                    run_end += 1;
-                }
+            let mut i = after;
+            while let Some((run_start, run_end)) = next_tick_run(b, i) {
                 runs.insert(run_end - run_start, run_start);
                 i = run_end;
             }
@@ -562,14 +599,9 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         });
         if runs.get(&n).is_some_and(|&last| last > start) {
             let mut i = after;
-            while let Some(off) = b[i..].iter().position(|&c| c == b'`') {
-                let run_start = i + off;
-                let mut run_end = run_start;
-                while run_end < b.len() && b[run_end] == b'`' {
-                    run_end += 1;
-                }
+            while let Some((run_start, run_end)) = next_tick_run(b, i) {
                 if run_end - run_start == n {
-                    self.code_span(after, run_start, run_end);
+                    self.finish_code_span(after, run_start, run_end);
                     return true;
                 }
                 i = run_end;
@@ -582,7 +614,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             } else {
                 b.len()
             };
-            self.code_span(after, end, b.len());
+            self.finish_code_span(after, end, b.len());
         } else {
             self.add_text(start, after);
             self.pos = after;
@@ -590,28 +622,24 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         true
     }
 
-    fn code_span(&mut self, start: usize, end: usize, next: usize) {
-        let raw = &self.subject[start..end];
+    fn finish_code_span(&mut self, start: usize, close: usize, end: usize) {
+        let mut raw = &self.subject[start..close];
+        let b = raw.as_bytes();
+        let is_space = |c| matches!(c, b' ' | b'\n');
+        if b.len() >= 2
+            && is_space(b[0])
+            && is_space(b[b.len() - 1])
+            && b.iter().any(|&c| !is_space(c))
+        {
+            raw = &raw[1..raw.len() - 1];
+        }
         let content = if raw.contains('\n') {
             Cow::Owned(raw.replace('\n', " "))
         } else {
             to_cow(self.src, raw)
         };
-        let bytes = content.as_bytes();
-        let content = if bytes.len() >= 2
-            && bytes[0] == b' '
-            && bytes[bytes.len() - 1] == b' '
-            && bytes.iter().any(|&c| c != b' ')
-        {
-            match content {
-                Cow::Borrowed(s) => Cow::Borrowed(&s[1..s.len() - 1]),
-                Cow::Owned(s) => Cow::Owned(s[1..s.len() - 1].to_owned()),
-            }
-        } else {
-            content
-        };
         self.append(Kind::Code(content));
-        self.pos = next;
+        self.pos = end;
     }
 
     fn delim(&mut self, c: u8) -> bool {
@@ -1262,7 +1290,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
         self.process_emphasis(opener.prev_delim, false);
         self.unlink(opener.node);
         if !image {
-            for b in &mut self.brackets {
+            for b in self.brackets.iter_mut() {
                 if b.kind == BracketKind::Link {
                     b.active = false;
                 }
@@ -1283,12 +1311,12 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             || label
                 .bytes()
                 .any(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | b'[' | b']'))
-            || !self.footnotes.defs.contains_key(label)
         {
             return false;
         }
-        let label = to_cow(self.src, label);
-        let (index, occurrence) = self.footnotes.reference(label.clone());
+        let Some((label, index, occurrence)) = self.footnotes.reference(self.src, label) else {
+            return false;
+        };
         let opener = self.brackets.pop().unwrap();
         let node = self.new_node(Kind::FootnoteRef(label, index, occurrence));
         self.adopt_following(opener.node, NONE, node);
@@ -1492,6 +1520,12 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             *target = pending.attrs;
         }
     }
+}
+
+fn next_tick_run(b: &[u8], from: usize) -> Option<(usize, usize)> {
+    let start = from + b[from..].iter().position(|&c| c == b'`')?;
+    let end = start + b[start..].iter().take_while(|&&c| c == b'`').count();
+    Some((start, end))
 }
 
 /// Removes the last `n` bytes of a text.

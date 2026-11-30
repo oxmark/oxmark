@@ -1,6 +1,6 @@
 //! XSS protections of the default HTML options.
 
-use oxmark::{to_html, to_html_with, HtmlOptions, Options, RawHtml};
+use oxmark::{render_html, to_html, to_html_with, HtmlOptions, Options, RawHtml, StreamParser};
 
 fn html(md: &str) -> String {
     to_html(md)
@@ -424,5 +424,21 @@ fn edited_trees_require_valid_dynamic_tag_names() {
                 && !rendered.contains("block"),
             "{rendered:?}"
         );
+    }
+}
+
+#[test]
+fn preview_html_keeps_safe_rendering_defaults() {
+    let mut parser = StreamParser::default();
+    parser.push(concat!(
+        "<img src=safe.png onerror=alert(1)>\n\n",
+        "[safe](/docs) [unsafe](javascript:alert(1))\n\n",
+        "::script\npreviewScript\n",
+    ));
+    let html = render_html(&parser.preview(), &HtmlOptions::default());
+    assert!(html.contains("<img src=\"safe.png\">"), "{html}");
+    assert!(html.contains("href=\"/docs\""), "{html}");
+    for forbidden in ["onerror", "javascript:", "<script", "previewScript"] {
+        assert!(!html.contains(forbidden), "{html}");
     }
 }

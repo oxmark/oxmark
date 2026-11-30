@@ -1,0 +1,133 @@
+# Oxmark performance
+
+This report compares the optimized parser and renderer with `main` at
+`1d4131f`. The baseline was measured at `fec336b`, which has the same source
+tree as `1d4131f`. It measures the default, dependency-free engine through its
+public API.
+
+## Rust optimization inventory
+
+| Technique | Applied in Oxmark | What to measure when extending it |
+| --- | --- | --- |
+| Skip work on common inputs | Short, single-line paragraphs bypass the block arena. Plain inline text bypasses the inline arena. Table and HTML handling use cheap input checks before entering the slow paths. | Track short-document latency and long documents with sparse syntax. An extra full scan can cost more than the work it skips. |
+| Borrow, then allocate on change | Inline literals and ordinary attribute names borrow source data. Component scopes borrow the AST's attributes, and footnote definition keys borrow source labels when possible. | Check how often `Cow` becomes owned. Inspect the remaining component and slot copies during block conversion and the copies needed for transformed text. [Rust `Cow`](https://doc.rust-lang.org/std/borrow/enum.Cow.html) |
+| Use stack storage for bounded scratch | Component and slot rendering passes temporary arrays of attribute references. Footnote IDs format their numeric suffix in a 10-byte stack buffer and write into the output string. | Compare stack use and allocation counts. Keep document-sized or deeply recursive data off the stack. |
+| Inline small collections in their owner | A block with one child stores its index inside the arena node. Only a second child requires a separate vector. | Compare node size, cache behavior, and allocation counts for flat and deeply nested inputs. Inline storage in a heap-allocated arena is still heap memory. |
+| Reuse storage and reserve known sizes | Inline parsing borrows the document's scratch vectors directly. Table rows reserve the final column count and stream cells into it. `render_html_to` appends to a caller-owned string whose capacity can be reused. | Count reallocations and requested bytes. Reserve using known sizes or measured estimates to keep sparse input cheap. [Rust `Vec` capacity](https://doc.rust-lang.org/std/vec/struct.Vec.html#capacity-and-reallocation) |
+| Replace temporary collections with iterators | Table detection counts cells without buffering them. Autolink hosts validate borrowed segments and reuse the first validation when path trimming leaves the host intact. | Check delimiter-heavy inputs, Unicode, and escaped separators. Iterator rewrites are useful when they remove work or let consumers stop early. |
+| Keep expensive indexes off the common path | Adjacent matching backtick runs avoid a hash map. A run-length index is built on the first mismatch to keep unsuccessful searches bounded. Footnote definitions and reference positions share one hash lookup. | Benchmark successful and unmatched scans. Preserve the default hasher for keys derived from untrusted input unless equivalent protections are demonstrated. |
+| Use byte scans for ASCII syntax | Inline dispatch inspects bytes and reuses the plain prefix already scanned. The existing word-at-a-time newline and HTML-escape scans remain useful for longer runs. | Compare scalar, word-at-a-time, and SIMD search separately on short lines, large documents, and other CPU families. Respect UTF-8 slice boundaries. |
+| Specialize the build after measuring the algorithm | The comparison includes a separate ThinLTO, single-codegen-unit, native-CPU build. The default Cargo profile is the baseline for the source comparison. | Measure size, throughput, and compile time on the deployment target. A representative PGO run is a further experiment. [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html) · [Rust PGO](https://doc.rust-lang.org/rustc/profile-guided-optimization.html) |
+
+An experiment replacing the renderer's case-insensitive tag scans with a
+binary search slowed HTML rendering by about 10% at that stage. The original
+tag lookup performed better and was kept.
+
+## Reproduce the comparison
+
+From the optimized checkout, build the same benchmark driver against both
+revisions. The comparison runs both binaries from this checkout, so the README
+input is identical. The fixture JSON files used by the benchmark are the same
+at both revisions.
+
+```sh
+baseline_dir=$(mktemp -d)
+git archive 1d4131f | tar -xf - -C "$baseline_dir"
+mkdir "$baseline_dir/benches"
+cp benches/performance.rs "$baseline_dir/benches/"
+printf '\n[[bench]]\nname = "performance"\nharness = false\n' >> "$baseline_dir/Cargo.toml"
+
+bench_binary() {
+  cargo bench --locked --bench performance --no-run --message-format=json "$@" |
+    python3 -c 'import json, sys
+for line in sys.stdin:
+    item = json.loads(line)
+    if item.get("executable") and item["target"]["name"] == "performance":
+        print(item["executable"])'
+}
+
+before=$(CARGO_TARGET_DIR="$baseline_dir/target" bench_binary --manifest-path "$baseline_dir/Cargo.toml")
+after=$(bench_binary)
+python3 scripts/compare_performance.py "$before" "$after" \
+  --rounds 10 --milliseconds 60 --raw /tmp/oxmark-performance-samples.csv
+```
+
+The driver warms up each workload, then times a batch of documents. Parse time
+includes dropping the AST. Render time uses prebuilt ASTs and a reusable output
+string. End-to-end time includes parsing, HTML allocation, and dropping the
+result. The CommonMark corpus uses the reference rendering options. Other
+cases use default safe rendering, with footnotes explicitly enabled for that
+workload. The comparison alternates the order of the two binaries each round
+and checks the input sizes and AST or HTML fingerprints before comparing timings.
+
+## Source comparison
+
+Apple M5 Max, arm64 macOS 27.2.1, Rust 1.98.1, default Cargo bench profile,
+10 paired rounds with at least 60 ms per workload and phase. The percentages
+are medians of paired elapsed-time changes. Negative values mean less time.
+End-to-end timings are medians of the individual builds, in microseconds per
+workload. A fixture workload contains multiple independent documents.
+
+| Workload | Parse | Render | End to end, baseline → optimized | Paired change |
+| --- | ---: | ---: | ---: | ---: |
+| Tiny paragraph | -56.2% | -0.2% | 0.244 → 0.140 µs | -43.3% |
+| Prose | -23.3% | +1.1% | 29.0 → 23.5 µs | -18.9% |
+| 4,096 short paragraphs | -37.1% | -0.2% | 367.6 → 247.8 µs | -32.8% |
+| Project README | -20.6% | -7.4% | 47.3 → 38.8 µs | -18.2% |
+| 652 CommonMark examples | -11.5% | -1.3% | 296.4 → 269.2 µs | -9.4% |
+| 288 Comark examples | -10.1% | -28.3% | 341.7 → 294.1 µs | -14.2% |
+| Nested task lists | -11.8% | -37.5% | 202.4 → 169.7 µs | -16.2% |
+| GFM tables | -36.7% | -2.0% | 188.7 → 125.5 µs | -33.6% |
+| Extended autolinks | -35.7% | -0.1% | 150.3 → 106.4 µs | -29.4% |
+| Code spans | -19.1% | +0.3% | 152.9 → 128.0 µs | -16.2% |
+| Raw HTML | -0.6% | -26.2% | 259.4 → 246.8 µs | -4.6% |
+| Comark components and slots | -8.5% | -65.5% | 235.3 → 151.0 µs | -35.8% |
+| Repeated footnotes | -9.0% | -42.0% | 112.1 → 89.9 µs | -19.8% |
+| Unmatched backticks | +0.1% | -0.3% | 38.2 → 38.4 µs | +0.6% |
+
+End-to-end time fell in every pair for 13 workloads. Unmatched backticks
+were effectively flat, with a median change of +0.6% and paired changes
+from −3.4% to +6.7%. All 42 workload/phase fingerprints matched. A separate
+seeded differential run matched the AST and HTML for 100,000 generated
+documents in each of four modes (default, CommonMark, GFM, and footnotes).
+
+### Allocation counts
+
+A separate release diagnostic counted system allocator calls for one iteration
+of the same end-to-end workloads. Calls include allocation, zeroed allocation,
+and reallocation. Requested bytes sum the new size at each call and describe
+allocation traffic. Peak memory usage was outside this measurement.
+
+| Workload | Calls, baseline → optimized | Requested bytes, baseline → optimized |
+| --- | ---: | ---: |
+| Tiny paragraph | 7 → 4 | 1,485 → 253 |
+| 4,096 short paragraphs | 4,115 → 4,115 | 3,961,088 → 2,584,528 |
+| GFM tables | 3,868 → 2,840 | 1,202,061 → 705,213 |
+| Extended autolinks | 3,597 → 2,062 | 867,648 → 798,032 |
+| Comark components and slots | 8,976 → 3,601 | 952,192 → 854,672 |
+| Repeated footnotes | 2,068 → 1,052 | 551,860 → 539,652 |
+| Code spans | 1,550 → 1,551 | 990,656 → 990,672 |
+
+The code-span workload incurred one additional allocation call and 16 bytes
+of allocation traffic while its elapsed time fell.
+
+### Compiler profile experiment
+
+On the optimized source, eight additional paired rounds compared the default
+build with this machine-specific profile:
+
+```sh
+CARGO_PROFILE_BENCH_LTO=thin CARGO_PROFILE_BENCH_CODEGEN_UNITS=1 \
+  RUSTFLAGS='-C target-cpu=native' cargo bench --locked --bench performance
+```
+
+The combined profile cut end-to-end time by 4.9% for CommonMark, 4.3% for
+raw HTML, and 3.0% for Comark. GFM tables took 3.7% longer, and unmatched
+backticks took 2.1% longer. The benchmark executable shrank from 1.90 MB to
+1.48 MB. The default project profile was retained because the results depend
+on the workload and target CPU. Cargo applies profile settings from the
+consumer's workspace root. [Cargo profiles](https://doc.rust-lang.org/cargo/reference/profiles.html)
+
+The compatibility checks covered default and all-feature builds, including
+CommonMark, GFM, Comark, HTML sanitization, pathological inputs, highlighting,
+and Mermaid. The performance timings cover the core engine on this one host.

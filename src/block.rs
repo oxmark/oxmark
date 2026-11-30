@@ -12,7 +12,7 @@ use std::collections::HashMap;
 use std::ops::{Index, IndexMut, Range};
 
 use crate::ast::{self, Alignment, Block, Inline};
-use crate::inline::{self, LinkDef, RefMap};
+use crate::inline::{self, FootnoteDef, FootnoteDefs, LinkDef, RefMap};
 use crate::slug::HeadingIds;
 use crate::text::{is_space_or_tab, unescape};
 use crate::Options;
@@ -27,6 +27,33 @@ pub(crate) const MAX_BLOCK_DEPTH: u16 = 100;
 /// avoid output amplification. Further rows end the table.
 const MAX_AUTOCOMPLETED_CELLS: usize = 1 << 16;
 const NONE: usize = usize::MAX;
+
+/// Bypasses the block arena for a short line that cannot start a block.
+pub(crate) fn parse_short_paragraph<'a>(src: &'a str, opts: &Options) -> Option<ast::Document<'a>> {
+    if src.len() > 128
+        || !src.as_bytes().first().is_some_and(u8::is_ascii_alphabetic)
+        || src.bytes().any(|b| matches!(b, 0 | b'\r' | b'\n'))
+    {
+        return None;
+    }
+    let text = src.trim_end_matches([' ', '\t']);
+    let (children, attrs) = inline::parse_block_with_preview(
+        src,
+        text,
+        &RefMap::default(),
+        opts,
+        &mut inline::Scratch::default(),
+        false,
+    );
+    let mut doc = ast::Document {
+        children: vec![Block::Paragraph(ast::Paragraph { attrs, children })],
+        ..ast::Document::default()
+    };
+    if opts.html && src.contains('<') {
+        crate::html_tree::transform(&mut doc);
+    }
+    Some(doc)
+}
 
 /// Returns `sub` as a slice of `src` when it points into `src`.
 #[inline]
@@ -282,7 +309,7 @@ struct Node {
     kind: Kind,
     depth: u16,
     parent: usize,
-    children: Vec<usize>,
+    children: Children,
     open: bool,
     start_line: usize,
     end_line: usize,
@@ -344,6 +371,49 @@ impl IndexMut<usize> for Arena {
     }
 }
 
+/// Most block containers have at most one child. Keep that index in the arena.
+#[derive(Debug, Clone, Default)]
+enum Children {
+    #[default]
+    Empty,
+    One(usize),
+    Many(Vec<usize>),
+}
+
+impl Children {
+    fn push(&mut self, index: usize) {
+        match self {
+            Self::Empty => *self = Self::One(index),
+            Self::One(first) => *self = Self::Many(vec![*first, index]),
+            Self::Many(indices) => indices.push(index),
+        }
+    }
+
+    fn unlink(&mut self, index: usize) {
+        match self {
+            Self::One(i) if *i == index => *self = Self::Empty,
+            Self::Many(indices) => {
+                if let Some(pos) = indices.iter().rposition(|&i| i == index) {
+                    indices.remove(pos);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl std::ops::Deref for Children {
+    type Target = [usize];
+
+    fn deref(&self) -> &[usize] {
+        match self {
+            Self::Empty => &[],
+            Self::One(i) => std::slice::from_ref(i),
+            Self::Many(indices) => indices,
+        }
+    }
+}
+
 enum Continue {
     Matched,
     Failed,
@@ -369,7 +439,7 @@ struct InlineCache {
 pub(crate) struct StreamState {
     nodes: Arena,
     refs: HashMap<String, (SourceText, SourceText)>,
-    footnotes: HashMap<String, SourceText>,
+    footnotes: Vec<(SourceText, SourceText)>,
     offset: usize,
     tip: usize,
     line_number: usize,
@@ -404,7 +474,7 @@ pub(crate) struct BlockParser<'a, 'o> {
     line_consumed: bool,
     /// Buffers reused by every inline parse.
     scratch: RefCell<inline::Scratch<'a>>,
-    footnote_defs: HashMap<String, Cow<'a, str>>,
+    footnote_defs: FootnoteDefs<'a>,
     heading_ids: RefCell<HeadingIds>,
     /// Position from which a closing line was searched in vain, for each
     /// kind of props block, so the searches stay linear.
@@ -430,7 +500,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             kind: Kind::Document,
             depth: 0,
             parent: NONE,
-            children: Vec::new(),
+            children: Children::default(),
             open: true,
             start_line: 1,
             end_line: 0,
@@ -463,7 +533,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             line_consumed: false,
             marker: (0, usize::MAX, None),
             scratch: RefCell::default(),
-            footnote_defs: HashMap::new(),
+            footnote_defs: FootnoteDefs::default(),
             heading_ids: RefCell::default(),
             props_unclosed: [usize::MAX; 3],
             stable_lookahead: None,
@@ -578,7 +648,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         self.footnote_defs = state
             .footnotes
             .iter()
-            .map(|(key, text)| (key.clone(), text.get(self.src)))
+            .map(|(key, text)| (key.get(self.src), FootnoteDef::new(text.get(self.src))))
             .collect();
     }
 
@@ -601,7 +671,12 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         state.footnotes = self
             .footnote_defs
             .iter()
-            .map(|(key, text)| (key.clone(), SourceText::new(self.src, text.clone())))
+            .map(|(key, def)| {
+                (
+                    SourceText::new(self.src, key.clone()),
+                    SourceText::new(self.src, def.content.clone()),
+                )
+            })
             .collect();
     }
 
@@ -664,7 +739,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             children,
             footnotes,
         };
-        if self.opts.html {
+        if self.opts.html && self.src.contains('<') {
             crate::html_tree::transform(&mut doc);
         }
         doc
@@ -764,7 +839,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             kind,
             depth,
             parent: self.tip,
-            children: Vec::new(),
+            children: Children::default(),
             open: true,
             start_line: self.line_number,
             end_line: 0,
@@ -777,10 +852,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
 
     fn unlink(&mut self, idx: usize) {
         let parent = self.nodes[idx].parent;
-        let children = &mut self.nodes[parent].children;
-        if let Some(p) = children.iter().rposition(|&c| c == idx) {
-            children.remove(p);
-        }
+        self.nodes[parent].children.unlink(idx);
     }
 
     fn close_unmatched_blocks(&mut self) {
@@ -949,7 +1021,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 // The line was used by a block start (a table delimiter row).
             } else if self.accepts_lines(container) {
                 if let Kind::Table(head) = &mut self.nodes[container].kind {
-                    let cells = split_row(&self.line[self.offset.min(self.line.len())..]).len();
+                    let cells = split_row(&self.line[self.offset.min(self.line.len())..]).count();
                     head.autocompleted += head.alignments.len().saturating_sub(cells);
                     if head.autocompleted > MAX_AUTOCOMPLETED_CELLS {
                         self.finalize(container, self.line_number - 1);
@@ -1145,7 +1217,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 _ => {}
             }
 
-            if self.opts.tables {
+            if self.opts.tables && matches!(c, Some(b'|' | b':' | b'-')) {
                 if let s @ Start::Leaf = self.start_table(container) {
                     return s;
                 }
@@ -1628,7 +1700,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             return Start::None;
         };
         let header = self.table_header(container);
-        let columns = split_row(header).len();
+        let columns = split_row(header).count();
         if partial && columns > alignments.len() && explicit_table_header(header) {
             alignments.resize(columns, Alignment::None);
         }
@@ -1655,7 +1727,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if !explicit_table_header(header) {
             return;
         }
-        let columns = split_row(header).len();
+        let columns = split_row(header).count();
         if columns < 2 {
             return;
         }
@@ -1734,7 +1806,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                 };
                 (
                     label.clone(),
-                    scratch.footnotes.defs[label.as_ref()].clone(),
+                    scratch.footnotes.defs[label.as_ref()].content.clone(),
                 )
             };
             let children = self.inlines(&content);
@@ -1903,7 +1975,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             Kind::Component(d) => {
                 let mut children = Vec::new();
                 let mut slots = Vec::new();
-                for &c in &node.children {
+                for &c in node.children.iter() {
                     match &self.nodes[c].kind {
                         Kind::Slot(s) => slots.push(ast::Slot {
                             name: s.name.get(src),
@@ -2016,11 +2088,12 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         let header_line = head.header.text(self.src).trim_end_matches('\n');
         let cols = alignments.len();
         let row = |line: &str| -> Vec<Vec<Inline<'a>>> {
-            let mut cells: Vec<Vec<Inline<'a>>> = split_row(line)
-                .into_iter()
-                .take(cols)
-                .map(|cell| self.cell_inlines(cell))
-                .collect();
+            let mut cells = Vec::with_capacity(cols);
+            cells.extend(
+                split_row(line)
+                    .take(cols)
+                    .map(|cell| self.cell_inlines(cell)),
+            );
             cells.resize_with(cols, Vec::new);
             cells
         };
@@ -2073,30 +2146,27 @@ fn memchr2(a: u8, b: u8, hay: &[u8]) -> Option<usize> {
 }
 
 /// Splits a table row into trimmed cells, honoring `\|` escapes.
-fn split_row(line: &str) -> Vec<&str> {
+fn split_row(line: &str) -> impl Iterator<Item = &str> {
     let line = line.trim_matches([' ', '\t']);
-    let line = line.strip_prefix('|').unwrap_or(line);
-    let b = line.as_bytes();
-    let mut cells = Vec::new();
-    let mut start = 0;
-    let mut i = 0;
-    while i < b.len() {
-        match b[i] {
-            b'\\' => i += 2,
-            b'|' => {
-                cells.push(line[start..i].trim_matches([' ', '\t']));
-                start = i + 1;
-                i += 1;
+    let mut rest = Some(line.strip_prefix('|').unwrap_or(line));
+    std::iter::from_fn(move || {
+        let line = rest.take()?;
+        let b = line.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            match b[i] {
+                b'\\' => i += 2,
+                b'|' => {
+                    if i + 1 < b.len() {
+                        rest = Some(&line[i + 1..]);
+                    }
+                    return Some(line[..i].trim_matches([' ', '\t']));
+                }
+                _ => i += 1,
             }
-            _ => i += 1,
         }
-    }
-    if start < b.len() {
-        cells.push(line[start..].trim_matches([' ', '\t']));
-    } else if cells.is_empty() {
-        cells.push("");
-    }
-    cells
+        Some(line.trim_matches([' ', '\t']))
+    })
 }
 
 fn explicit_table_header(header: &str) -> bool {
@@ -2112,7 +2182,7 @@ fn parse_delimiter_row(line: &str, partial: bool) -> Option<Vec<Alignment>> {
         return None;
     }
     let mut out = Vec::new();
-    let mut cells = split_row(trimmed).into_iter().peekable();
+    let mut cells = split_row(trimmed).peekable();
     while let Some(cell) = cells.next() {
         let b = cell.as_bytes();
         let left = b.first() == Some(&b':');

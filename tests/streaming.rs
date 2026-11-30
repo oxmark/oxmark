@@ -203,22 +203,6 @@ fn finish_never_keeps_preview_markup_for_incomplete_input() {
 }
 
 #[test]
-fn preview_html_keeps_safe_rendering_defaults() {
-    let mut parser = StreamParser::default();
-    parser.push(concat!(
-        "<img src=safe.png onerror=alert(1)>\n\n",
-        "[safe](/docs) [unsafe](javascript:alert(1))\n\n",
-        "::script\npreviewScript\n",
-    ));
-    let html = preview_html(&mut parser);
-    assert!(html.contains("<img src=\"safe.png\">"), "{html}");
-    assert!(html.contains("href=\"/docs\""), "{html}");
-    for forbidden in ["onerror", "javascript:", "<script", "previewScript"] {
-        assert!(!html.contains(forbidden), "{html}");
-    }
-}
-
-#[test]
 fn previews_complete_tables_without_committing_a_delimiter() {
     let mut parser = StreamParser::default();
     let header = "| **Name** | Value |";

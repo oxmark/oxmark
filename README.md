@@ -240,10 +240,10 @@ reference output.
 
 The parser follows the CommonMark reference algorithms with an arena-based
 block tree and inline list, then builds the public tree in one pass. Text is
-borrowed from the input when it needs no transformation. On a 1 MB document
-(the CommonMark spec repeated) it renders HTML about 2.5 times faster than
-`comrak`, and 1.3 to 1.8 times slower than `pulldown-cmark`, which streams
-events and builds no tree. Closing that gap is ongoing work.
+borrowed from the input when it needs no transformation. Run
+`cargo bench --locked --bench performance` to measure parsing, rendering, and
+conversion. See the [performance report](docs/performance.md) for the Rust
+optimization inventory and reproducible before-and-after results.
 
 ## Development
 
