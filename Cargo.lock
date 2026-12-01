@@ -73,7 +73,7 @@ dependencies = [
 [[package]]
 name = "oxlight"
 version = "0.0.0"
-source = "git+https://github.com/oxmark/oxlight#40258614bd2297904c7d7f8ac68b8609e7dbb9af"
+source = "git+https://github.com/oxmark/oxlight#0c4b3cb373775854975fbeeedbffa54cfa81a05e"
 dependencies = [
  "onig",
  "serde",
@@ -84,7 +84,7 @@ dependencies = [
 [[package]]
 name = "oxmaid"
 version = "0.0.0"
-source = "git+https://github.com/oxmark/oxmaid#8d2c36543f43f19485f96002bf731055b724e899"
+source = "git+https://github.com/oxmark/oxmaid#87060e28220d53e0b477ae4130232c063cdb1818"
 
 [[package]]
 name = "oxmark"
@@ -126,7 +126,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
 dependencies = [
  "serde_core",
- "serde_derive",
 ]
 
 [[package]]

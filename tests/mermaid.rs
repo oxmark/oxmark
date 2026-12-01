@@ -53,10 +53,10 @@ fn uses_the_props_of_the_fence() {
 
 #[test]
 fn falls_back_to_a_code_block() {
-    let html = render("```mermaid\nsequenceDiagram\n  A->>B: hi\n```\n");
+    let html = render("```mermaid\nnotADiagram\n  A->>B: hi\n```\n");
     assert_eq!(
         html,
-        "<pre data-language=\"mermaid\"><code class=\"language-mermaid\">sequenceDiagram\n  A-&gt;&gt;B: hi</code></pre>\n"
+        "<pre data-language=\"mermaid\"><code class=\"language-mermaid\">notADiagram\n  A-&gt;&gt;B: hi</code></pre>\n"
     );
     let html = render("```mermaid\nflowchart LR\n  A --> \n```\n");
     assert!(
