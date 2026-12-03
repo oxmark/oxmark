@@ -1,0 +1,3 @@
+::my-component{block reverse square="false" disabled="true" countY="4"}
+My button
+::

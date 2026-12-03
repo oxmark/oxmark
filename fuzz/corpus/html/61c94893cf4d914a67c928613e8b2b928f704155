@@ -1,0 +1,5 @@
+::pre{attr="zvalue" .class}
+```ts
+const variable = "value"
+```
+::

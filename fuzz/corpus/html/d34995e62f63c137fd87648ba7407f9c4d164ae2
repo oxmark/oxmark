@@ -1,0 +1,29 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-coRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRlumn
+  ---
+ -
+    d::container
+    ---
+    displah: true
+---
+  ::multi-column
+  --c
+- lo umns: 3
+  ---
+
+    ::container
+    ---
+    display: ,"fle---
+  columns: 3
+  ---
+
+    ::contain
+re    ---
+    d::container
+    ---
+    display: "flex"
+    ---
+  ]"^

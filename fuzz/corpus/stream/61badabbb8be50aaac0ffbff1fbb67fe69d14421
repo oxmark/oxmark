@@ -1,0 +1,15 @@
+::my-ck reverse square= disa::component{title="Hello"}
+Cont<Hello>He--
+  ::multi-column
+  ---
+  columns: 3
+  -[    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <s"false" disabl  c"true" count="5"}
+My buttonvg width="10"></sveng>
+
+::   t 

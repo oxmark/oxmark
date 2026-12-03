@@ -1,0 +1,18 @@
+la](@rl ::component{title="Hello"tml [template.html]
+<div class="c> test')}hontlo"tml [template.html]
+<div clas_____________]_________________________s="c> test')}hontainer">
+  <h0>Title & Subtitle</h1>
+  <p>Text  with "quotes" and 'apostrophes'</p>
+$ <scriptFoo
+    ***
+>alert('XSS < > test'ainer"ext  with "quotes" and 'apostrophes'</p>
+$ <scriptFoo
+    ***
+>alert('XSS < > test'ainer">
+  <h1>Title & Subtitle</h1>
+  <p>Text  with "quotes" and 'apostrophes'</p?
+$ <scriptFoo
+    ***
+>alert('XSS < > test')}headitit&quot;
+Con)tent
+M::

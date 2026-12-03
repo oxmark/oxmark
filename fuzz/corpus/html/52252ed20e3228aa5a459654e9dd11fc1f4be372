@@ -1,0 +1,13 @@
+::component
+---
+tled: true
+hidden: false
+tags:
+  - m)arkdown
+  - docs
+action:
+  themeka
+:rd   debug: false
+---
+Component content
+::

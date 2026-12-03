@@ -1,0 +1,31 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  -th="10"></svg>**********************************************************************************************************
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg widthaa__"f="10"><*foo*)*
+[foo]: <bar>(baz)
+
+[fo<diav>
+bar
+<_.
+/svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"bl   -oo-"_-
+    <svg wid_th="10"></svg>
+    ::
+  ::
+::

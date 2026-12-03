@@ -1,0 +1,12 @@
+--
+user:
+  age: 30r:
+  age: 30
+  rol--30
+n
+--
+
+- Alice tmat-
+
+- Alice {{ frontmatter.user.age }}
+- Bob {{ frontmatter,u{er.role }}

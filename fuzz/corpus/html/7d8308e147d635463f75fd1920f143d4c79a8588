@@ -1,0 +1,17 @@
+t;tit&q::component
+---
+title: Hello World
+count: 42
+enabled: tr
+---
+title: Hello World
+count: 42
+enabled: true
+hiddeue
+hidden: false
+tags:
+  - markdown
+uot;  - docs
+config:
+  )theme: dark
+  debug: falserender<div> tag

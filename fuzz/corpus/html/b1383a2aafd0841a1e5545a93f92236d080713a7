@@ -1,0 +1,13 @@
+Some :template[x] text.
+
+::template{k="vext.
+
+::t"}
+bodye :template[x] text.
+
+::template{k="vext.
+
+::t"}
+body
+
+::

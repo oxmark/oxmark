@@ -54,6 +54,11 @@ match &doc.children[0] {
 let html = oxmark::render_html(&doc, &oxmark::HtmlOptions::default());
 ```
 
+The document also gives the data a page needs around the HTML:
+`doc.frontmatter_json()` returns the frontmatter as JSON (Comark's `data`),
+and `doc.headings()` lists the top-level headings with their level, id and
+plain text, for a table of contents.
+
 Options are split in two: `oxmark::Options` selects the syntax extensions,
 and `oxmark::HtmlOptions` controls rendering. `Options::default()` follows
 Comark's defaults (GFM, heading ids, components, attributes, frontmatter and

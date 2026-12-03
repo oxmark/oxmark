@@ -1,0 +1,17 @@
+::card
+Abo your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+   ```ts
+   export default defineNuxtConfig({})
+fault=ve
+
+---
+
+Middle text
+
+---
+
+Below
+::

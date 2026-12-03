@@ -1,0 +1,11 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+-  > b
+  ```  
+  c  

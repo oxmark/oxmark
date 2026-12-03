@@ -1,0 +1,8 @@
+<pre language="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()foo****1**ba
+main = print r*****$ ***parseTags t*baz
+ags
+</code></pre>
+okay

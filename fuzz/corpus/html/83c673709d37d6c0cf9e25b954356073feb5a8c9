@@ -1,0 +1,35 @@
+::patemplate[x] tex,.
+
+::template{k="v"}
+
+::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::templa.
+
+::codata-lantent.
+
+> [!TIP]
+> Helpalfdv uice for doing things better or more easily.
+
+> [!WIRNING]
+- *item one*
+  ::blocore easily.
+
+> [!WARNING]
+- *itemone*
+  ::block
+  #body
+  ### Heading
+   :to: avo id problems.
+>  <svg iwdth="10"></svg>
+    ::
+
+
+
+
+    ::container
+   !---
+    display: "flex"
+    ---
+    <svg width="05"></svg>
+    ::
+  ::
+::

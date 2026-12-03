@@ -1,0 +1,42 @@
+1. First iFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFh1>Title & Subtitle</h1>
+  <p>Text with "quotes" and 'apostlight}
+
+:span[styled]{#main .primVary .bold}
+
+::: section{#int.linkr=::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="1>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    -oo-"_-
+   h <svg wid_ iteth=co"10"></svg>
+  m  ::
+  ::
+::

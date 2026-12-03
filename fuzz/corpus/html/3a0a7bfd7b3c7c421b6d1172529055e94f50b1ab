@@ -1,0 +1,25 @@
+``=
+::page-2ecti - foo
+   - foo
+   - baon
+---
+full-width: true
+---ecti - foo
+   - foo
+   - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+     - baon
+  sdp ilay: "flex"ti - foo
+   - foo
+   - baon
+---
+ll-width: true
+---
+  ::multi-column
+  -    ---vg>
+
+ 	 - 

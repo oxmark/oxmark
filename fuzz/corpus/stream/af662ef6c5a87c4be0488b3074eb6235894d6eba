@@ -1,0 +1,11 @@
+::component||||||
+#descripti-on
+Some text!
+@::child
+Nescte dontent
+:::
+
+:::child
+More nested content
+:::
+::

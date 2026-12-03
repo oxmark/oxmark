@@ -1,0 +1,15 @@
+:zcomponent
+#d| Header 1 | Header<aisection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 0
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+ 4ser . 

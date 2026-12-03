@@ -1,0 +1,3 @@
+::tabs
+  :![foo *bar*]::tabs-ite[^m{label="Code"}
+```Fmd

@@ -1,0 +1,23 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-bar]
+
+[FOOBAR]: tra:in.splay: "flex"
+    ---
+    <svg width="10"></>g--
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+  ![foo *bar*][foobar]
+
+[FOOBAR]: tra:in.splay: "flex"
+  tainer
+    ---
+   p isdlay: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+:-

@@ -1,0 +1,35 @@
+::page-secti#n
+---
+full-wi- *item one*
+  ::block
+  #body
+  ### HeadinA  * tt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+   (---
+    <svg width="svg>
+ #body
+  ### Headin  * tt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="svg>
+    ::
+  :  
+  --:
+  ::
+::

@@ -1,0 +1,13 @@
+la](@rl ::component{title="Hello"tml [template.html]
+<div  <p>Text  with "quotes" and 'apostrophes'</p>
+$ <scriptFoo
+    ***
+>alert('XSS < > test'ainer">
+ [](<%/eymfsi>)
+nameles" and 'apostrophes'</p>
+$ <scriptFoo
+   alert('XSS < > tecriptFoo
+   alert('XSS < > test'ii ***
+>alert('XSage > test')}headitit&quot;
+Con)tent
+M::

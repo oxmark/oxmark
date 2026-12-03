@@ -1,0 +1,19 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  colay: "flex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::container
+   ---
+    displayl:f e"x"
+    ---
+    <svg width="10"></s;vg>
+    ::
+  ::
+::

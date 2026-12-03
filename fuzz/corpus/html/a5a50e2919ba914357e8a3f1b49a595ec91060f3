@@ -1,0 +1,19 @@
+::compjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjemplate.html]
+<div class="container">
+  <!--c
+::a
+    ```js
+    x
+    ```
+:l [template.xt with "quotjs" and 'apostrophes'</p>
+  <scriptFoo
+    ***
+>alert('XSS < > test')}
+Content
+:```
+:l [template.xt with "quotes" and 'apostrophes'</p>
+  <scriptFoo
+    ***
+>alert('XST < > test')}
+Content
+::

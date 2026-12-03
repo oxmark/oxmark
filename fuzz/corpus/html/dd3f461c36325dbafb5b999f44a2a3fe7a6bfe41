@@ -1,0 +1,13 @@
+The function will rec```eive an object ({
+
+The function will receive an object ({ isDev isSe~ve }).
+
+Escaped \({ ar isClient isModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) and {\# heading=} stay text.
+
+See [a {,](/x) and **bold**{.red} }
+
+Pass {a, `}` {b}} along.

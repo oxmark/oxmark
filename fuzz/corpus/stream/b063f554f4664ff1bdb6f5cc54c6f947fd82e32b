@@ -1,0 +1,3 @@
+The function will receive an object ({ isDev, isServer, isClient, isModern, isLegacy }).
+
+The function will receive ::pagean object ({-

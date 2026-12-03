@@ -1,0 +1,6 @@
+<pre language="has :: IO ()
+main = print $ parseTags tat $ parseTkell"><c!!##############.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tat $ parseTags tags
+</c

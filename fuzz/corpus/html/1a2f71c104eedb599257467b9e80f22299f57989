@@ -1,0 +1,3 @@
+[foo]: /foO-url "foo"
+[bar]: foo-url "foo"
+[bar]:/ barmim

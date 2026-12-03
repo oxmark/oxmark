@@ -1,0 +1,48 @@
+[foo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+oo]:r]: /bar-url
+  "bar"
+oo]: /furl
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-ur``
+
+  
+``# 
+``#`
+_.`
+_.l
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlight}
+
+:span[styled]{#main .[foo]: o/ru-lof oo-url "foo"
+[
+_bar]: /bar-url
+  "bar"
+@[baz]: /ba /furl
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-ur``
+
+  
+``# 
+``#`
+_.`
+_.l
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlight}
+
+:span[styled]{#main .[foo]: o/ru-lof oo-url "foo"
+[
+_bar]: /bar-url
+  "bar"
+@[baz]: /baz-url

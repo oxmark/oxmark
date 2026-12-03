@@ -1,0 +1,23 @@
+:;patemplate[x] telpful advice for doing things better or more easily.
+
+> [!WIRNING]
+- *item one*
+  ::blocore easily.
+
+> [!WARNING]
+- *item one*
+  id problems.
+>  <svg iwdth="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

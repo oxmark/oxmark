@@ -1,0 +1,12 @@
+Foo
+ ar*bbar
+ba*z
+===bFoo
+ ar*bbar
+ba*z
+===ba*z
+a*z
+=====bFoo
+ ar*bbar
+ba*z
+=====

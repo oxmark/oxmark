@@ -1,0 +1,16 @@
+:span[hello]{#greeting}
+
+:span[world]{.highlight}
+
+:span[styled]{#main .primary .bold}
+
+::: section{#intro .hero}[hello]{#greeting}
+
+:span[world]{.highlight}
+
+:span[styled]{#main .primary .bold}
+
+::: section{#intro .hero}
+Welco
+Welcome to the site.
+:::

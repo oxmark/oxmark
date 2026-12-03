@@ -1,0 +1,4 @@
+```ts twoslash
+coa$message = "Hello frowoslash"
+^?
+``````

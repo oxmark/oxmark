@@ -1,0 +1,56 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::conta::box
+``::box
+```mdc
+::aM
+    ```js
+    x
+   ``` 
+::
+```
+
+m:d:`c:a
+    `` x
+   ``` 
+::
+``::box
+``::box
+```mdc
+::aM
+    ```js
+    x
+ `
+
+  ``` 
+::
+```
+
+m:d:`c:a
+    `` x
+   ``` 
+::
+`m:d:iner
+    ---
+    display: "flex"
+ @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@   --``
+
+-
+    <sm:d:`

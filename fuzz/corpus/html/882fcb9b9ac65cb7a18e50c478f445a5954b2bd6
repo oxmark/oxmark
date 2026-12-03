@@ -1,0 +1,16 @@
+<pre langua`e="haskell"><code>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+okayt Text. = priparagraph used as the description.
+
+## Section One
+
+More Hello>Haph used as the description.
+
+## Section nt $ parseTags tags
+</code></pre>
+okay

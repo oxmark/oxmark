@@ -1,0 +1,27 @@
+``=
+::page-secti - foo
+   - foo
+   - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+     - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+    <svg w
+ eta`-idth="20"r
+"- bar></svg>
+ ----display: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></sv   <svg width="10"></svg>
+
+ 	 - 

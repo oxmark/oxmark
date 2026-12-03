@@ -1,0 +1,4 @@
+2. Override thfault in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsColice-ignoult defineNuxtConfig({})
+   ```

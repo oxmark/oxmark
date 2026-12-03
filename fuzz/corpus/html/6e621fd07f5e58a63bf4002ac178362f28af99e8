@@ -1,0 +1,7 @@
+::component{title="Hello"tml [template.html]
+<div class="container">
+  <h1>Title & Subpostrophes'</p>
+  <scriptFoo
+    ***
+>alert('XSS < > 
+Content[^:

@@ -1,0 +1,37 @@
+::page-section
+---
+full-width: tr## Setupco {#cus#
+t
+mue
+---
+  ::multi-column
+  -    -lumns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg wi:th="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---y: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

@@ -1,0 +1,13 @@
+(`<::component
+First Paragraph
+
+TagSoup
+
+main :: HTML.TagSoup
+
+main :: IO ()
+main = pxint $ parseTags tags
+</c  :::child
+  Second Paragraph
+  :::
+:

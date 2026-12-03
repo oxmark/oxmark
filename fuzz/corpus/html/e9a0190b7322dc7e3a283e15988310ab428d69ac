@@ -1,0 +1,29 @@
+::page-section<ai-
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 4
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <s|   序号 | 任务名称       | 任务内容                               | 执行智能体     | 任劥状态   |
+|-----:|:-----------|:-----------------------------------|:----------------------------|:----------|:-------|
+~      |  0         | 1. 首先查询'xx'thinkin相关的所列------f="10"></svg>
+    ::
+
+
+
+
+    ::container
+    cl---
+    display: "flex"bl   -oo-"_-
+    <svg wid_th="10"></svg>
+ go>
+**b   ::
+  ::
+old*:*

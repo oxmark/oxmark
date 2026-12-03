@@ -1,0 +1,22 @@
+[|cipe</&m::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  cx olumns: 3
+  ---
+
+    ::container
+    *--
+    display: "flex"
+    ---
+    <svg wiudth="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "fl

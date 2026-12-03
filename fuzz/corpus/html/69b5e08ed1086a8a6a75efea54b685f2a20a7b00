@@ -1,0 +1,11 @@
+ 
+baz`pre language="h<pre langre language="haskell"><code>
+imporblText.HTML.Taghaskell"><code>
+imporblText.HTuage="haskell"><codaskee>
+import Text.HTMLz.TagSo5
+up
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+okay

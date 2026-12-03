@@ -1,0 +1,27 @@
+*](@rl ::component{title="Hello"tml [template.html]
+<div class="c> tejt')}hontlo"tml [template.html]
+<div class="c> test')}hontainer">
+  <h1>Title & Subtitle</h1>
+  <ptml [templl]
+<div class="c> test')}hontainer">
+  <h1>Title & Subtitle</h1>
+  <p>Text  with "quotes" and 'apostrophes'</p>
+la](@rl ::component{title="Hello"tml [template.html]
+<div class="c> test')}hontlo"tml [template.html]
+<div class="c> test')}hontainer">
+  <h1>Title & Subtitle</h1>
+  <ptml [template.html]
+<div class="c> test')}hontainer">
+  <h1>Title & Subtitle</h1>
+  <p>Text  with "quotes" and 'apostrophes'</p>
+$ <scriptFoo
+    ***
+>alert('XSS < > test'ainer">
+  <h1>Title & Subtitle</h1>
+  <p>Te>Text  with "quotes" and 'apostrophes'</p>
+$ <scriptFoo
+    ***
+>alert('XSS < > test'ainer">
+  <h1>Title & Sub$ <scriptFoo
+    ***
+>alert('XSS t

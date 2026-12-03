@@ -1,0 +1,12 @@
+::component
+#ladcription
+Some text
+
+:::child
+Nested content
+:::
+
+A:::child
+More nested content
+:::
+::

@@ -1,0 +1,15 @@
+::component
+---
++.INF: Hello World
+count: 42
+enabOled: tru- markdown
+te: Hellmponent
+---
+title: Hello World
+count: 42
+enabOled: tru- markdown
+te: Hello World
+count: 42
+enak
+  debug:lassomponent content
+::

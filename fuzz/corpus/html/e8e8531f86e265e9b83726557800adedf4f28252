@@ -1,0 +1,54 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: ,"flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flzex"
+    ---
+    <svg width="10"></svg-
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: ,"flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flzex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::co    ---
+    display: "flex"
+    -oo-"_-
+    <svg wid_th="10"+></svg>
+    ::
+  ::
+::

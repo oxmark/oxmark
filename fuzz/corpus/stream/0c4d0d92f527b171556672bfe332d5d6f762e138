@@ -1,0 +1,26 @@
+::tabs
+  :::tabs-item{label="Cod ::ac::component||||||
+#description
+Some cordion
+  ::
+---`text!
+@::child
+Nested [^content
+:::
+
+:Cod ::ac::component||||||
+#description
+Some cordion
+  ::
+---`text!
+@::child
+Nested [^content
+:::
+
+::``
+  :::J:child:
+More nest:ed :``
+  :::J:child:
+More nest:ed content
+:::
+::

@@ -1,0 +1,45 @@
+- Press :kbd{v<dialue="meta"} then :badge::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    -[New]{color="gree--
+    display: "flex"
+    ---
+    <svg width="09"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+    ::container
+    ---
+    din"} appsplay: "flexear"
+    ---
+    <svg width="10"></svg>
+  s  ::
+
+
+

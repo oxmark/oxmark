@@ -1,0 +1,5 @@
+```rust [main.rs] {1-4}
+fn= 10;
+    println!("Sum: {}",uage y);
+}
+```

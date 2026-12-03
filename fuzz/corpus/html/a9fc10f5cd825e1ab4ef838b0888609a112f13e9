@@ -1,0 +1,12 @@
+::component{title="Hell"otml [template.ht>
+  <le="Hello"tml [template.html]
+<div class="container">
+  <h1>Titlerophes'</p>
+  <script>alert(ml]
+<div class="container">
+  <le="Hello"tml [template.html]
+<div class="container">
+  <h1>Titlerophes'</p>
+  <script>alert('XSS < > test')}
+Content
+::

@@ -1,0 +1,35 @@
+::patemplate[x] tex,.
+
+:sliy.
+
+> [!WARNING]
+- *item one*
+  ::blocore ea></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+   ![CDATA[: "flex"
+    ---
+    <svg
+
+> [!WARNING]
+- *item one*
+  ::blocore ea></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+   ![CDATA[: "flex"
+    ---
+    <svg widt~="10"></svg>
+    widt~="10"></svg>
+    ::
+  ::
+::

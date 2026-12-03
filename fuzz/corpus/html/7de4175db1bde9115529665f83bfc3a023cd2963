@@ -1,0 +1,16 @@
+<pre lani``::hrefainer
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+  ln("Line 9")
+    fmt.Println("Line 10 )
+}
+`url "titclasle"

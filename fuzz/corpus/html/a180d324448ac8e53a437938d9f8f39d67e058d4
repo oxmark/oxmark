@@ -1,0 +1,23 @@
+::page-secti::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+   :: ocntainer
+    ---
+  ( display: "flex"    ---
+     ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10
+
+
+    ::cner
+    ---
+    displaontainer
+    y-

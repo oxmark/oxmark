@@ -1,0 +1,5 @@
+[foo]: /foo-url "foo"
+[bar]: foo-url "foo"
+[bar]: /barmai---
+---
+# Contentn .prim

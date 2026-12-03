@@ -1,0 +1,37 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: ,"fle---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    d::container
+    ---
+    displah: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: ,"fle---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    d::co![foo *ntainer
+    ---
+  b]fr[

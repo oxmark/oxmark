@@ -1,0 +1,7 @@
+```rust [main.rs] {1-4}
+fnsrcset) {
+    let x = 5;
+    let y = 10;
+  ", x + y);
+}
+p``

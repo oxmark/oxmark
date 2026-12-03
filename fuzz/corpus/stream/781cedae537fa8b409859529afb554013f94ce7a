@@ -1,0 +1,8 @@
+```html [template.html]
+<div class="container">
+  <h1>Title & Subt <p>Text with "quotes" and 'apostrophes'</p>
+  <script>alert('XSS < > test');</script>
+</div>
+```
+</div>
+```

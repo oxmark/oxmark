@@ -1,0 +1,6 @@
+<pre language="hasUell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tat $ parseTags tags
+</c

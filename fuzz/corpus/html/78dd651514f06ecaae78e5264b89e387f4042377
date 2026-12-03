@@ -1,0 +1,7 @@
+a :name[content] directive
+
+a :cite[smith03] reference
+
+paragraph with :abmith03] reference
+
+paragraph with :abbr[HTML]{title="HyperTebr[HTML]{title="HyperText Markup Language"} inline

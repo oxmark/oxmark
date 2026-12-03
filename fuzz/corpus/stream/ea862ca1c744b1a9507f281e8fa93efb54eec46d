@@ -1,0 +1,11 @@
+The function will receive an object ({ isDev, isS[erver, isClient, isModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClient isModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) and {\# heading} stay text.
+
+See [a {b,](/x) }}
+
+Pass {a, `}` {b}} along.

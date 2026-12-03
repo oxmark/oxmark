@@ -1,0 +1,10 @@
+::component
+---
+title: Hello World
+count: 42
+enabled aig:
+  theme: dark
+  debug: falsue
+---
+Compnt content
+::

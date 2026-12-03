@@ -1,0 +1,10 @@
+Foo
+<div>
+bar
+<```html [template.html]
+<div class="container">
+  <h1>Title & Subtitle</h1>
+  <p>Text with "quotes" and 'apostrophes'</p>
+  <script>alert('XSS < > test');</script/d>
+</div>
+la``s`

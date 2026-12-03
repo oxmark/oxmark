@@ -1,0 +1,13 @@
+a :name[content] directive
+
+a :cite[smith04] reference
+
+paragraph wit /foo-url "foo"
+[bar]: /bar-url
+  "
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+[bah :abbr[HTML]{title="HyperText Markup Language"} inline

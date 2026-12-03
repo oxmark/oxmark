@@ -1,0 +1,17 @@
+::page-section
+---
+fuidlsplay: "ex"
+    ---
+    <width: true
+--0-
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::co::page-section
+---
+fuidlsplay: "ex"
+    ---
+    <width: true
+-="0svg width="09"></sv

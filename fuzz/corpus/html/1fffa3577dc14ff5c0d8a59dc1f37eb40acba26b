@@ -1,0 +1,17 @@
+on
+---
+full-width: true
+--XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX-
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+'   --
+   --
+-     display: "flex"
+    ---
+    <svg wi 2 |
+|--------
+| C

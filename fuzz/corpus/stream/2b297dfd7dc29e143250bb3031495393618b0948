@@ -1,0 +1,13 @@
+::component{title="Hello"}
+Cont<Hello>He--
+  ::multi-column
+  ---
+  columns: 3
+  -[    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></sveng>
+   t 

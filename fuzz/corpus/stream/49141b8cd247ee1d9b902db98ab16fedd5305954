@@ -1,0 +1,10 @@
+[foo]: /foo-url "foo"
+[bar]: -
+    ::
+
+    ::container
+    ---
+    displ>
+ ],
+[bar],
+[baz]

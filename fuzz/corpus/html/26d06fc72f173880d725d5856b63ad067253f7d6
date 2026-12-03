@@ -1,0 +1,35 @@
+::component
+#description
+Some te text
+
+:::@cexQ
+
+:::@child
+Nested conent
+#descripcription
+Some te text
+
+:::@cexQ
+
+:::@child
+Nested conent
+#description
+Some te text
+
+:::@cexQ
+
+:::@child
+Nnt
+:::
+:ttent
+tion
+Some te text
+
+:::@cexQ
+
+:::@child
+Nnt
+:::
+:ttent
+:::
+::

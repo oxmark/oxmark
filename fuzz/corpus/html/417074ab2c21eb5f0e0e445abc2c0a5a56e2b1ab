@@ -1,0 +1,36 @@
+<details>
+<summary>Hplain
+</details>-
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    :
+  
+(
+ ::
+
+
+  
+
+
+
+
+    ::container
+  -
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <vgw sidoh="10"></svg>
+    ::
+  

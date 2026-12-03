@@ -1,0 +1,5 @@
+::component{title="Hello"tml [template.html]
+<div
+>alert('XSS < > test')}
+Content
+6:

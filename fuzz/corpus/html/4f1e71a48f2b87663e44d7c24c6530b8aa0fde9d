@@ -1,0 +1,13 @@
+::component
+#code
+```m
+dc::::a
+    ```js
+    x
+    ```
+:a
+    ```jx
+    ``
+::
+
+After

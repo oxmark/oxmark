@@ -1,0 +1,17 @@
+::component
+---component
+---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello World
+count: 42
+enabled: true
+hidd---
+ti 42
+en docs
+config:
+  theme: dark
+  debug: tps://examplfalse
+g::

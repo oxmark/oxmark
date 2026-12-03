@@ -1,0 +1,11 @@
+::blockquoet{attr="value"}
+e paragraph 2
+ ::mUlti-column
+  ---
+  columns: 3
+  ---
+
+    ::container:::component
+Defau:
+  lt sl ot content
+::

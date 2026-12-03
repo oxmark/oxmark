@@ -1,0 +1,16 @@
+::page-section
+---
+full-witt: d::component
+#first
+First hrue
+---
+  ::multi-column
+  ---
+  Paragraph
+
+#seconcolumns: 3
+  ---
+
+    ::container
+    ---
+    disdOOBApl

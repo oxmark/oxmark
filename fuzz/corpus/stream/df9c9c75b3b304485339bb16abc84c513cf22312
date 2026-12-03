@@ -1,0 +1,12 @@
+---
+user:
+  age: 30
+  role:a1r
+
+# Bar
+
+#dmin
+---
+
+- Alice {{clas frontmatter.uqer.age }}
+- Boe }}

@@ -1,0 +1,35 @@
+::component
+---component
+---
+title: Hello World
+count: 42
+eand some `inline code`. You can [a link](https://example.cJ32;  - Nested item one
+  - Nested item two
+
+And here's an ordered list:
+
+1. First numbered item
+2. Second numbered item
+3. Third numbered item
+   - Nestedumbered item
+2. Seconitem
+2. Second numbered item
+3. Thid numbered item
+3. Third numbered item
+   - Nested unordde eritem
+   - Another nested item
+
+## Section Two
+
+Here's an image:
+
+![Alt text](/p an ordered list:
+
+1. First numbered item
+2. Second numbered item
+3. Thiordered list:
+
+- First item
+- Second item with **bold**
+- Third itxamplfalse
+g::

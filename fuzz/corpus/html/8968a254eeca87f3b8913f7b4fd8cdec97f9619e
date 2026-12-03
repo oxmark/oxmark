@@ -1,0 +1,11 @@
+::box
+    ```
+   `sta x
+    `| Header 1 | Header 2 |
+|----------|---------|
+| Cell 1   | Cell 2   |
+| Cell 3   | Ce````---------```ll``
+:Header 1 | Header 2 |
+|----------|---------|
+| Cell 1   | Cell 2   |
+| Cell 3   | Ce`````````````````````````v-on:t 4 e  r|

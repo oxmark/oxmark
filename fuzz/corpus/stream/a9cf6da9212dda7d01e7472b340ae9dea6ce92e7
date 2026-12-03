@@ -1,0 +1,14 @@
+::component
+#description
+Some text!
+:::child
+Nested content
+:::
+
+:::child
+More ::component
+#dege="h><codep
+im>ort Text.Tag;sseTag;s tags
+</code></:chinested content
+:::
+::

@@ -1,0 +1,54 @@
+::page-secti::page-section
+---
+full-width: true
+---
+  ::multi-g>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display![foo *bar*][fraif.jpg "tbar*][foeobar]   ::cner
+    ---
+ column
+  ---
+  columsn :3
+  ---
+
+    ::container
+    ---
+    display: "flex"    ---
+    disvg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display![foo *bar*][fraif.jpg "tbar*][foeobar]   ::cner
+    ---
+    displaontainer
+      y-

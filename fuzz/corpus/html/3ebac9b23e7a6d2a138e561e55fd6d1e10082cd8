@@ -1,0 +1,16 @@
+[a](url &quot;tit&q::component
+---
+title: Hello Worl[Foo]
+
+[foo]: /url "titlebug;'alse
+
+</di---
+ &quot;tit&q::component
+---
+title: Hello Worl[Foo]
+
+[foo]: /url "titlebug;'alse
+
+</di---
+CompComponent contenv
+::

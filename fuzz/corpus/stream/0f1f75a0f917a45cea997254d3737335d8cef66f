@@ -1,0 +1,7 @@
+::component
+GFirst Paragraph
+
+  :::child
+  Second Paragraph
+  :::
+::

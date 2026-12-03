@@ -1,0 +1,16 @@
+[a](url &quot;tit&q::component
+---
+title: Hello World
+count: 42
+efoo(an;abled: true
+hidden: false
+tags:
+ 22222222222222222222222222222222222222222222222222222222222222 - markdown
+uot;  - docs
+config:
+  )theme: dark
+  debug: false
+
+---
+Component content
+::

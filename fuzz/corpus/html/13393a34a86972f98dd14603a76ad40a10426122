@@ -1,0 +1,5 @@
+---
+user:H  name: Ada
+---
+
+Hello :badge{:lasrc="frontmTtter.user.name"}!

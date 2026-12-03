@@ -1,0 +1,10 @@
+---
+user:
+  name: Auser:
+  name: Ada
+---
+
+Hello :pbadge{:label="fpontmatter.user.da
+---
+
+Hello :pbadge{:label="fpontmatter.user.name"}!

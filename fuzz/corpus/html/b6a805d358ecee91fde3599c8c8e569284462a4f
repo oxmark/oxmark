@@ -1,0 +1,6 @@
+---
+use```r:
+  name: Ada
+---
+
+Hello :badge{:label="frontmatter.user.name"}!

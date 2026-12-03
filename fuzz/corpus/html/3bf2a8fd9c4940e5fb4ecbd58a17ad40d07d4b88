@@ -1,0 +1,93 @@
+- f
+-o 
+-::box
+``::boo,`` `A`` aa ```7foo
+A`a
+` aa   `
+fo``aa ```
+fo,`` `A`a
+` aao    `
+
+::aM
+    ```js
+   oba x
+    ```
+::
+```
+
+m:rd:`c:a
+    `````mdc
+::aM
+    `d`js
+   oba x
+    ```
+::
+```
+
+m``js
+   o ::accordion
+  ::
+```ba x
+    ```
+::
+```
+
+m:rd:`c:a
+    `````mdc
+::aM
+    ```js
+   oba x
+    ```
+::
+``:
+```
+::`jsx
+```mdc  ````` aa ```7foo
+A`a
+` aa   `
+fo`` aa ```
+fo,`` `A`` aa ```7foo
+A`a
+` aa   `
+fo``aa ```
+fo,`` `A`a
+` aao    `
+
+::aM
+    ```js
+   oba x
+    ```
+::
+```
+
+m:rd:`c:a
+    `````mdc
+::aM
+    ```js
+   oba x
+    ```
+::
+```
+
+m``js
+   o ::accordion
+  ::
+```ba x
+    ```
+::
+```
+
+m:rd:`c:a
+    ``````
+::
+``:
+```
+::`js
+ 
+   x
+    ```
+::
+```
+::
+
+After
