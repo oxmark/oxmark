@@ -245,6 +245,12 @@ borrowed from the input when it needs no transformation. Run
 conversion. See the [performance report](docs/performance.md) for the Rust
 optimization inventory and reproducible before-and-after results.
 
+On 835 KB of real-world READMEs, `Options::gfm()` renders at about 148 MB/s,
+against 234 MB/s for pulldown-cmark and 105 MB/s for comrak (same machine,
+GFM extensions on). oxmark builds a full tree and, by default, also runs the
+Comark extensions (about 109 MB/s). The [comparison](docs/performance.md#comparison-with-other-rust-engines)
+explains the setup and how to rerun it.
+
 ## Development
 
 ```sh

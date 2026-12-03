@@ -131,3 +131,53 @@ consumer's workspace root. [Cargo profiles](https://doc.rust-lang.org/cargo/refe
 The compatibility checks covered default and all-feature builds, including
 CommonMark, GFM, Comark, HTML sanitization, pathological inputs, highlighting,
 and Mermaid. The performance timings cover the core engine on this one host.
+
+## Comparison with other Rust engines
+
+`scripts/engine_comparison` is a separate crate (outside the package and the
+workspace) that times Markdown to HTML for oxmark, pulldown-cmark and comrak
+on one file. GFM extensions are enabled where the engine has them. It reports
+the best of 15 runs after 3 warm-up runs.
+
+```sh
+cd scripts/engine_comparison
+cargo run --release -- /path/to/corpus.md
+```
+
+Linux x86_64 cloud container (4 vCPU Xeon @ 2.30 GHz), Rust 1.97.0, release
+profile, measured on 2026-12-03. Shared cloud hosts are noisy, so read the
+ratios, not the absolute numbers.
+
+**Real-world READMEs**: 835 KB, 400 `README.md` files from a Cargo registry
+cache, concatenated.
+
+| Engine | Time | Throughput |
+| --- | ---: | ---: |
+| oxmark, default options | 7.86 ms | 109 MB/s |
+| oxmark, `Options::gfm()` | 5.79 ms | 148 MB/s |
+| pulldown-cmark 0.13 | 3.65 ms | 234 MB/s |
+| comrak 1.3 | 8.13 ms | 105 MB/s |
+
+**CommonMark spec examples**: 316 KB, the spec examples repeated 20 times.
+
+| Engine | Time | Throughput |
+| --- | ---: | ---: |
+| oxmark, default options | 13.91 ms | 23 MB/s |
+| oxmark, `Options::gfm()` | 11.42 ms | 28 MB/s |
+| pulldown-cmark 0.13 | 7.94 ms | 41 MB/s |
+| comrak 1.3 | 15.09 ms | 22 MB/s |
+
+The engines do different work, so this is a direction, not a verdict. oxmark
+and comrak build a full tree before rendering; pulldown-cmark streams events
+straight into HTML. oxmark's default options also run the Comark extensions
+(components, attributes, heading ids, raw HTML sanitization), which explains
+most of the gap between its two rows.
+
+A callgrind profile of the README corpus (default options) shows no single
+hotspot: HTML escaping is 6% of instructions, block line handling 7%,
+allocator calls about 11% spread over many call sites, and bracket pairing
+3.5%. Bracket pairing now skips 8-byte words without `[`, `]` or `\`, the
+same word-at-a-time test the HTML escaper uses, which saves 1.1% of
+instructions on that corpus. Closing most of the remaining gap to
+pulldown-cmark would need a render path that does not build the tree for
+`to_html`, a structural change left for later.
