@@ -1,0 +1,20 @@
+``=
+::page-secti - foo
+$  - foo
+   - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+    <svg w
+ `﻿th="10"r
+ - bar></svg>
+ ----display: "flex"
+    ---
+    <svg w
+ `   <svg width="10"></rvg>
+
+ 	 - 

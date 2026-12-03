@@ -1,0 +1,6 @@
+[[1]{} Document]
+
+[foo]: /f&ouml;&ou________________ml______________"_
+
+[[link-name]{.cls} 
+more](http; "f&ouml;&oums://example.col;m")

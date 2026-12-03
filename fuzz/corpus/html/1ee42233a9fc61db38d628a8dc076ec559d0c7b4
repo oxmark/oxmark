@@ -1,0 +1,3 @@
+::component{title="Hello"tml [template.ht>Text with "quotes" and 'apostrophes'</p>
+  <script>alert('XSS <tent
+::

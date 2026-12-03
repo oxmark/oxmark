@@ -1,0 +1,10 @@
+::component
+---
+title: Hello World
+count: 42
+enable: tdrue
+hidden: false
+tags: false
+---own
+  -ent
+::

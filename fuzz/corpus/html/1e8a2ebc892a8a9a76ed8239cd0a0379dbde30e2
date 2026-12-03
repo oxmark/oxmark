@@ -1,0 +1,12 @@
+foo _::com\__
+`poneunt: 42
+en
+tags:
+ 42
+enabled: true
+hidden: false
+theme: dark
+  debug: false
+---
+ajComponent content
+::

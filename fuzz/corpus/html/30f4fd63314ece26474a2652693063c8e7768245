@@ -1,0 +1,33 @@
+::page-section
+---
+full-wi- *item one*
+  ::bl
++```py
+      ndedint("d[link](/url "title")
+[li[**Bold*`ndnk](/url 'ti{{{{{{{{{{{{{{{{{{{{{{{{{{title")z{.rounded-asymmeele')
+ *[lintitond item
++```py
+      ndedint("d::::::llo :badge{:label="fronock
+  #body
+  ### Headin  * tt: dhrue
+---
+  ::multi-column
+  ---
+  columns: .3
+ ### ~eadin * tt: dhrue
+-  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    - ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="svg>
+    ::
+  ::
+::

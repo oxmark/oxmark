@@ -1,0 +1,69 @@
+::page-section
+---rue
+---
+  ::multi-column
+  -    ---
+  $ display: "flex"
+    ---
+    <svg width="10"></svg>
+ --
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    
+full-width: true
+---
+  ::multi-column
+  -    ---
+  $ display: "flex"
+    ---
+    <svg width="10"></svg>
+ --
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+     ---
+    <svg width="10"></svg>
+ --
+  columns: 3
+  --/svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+ :
+::

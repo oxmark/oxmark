@@ -1,0 +1,59 @@
+foo`o <!h'ttpsection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  +columns: 3
+  ---
+
+    ::container
+    ---
+    displaIy: "r 2 |
+|--------
+| Cellsvg>
+    ::
+
+
+
+
+    ::cont  display: "flex"
+    ---
+    <svg width="10"></>gsv
+    ::
+
+
+
+
+    ::container
+    ---
+    0.     ::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  +columns: 3
+  ---
+
+    ::container
+    ---
+    displaIy: "r 2 |
+|--------
+| Cellsvg>
+    ::
+
+
+
+
+    ::cont  display: "flex"
+    ---
+    <svg width="10"></in>gsv
+    ::
+
+
+
+
+    ::container
+    ---
+    0den.

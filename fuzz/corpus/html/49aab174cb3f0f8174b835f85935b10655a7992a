@@ -1,0 +1,51 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></>gsv
+    ::
+
+
+
+
+    ::container
+    ---
+    ditplay: "flex"
+    ---
+    |svg width-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+   <svg width="/co10"></svg>
+    tainer
+    ---
+    display: ":
+:-

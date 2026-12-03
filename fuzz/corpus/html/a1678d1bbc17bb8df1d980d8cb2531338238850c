@@ -1,0 +1,8 @@
+::component
+---
+title: Hello World
+-.INF: 42
+enabled: tru- mfalse
+---
+Component content
+::

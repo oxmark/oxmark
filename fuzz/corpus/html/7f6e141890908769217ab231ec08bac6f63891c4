@@ -1,0 +1,12 @@
+[foo]: /foo-url "foo"
+[bar]: 
+
+
+
+/bar-url
+  "bar"
+orl"foo"
+::page-section
+---
+full-width: [bar]: 
+

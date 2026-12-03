@@ -1,0 +1,17 @@
+::component
+#description-Some text!
+:::child
+Nested content
+:::
+
+:::chilh
+More ::component
+#description
+Some text!
+:::child
+Nested contdthe@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@nt
+:::
+
+:::chinested content
+:::
+::

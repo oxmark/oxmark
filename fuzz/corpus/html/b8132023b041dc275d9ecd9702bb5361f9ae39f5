@@ -1,0 +1,28 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "fle:container
+    ---
+    displayex"bl   -oo-"_-  < 
+s vg wid_th="10"></svg>
+ tml::
+  ::
+::

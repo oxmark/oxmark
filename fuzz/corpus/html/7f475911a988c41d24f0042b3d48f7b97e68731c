@@ -1,0 +1,36 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+ "flex"
+    
+---    <
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 6
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <s  display: "flex"
+    ---
+    <vgw sidth="10"></svg>*****************tainer
+    ---
+    display: "flex"bl   oo-"_-
+    <svg wid_th="10"></svg>
+    ::
+  ::
+::

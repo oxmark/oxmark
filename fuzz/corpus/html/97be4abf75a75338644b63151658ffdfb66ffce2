@@ -1,0 +1,15 @@
+::page-section
+---
+full-width: true
+---
+ ::mu{ti-column
+  ---
+  columns: 3---
+
+    ::container
+    ---
+    displag width="10"></svg>
+    ::
+  ::
+:-
+:-

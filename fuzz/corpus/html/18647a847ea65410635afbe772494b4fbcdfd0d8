@@ -1,0 +1,21 @@
+<ai-thin![foo *bar*][foobar-thin![foo *bar*][foobar]
+
+[ng[FOOB![foo *bar*][foobar]
+
+[FOOB![foo *bar*]AR![foobar]
+[foo *bar*][foobar]
+
+[FOOB![foo *bar*]]
+
+[ng[FOOB![foo *bar*][foobar]
+
+[FOOB![foo *bar*]AR![foobar]
+[foo *bar*][foobar]
+
+[FOOB![foo *bar*][foobar]
+
+[FOO]:"
+[FOOBAR]:"rontmatBAR]:"
+
+t
+*

@@ -1,0 +1,6 @@
+2. Override the new de2. Override the new default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+   ```tfoo*s
+ 

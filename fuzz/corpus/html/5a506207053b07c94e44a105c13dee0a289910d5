@@ -1,0 +1,10 @@
+<pre langua`e="haskell"><code>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+
+okay

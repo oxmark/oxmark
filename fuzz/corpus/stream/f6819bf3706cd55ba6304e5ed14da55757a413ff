@@ -1,0 +1,30 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "fRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRlex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::co~tainer
+    ---
+    display:"></svg>
+    ::
+
+    ::container
+    ---
+    dis"10"></svg>
+    ::
+  ::
+::

@@ -1,0 +1,83 @@
+::idge-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    -]--
+    display: "flex"
+    ---
+    <svg width="10"v></svg>
+    ::
+
+ummaig(t    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+  r
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    -]--
+    display: "flex"
+    ---
+    <svg width="10"v></svg>
+    ::
+
+    ::container
+    ---
+    displ  ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

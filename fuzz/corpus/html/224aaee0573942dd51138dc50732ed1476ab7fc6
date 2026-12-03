@@ -1,0 +1,6 @@
+::component{til\o"tml [template.html]
+<div class="container">
+  <h1>Title & Subtitle</hh "quotes" and 'apostrophes'</->
+  <script>alert('XSS < link> test')}
+Covntent
+::

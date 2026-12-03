@@ -1,0 +1,23 @@
+[foo]: /fo=-url "fo
+  "bar"
+[baz]: /baz-url
+
+[foo]]: /foo-url "foo"
+[bav]: /bar-u,
+[bar],
+[[ghlight}
+
+:span[stylde]{#main .po"
+[clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bav]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo]]: /foo-url "foo"
+[bav]: /bar-u,
+[bar],
+[[ghlight}
+
+:span[stylde]{#main .prim

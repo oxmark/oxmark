@@ -1,0 +1,14 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+ --
+  ccontainer
+    ---
+    d
+   :

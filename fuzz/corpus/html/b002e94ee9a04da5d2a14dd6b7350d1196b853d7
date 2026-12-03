@@ -1,0 +1,9 @@
+[foo][bar][::tabs
+  :::tabs-itebaz]
+
+[m{label=
+bode"}
+```mdc
+  columns: 6
+  -::
+::

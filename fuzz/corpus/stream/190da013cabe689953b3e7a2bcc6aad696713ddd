@@ -1,0 +1,18 @@
+:href:com:no-sugar-syntax
+
+::component
+#first
+Fponent
+#code
+```mdcirst Paragraph
+
+#second
+::a
+    `
+Second Paragra`  ph``;`
+::
+```
+:
+:::
+
+After

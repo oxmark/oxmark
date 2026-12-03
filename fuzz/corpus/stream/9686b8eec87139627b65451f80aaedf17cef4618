@@ -1,0 +1,9 @@
+::box
+`tabs-item{label="Code"}
+```mdc
+  ::accordion
+  ::
+```
+  :`::
+
+After

@@ -1,0 +1,31 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="-
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+  ![foo st>*bar*][foobar]
+
+[FOOBAR]: tra:in.splay: "flex"
+  tainer
+    ---
+   p isdlay: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+:-

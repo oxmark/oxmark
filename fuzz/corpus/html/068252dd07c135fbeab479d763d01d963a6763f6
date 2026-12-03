@@ -1,0 +1,7 @@
+::component
+Fi-st Paragraph
+
+  :::child
+  Second Paragraph
+  :::at
+::

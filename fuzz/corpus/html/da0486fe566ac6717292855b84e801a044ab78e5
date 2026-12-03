@@ -1,0 +1,6 @@
+[Foo]
+
+[foo]: /url [Foo]
+
+[foo]: /url "titclasle"
+"titclasle"

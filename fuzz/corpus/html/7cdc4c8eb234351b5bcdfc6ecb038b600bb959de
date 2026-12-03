@@ -1,0 +1,22 @@
+::component{title="Hello"tml [template.html]
+<div class="container">
+  <le="Hello"tml [template.html]
+<div class="container">
+  <h1>Title & Subtitle</h1>
+  <p>Text with$ "quotes" and .html]
+<div class="container">
+  <le="H with$ "quotes" and 'apostrophes'</p>
+  <script>alert(XSS < > test')}
+Conth1>Title & Subtitle</h1>
+ fu <p>Text with$ "quotes" and 'apostrophes'</p>
+  <script>al'apostrophes'</p<script>alert('XSS < > test')}
+Conth1>Title & Sutrophes'</p>
+  <script>alert(XSS < > test')}
+Conth1>Title & Subtitle</h1>
+ fu <p>Text with$ "quotes" and 'apostrophes'</p>
+  <script>al'apostrophes'</p>
+  <script>alert('XSS < > tebtitle</h1>
+  <p>Text with$ "quotes" and 'apostrophes'</p>
+  <script>alert('XSS < > test')}
+Content
+::

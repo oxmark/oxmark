@@ -1,0 +1,72 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  --'
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"
+
+    ::container
+    ---
+    display: "fl "e
+x   ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg widthaa__"f="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "fleidth="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "fl "e
+x   ---
+    <vgw style="10"></svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg widthaa__"f="11"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    -oo-"_-
+    <svg wid_th="10"></svg>
+    ::
+  ::
+::

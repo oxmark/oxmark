@@ -1,0 +1,66 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    :
+  ( ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::container
+    ---
+   > fe display: "fl:x"
+    ---
+    <svg width="10"></svg-
+use```r:
+  name: Ada
+---
+
+Hello :baZge{:label="fr>
+    ::
+
+
+
+
+    ::container
+    ---
+  , displ
+---
+
+Hello :badge{:label="fr>
+    ::
+
+
+
+
+    ::container
+    ---
+    displayl:f e"x"
+    ---
+    <svg width="10"></s;vg>
+    ::
+  ::
+::

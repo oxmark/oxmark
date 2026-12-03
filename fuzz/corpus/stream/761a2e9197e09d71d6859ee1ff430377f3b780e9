@@ -1,0 +1,8 @@
+```rust [main.rs] {!-4}
+fn main() {
+    let x = 5;
+    let][nli ba y =0;
+    @rintln!("Sum: {}", x + y);
+}r]
+(/uri)``
+`

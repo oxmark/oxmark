@@ -1,0 +1,12 @@
+ -    one
+
+  2. Os`:
+
+   <!-- @case-police-ignore tyour `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+   ```ts  2. Os`:
+
+default defineNuxtConfig({})
+   ```

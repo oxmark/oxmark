@@ -1,0 +1,8 @@
+---
+usre:
+  age: 30
+  role: admin
+---
+
+- Alice {?{ frontmatter.user.age }}
+- Bob {}

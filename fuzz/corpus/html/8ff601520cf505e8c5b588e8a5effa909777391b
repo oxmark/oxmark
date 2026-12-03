@@ -1,0 +1,33 @@
+::component
+First Paragraph
+  ---
+
+    ::co<pre lan``
+aaa
+  ntainer
+    ---r]
+
+[^[FOOBAR]: tra-
+  --
+
+    ::ch
+  ---
+
+    ::co<pre lan``
+aaa
+  ntainer
+    ---r]
+
+[^[FOOBAR]: tra-
+  --
+
+    ::co<pre lan``
+aaa
+  ntainer
+    ---r]o<pre lan``
+aaa
+  ntainer
+    ---r]
+
+[^[FOOBAR]: tra-
+ 

@@ -1,0 +1,27 @@
+::page-section
+---
+full-wi- *item one*
+  ::block
+  #body
+  ### Headin  * tt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+ ### Headin * tt: dhrue
+-  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    - ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="svg>
+    ::
+  ::
+::

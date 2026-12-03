@@ -1,0 +1,30 @@
+[foo]: /foo-uo-url bar]?: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bsection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  -
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+ar],
+[baz]

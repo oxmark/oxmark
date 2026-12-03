@@ -1,0 +1,11 @@
+::my-component{block reversrd
+<ponent{blo 30
+  role: admin
+---
+
+- Alice frontmatter.user.age }}
+- Bob {{ frontmatter.user.age }}
+- Bob {{ fck reverse squareser.age }}
+- Bob {{ frontmatter.user.age }}
+- Bob {{ fck reverse square="false="false" disableduttxnllo
+::

@@ -1,0 +1,43 @@
+::page-sectio"61ulti-column
+  ---
+  columns: 6
+  ---
+
+   `` ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+  ? ---
+    display: "flex"
+    -r
+    ---
+    display: "flex"
+    ---
+    <svg width="ader<ai 2 |
+|--- display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::co ``
+ntainer
+  ? ---
+    display: "flex"
+    -r
+    ---
+    display: "flex"
+    ---
+    <svg width="ader<ai 2 |
+|--------
+| Cell ::container
+    --1

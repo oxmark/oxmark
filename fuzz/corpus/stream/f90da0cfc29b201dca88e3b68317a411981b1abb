@@ -1,0 +1,21 @@
+# Main Title
+
+This is a comprehensive markdown document with **multiple features** and *various* formatting options.
+
+## Section One
+
+Here's a paragraph with a [link to Nuxt](https://nuxt.com) and some `inline code`. You can also find **bold text** and *italic text* together.
+
+### Subsection
+
+> lockquotred item
+   - Nested unordered item
+   - Another nested item
+
+## Section Two
+
+Here's an image:
+
+![Alt text](/path/to/image.jpg "Image title")
+
+And here's a code block:

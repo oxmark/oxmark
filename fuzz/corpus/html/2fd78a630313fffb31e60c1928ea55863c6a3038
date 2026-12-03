@@ -1,0 +1,37 @@
+::component{title="Hello"tml [tempTetml [template.xt with "quotes" and 'apostrophes'</p>
+  <scriptFophes'</p>
+  <scriptFoo
+    ***
+>alert('XSS < > testplate.html.
+<ded code
+
+   paragrapncent
+::: ol%me text
+
+:::child
+Nested ttncent>
+  <p>Tetml [template.xt 'apostrophes'</ded code
+
+   paragrapncent
+::: ol%me text
+
+:::child
+Nested ttncent>
+ p>
+  <scriptFophes'</p>
+  <scriptFoo
+    ***
+>alert('XS!-- > testplate.html.
+<ded code
+
+   paragrapncent
+::: ol%me text
+
+:::child
+Nested ttncent>
+  <p>Tetml [template.xt with "quotes" and 'apostrophes'</p>
+  <scriptFophes'<with "quotes" and 'apostrophes'</p>
+  <scriptFophes'</p>
+')}
+Content
+::

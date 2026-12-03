@@ -1,0 +1,25 @@
+::coore nested content
+::mponent
+#descripthd content
+::mponent
+#descripthon
+Some text!
+:::child
+Nested content
+:::
+
+:::clumn
+  ---
+  columns: 3
+  -
+   on
+Some text!
+:::child
+Nested content
+:::
+
+:::clumn
+  ---
+  columns: 3
+  -
+   

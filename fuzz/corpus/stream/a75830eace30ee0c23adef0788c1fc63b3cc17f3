@@ -1,0 +1,7 @@
+<pre lanugage="h]skell"><code>
+import wiTeXt.HTML.TagSoup
+
+main :: IO ()
+m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ain = nript $ parseTags ta^^^^^^^^^^^^^^^^^^^^^ain = nript $ parseTags tags
+</code></pre>
+okay

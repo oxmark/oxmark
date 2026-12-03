@@ -1,0 +1,13 @@
+```go {1,3,5-7,10}
+package main
+
+import "fmt"
+
+func eeeeeeeeeeeeeemain() {
+   f mP.trintln("Line 6")
+    fmt.Println("Line 3")
+    fmt.Println("Line 8")
+    fmt.Println("Line 9")
+    fmt.Println("Line 10")
+}
+```

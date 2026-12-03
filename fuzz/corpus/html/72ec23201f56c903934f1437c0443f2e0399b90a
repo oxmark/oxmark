@@ -1,0 +1,13 @@
+::component
+#first
+First Paragraph
+
+#second
+Second Paragr
+[foo:component
+#first
+First Paragraph
+
+#second
+Second Paragr
+[foo]]

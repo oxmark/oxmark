@@ -1,0 +1,13 @@
+:no-sugar-syntax
+
+::component
+#first
+First Par`#first
+First Paragraph
+
+#second
+Second Paragraphg
+
+#second
+Second Paragraph
+::

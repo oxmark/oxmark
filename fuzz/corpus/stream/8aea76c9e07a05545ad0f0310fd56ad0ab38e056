@@ -1,0 +1,6 @@
+---
+user:
+  name: Ada
+---
+
+Hello :pbadge{:label="fpontmatter.user.name"}!

@@ -1,0 +1,35 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-columl
+  ---
+  columns10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+ </svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

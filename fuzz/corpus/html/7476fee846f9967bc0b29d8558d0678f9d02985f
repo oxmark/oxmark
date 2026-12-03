@@ -1,0 +1,10 @@
+itaEscaped \({ a, b }) and {\# heading} stay text.
+
+See [a {,](/x) and **bold**{.reModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClie1t iModern isLegacy }).
+
+Call `usex`Fetch` like foo({ 
+{query: { page } }).
+
+Escaped \({ a, b d

@@ -1,0 +1,10 @@
+::component
+---
+pitle: Hello World
+count: 42
+enabled: tru- markdown
+t*ml docblconfig:
+ bug: fal88888888888888888888888888888888888888888se
+---
+Component content
+::

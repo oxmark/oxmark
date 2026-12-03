@@ -1,0 +1,20 @@
+::component
+#description
+Some text
+
+:::child
+Nested contescription
+Some text
+
+:::child
+Nested content
+:::
+
+:::child
+More nested content
+:::
+
+:::child
+More nested content
+:::
+::

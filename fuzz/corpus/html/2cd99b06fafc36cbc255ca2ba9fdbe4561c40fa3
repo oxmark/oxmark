@@ -1,0 +1,28 @@
+::page-section
+--
+f-ull-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---**********************************************
+    ::
+
+    ::container
+    ---
+    display: "f display: "flex"
+    ---
+    <vgw sidth="10"></svg>*******************on*****::

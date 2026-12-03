@@ -1,0 +1,5 @@
+::co>
+  <sczript>alert('XSS < > test')e
+Content
+
+::

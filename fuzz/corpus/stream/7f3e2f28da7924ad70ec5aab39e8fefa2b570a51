@@ -1,0 +1,10 @@
+<di</2. Override the new default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignodiv><O/div>
+``` C
+int$x = 32;
+%``re tsConfig -->
+
+   ```ts
+   export default `defineNuxtConfig({})
+   ```

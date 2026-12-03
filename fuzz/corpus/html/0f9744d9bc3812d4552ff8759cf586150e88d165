@@ -1,0 +1,41 @@
+::component
+---component
+---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello World
+count: 42
+enabled: true
+hidd---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello Woonent
+---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello World
+count: 42
+enabled: true
+hidd---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello World
+count: 42
+en docs
+corld
+count: 42
+en docs
+config:
+  theme: dark
+  debug: false
+---
+Componl docs
+config::

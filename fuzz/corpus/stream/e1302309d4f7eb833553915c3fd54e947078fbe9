@@ -1,0 +1,12 @@
+::coore nested content
+::mponent
+#descripthon
+Some text!
+:::child
+Nested content
+:::
+
+:::child
+More nested content
+:::
+::

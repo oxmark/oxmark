@@ -1,0 +1,9 @@
+::component{title="Hello"tml [template.html]
+<div class="container">
+  <h1>Title & Subtitle</h1>
+  <p>Tetml [template.xt with "quotes" and 'apostrophes'</p>
+  <scriptFoo
+    ***
+>alert('XSS < > test')}
+Content
+::

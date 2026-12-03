@@ -1,0 +1,32 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  -    ---()
+main = print $ parseTags tags
+</code></pre>
+okay-
+    <svg width="1width: tru</svg>
+    ::
+
+
+
+
+    ::container
+    ---
+   ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

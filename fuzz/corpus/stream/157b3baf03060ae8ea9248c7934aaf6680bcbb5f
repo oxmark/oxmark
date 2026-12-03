@@ -1,0 +1,6 @@
+:span[hello]{#greeting}
+
+:span[::: section{#intro .hero}
+Welcome to thworld]{.highlight}::: section{#intro .hero}
+Welcome to the site.
+:::

@@ -1,0 +1,22 @@
+::page-section
+---
+full-witt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="ex"
+    ---
+    <svg width="10"></svg>
+   display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

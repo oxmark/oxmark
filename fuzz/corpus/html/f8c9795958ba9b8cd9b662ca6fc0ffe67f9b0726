@@ -1,0 +1,53 @@
+::page-section
+---
+full-width: true
+---
+  ::mu]lti-column
+  -    ---
+    display: "flex"
+    qqqqqq---
+    <svg widjh="10"></svg>
+ --
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: ::multi-column
+  ---
+  columns: 3.
+  ---
+
+    ::container
+    ---
+    display: "f **World**</`el**::c>Hl*l W#######################################################::page-section
+##########123428393. "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"   ::
+  ::
+::

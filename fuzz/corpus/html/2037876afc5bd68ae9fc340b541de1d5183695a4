@@ -1,0 +1,5 @@
+The function will r object ({ isDev isServer isClient iModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \s {a, `}` {b}} along.

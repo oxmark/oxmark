@@ -1,0 +1,11 @@
+[foo]: /foo-url "foo"
+[bar]: /jar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /l
+
+[foo]: /f[bar]: /l
+
+[foo]: /foo-url "foo"
+[bar]: /jar-u)l
+  "barprim

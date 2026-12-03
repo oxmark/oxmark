@@ -1,0 +1,13 @@
+:no-sugar-syntax
+
+::component
+#first
+First Para#first
+First Paragraph
+
+#second
+Secaragraphgraph
+
+#second
+Second Paragraph
+::

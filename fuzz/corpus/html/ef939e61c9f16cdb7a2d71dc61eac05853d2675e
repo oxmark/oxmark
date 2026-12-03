@@ -1,0 +1,51 @@
+::page-section
+---
+full-width:r tue
+---
+  ::multilumns: 3
+  ---
+
+    ::container
+    ---
+    display: '"flex"
+    ---
+    <svg widthisplay: '"fl
+ex"    ---
+    <svg width="10"   display:? "flex"
+    ---
+  <div id="
+ oof" chtml="bar">
+</div>
+*bbar
+ba*z
+===ba*z
+a*z
+=====bFoo
+ er*b"fl
+ex"    ---
+    <svg width="10"   display:? "flex"
+    ---
+  <div id="
+ oof" chtml="bar">
+</div>
+*bbar
+ba*z
+===ba*z
+a*z
+=====bFoo
+ er*b<div id="foo"
+  class="bar">
+</div>
+*bbar
+ba*z
+===b&*z
+a*z
+=====bFo   <svg widthisplay: '"fl
+ex"    ---
+    <svg width="10"   display/div>
+*bbar
+ba*o
+ 05"></svg>
+    ::
+  ::
+::

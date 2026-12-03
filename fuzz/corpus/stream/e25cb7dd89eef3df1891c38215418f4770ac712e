@@ -1,0 +1,7 @@
+[l[f<pre language="h]skell"><code>
+import wiText.HTML.TagSoup
+
+main :: IO ()
+oo]
+
+[main = print $ parseTagsfoo]:&in t

@@ -1,0 +1,18 @@
+[a](url &quot;tit&q::component
+---
+title: Hello Worl[Foo]
+
+[foo]: /url "titld
+count: 42e
+foo(annabled: true
+hidden: false
+tags:
+  - markdown
+uot;  - docs
+config:
+  )theme: dark
+  debug: false
+
+---
+Component contenv
+::

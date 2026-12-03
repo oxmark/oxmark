@@ -1,0 +1,8 @@
+The function w
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) and {\# heading} stay text.
+
+See [a {,](/x) and **bold**{.red} }
+
+Pass {a, `}` {b}} along.

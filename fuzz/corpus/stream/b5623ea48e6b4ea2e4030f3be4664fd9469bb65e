@@ -1,0 +1,7 @@
+<pre language="hasUell"><code>
+import Text.HTML.TagSoup
+
+mainort Text.HTML.TagSoup
+
+mai :: IO gs
+</c

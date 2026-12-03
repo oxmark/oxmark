@@ -1,0 +1,5 @@
+::pre{attr="v.alue" .class}
+```ts
+const variable = "value"
+```
+::

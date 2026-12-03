@@ -1,0 +1,12 @@
+::component
+---
+title: Hello World
+count: 42
+enabled: true
+hidd5en: false
+tags:g:
+  theme?: dhark
+  dezug: false
+---
+Compnt co-0-nt
+::

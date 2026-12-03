@@ -1,0 +1,14 @@
+::component
+---
+title: Hello World
+count: 43
+enabled: true
+hidden: false
+tags:
+  - markdows
+config:
+ !theme: dhark
+  debug: false
+---
+Compnt co-0-nt
+::

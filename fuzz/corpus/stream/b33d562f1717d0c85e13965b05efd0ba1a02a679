@@ -1,0 +1,12 @@
+::component{title="Hell"o}
+Cont<Hello>He--
+  ::multi-column
+  ---
+  columns: 3
+  -
+    ::
+
+    ::container
+    ---
+    displ>
+   t 

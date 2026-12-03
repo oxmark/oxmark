@@ -1,0 +1,11 @@
+:span[hello]{#greeting}
+foo******bar***
+:span[world]{.highlight}
+
+:span[styled]{#*$****main .primary .bold}::
+
+: section{#intro .hero}[hello]{#greeting}nbaz
+tro .hero}
+Welco
+Welcome to the site.
+:::
