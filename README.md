@@ -245,6 +245,13 @@ borrowed from the input when it needs no transformation. Run
 conversion. See the [performance report](docs/performance.md) for the Rust
 optimization inventory and reproducible before-and-after results.
 
+## WebAssembly
+
+The core and the `mermaid` feature compile for `wasm32-unknown-unknown` and
+`wasm32-wasip1`. The `highlight` feature does not yet, because Oniguruma is a
+C library. See [the WebAssembly note](docs/wasm.md) for measurements and a
+proposed path.
+
 ## Development
 
 ```sh
