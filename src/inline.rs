@@ -882,6 +882,14 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             let mut stack = Vec::new();
             let mut i = 0;
             while i < b.len() {
+                if i + 8 <= b.len()
+                    && !has_bracket_or_backslash(u64::from_le_bytes(
+                        b[i..i + 8].try_into().unwrap(),
+                    ))
+                {
+                    i += 8;
+                    continue;
+                }
                 match b[i] {
                     b'\\' => i += 1,
                     b'[' => stack.push(i),
@@ -1552,4 +1560,16 @@ fn merge_text<'a>(src: &'a str, prev: &mut Cow<'a, str>, next: Cow<'a, str>) {
         }
     }
     prev.to_mut().push_str(&next);
+}
+
+/// Whether a word contains one of `[`, `]` or `\\`.
+#[inline]
+fn has_bracket_or_backslash(word: u64) -> bool {
+    const LO: u64 = 0x0101_0101_0101_0101;
+    const HI: u64 = 0x8080_8080_8080_8080;
+    let has = |c: u8| {
+        let x = word ^ (LO * u64::from(c));
+        x.wrapping_sub(LO) & !x & HI
+    };
+    (has(b'[') | has(b']') | has(b'\\')) != 0
 }
