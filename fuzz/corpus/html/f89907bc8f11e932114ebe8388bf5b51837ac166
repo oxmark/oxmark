@@ -1,0 +1,9 @@
+---
+user:
+ ser:
+  age: 30
+  role: admin
+foo******bar*******o******bar*********baz
+---
+
+- Alie er.user.r

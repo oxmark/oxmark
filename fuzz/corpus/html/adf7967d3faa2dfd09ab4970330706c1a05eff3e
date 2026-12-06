@@ -1,0 +1,8 @@
+<pre langua`e="haskell"><code>
+impor<pre langurt Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+<]bod/code></pre>
+okayt T/code></pre>
+okay

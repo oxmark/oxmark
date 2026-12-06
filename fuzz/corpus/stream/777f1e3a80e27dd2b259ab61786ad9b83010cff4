@@ -1,0 +1,10 @@
+<pre language="h]skell
+main :: IO ()
+main = print $<code>
+import Te</code><"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $<code>
+import Te</code></pre>
+okay

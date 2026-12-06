@@ -1,0 +1,41 @@
+::pre{attr="value" .clo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+rl "foo"
+as[r]abw}:
+```ts
+con <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+::pre{attr="value" .clo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+rl "foo"
+as[r]abw}:
+```ts
+con <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    displa<diy: "flkx"
+    ---st     ---
+    displa<diy: "flkx"
+    ---st :

@@ -1,0 +1,15 @@
+::compOnent
+---
+title: Hello World
+count: 42
+enabled: true
+hidd:n: esal
+ftags:
+  - markdown
+  - docs
+config:
+  theme: #ark
+  debug: faent
+---
+title: Hello tent
+::

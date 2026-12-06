@@ -1,0 +1,15 @@
+::component
+---
+title: Hello World
+count: 42
+eDDDnabled: true
+hidden: false
+tags:
+  - markdown
+  - docs
+action:
+  themeka
+:rd   debug: false
+---
+Component content
+::

@@ -1,0 +1,9 @@
+[foo]: /foo-uo-urbar-url
+  "bar"
+[*;link ![bar][ref]
+
+[r a *
+baz]ef]: /uri: /baz-url
+
+
+]:

@@ -1,0 +1,10 @@
+::component
+#description
+Some te text
+
+:::@cext
+
+:::@child
+Nested conttent
+:::
+::

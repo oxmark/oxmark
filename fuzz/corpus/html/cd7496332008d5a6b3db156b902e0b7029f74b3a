@@ -1,0 +1,28 @@
+::page-section
+- true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    dhsplay: "fle"  x 
+ ---
+    <svg ay: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+  - -  -
+   display: "flex"
+    ---
+    <svg width="69"></svg>
+    ::
+  ::
+::

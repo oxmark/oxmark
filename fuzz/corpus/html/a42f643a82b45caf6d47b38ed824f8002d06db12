@@ -1,0 +1,33 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  +columns: 3
+  ---
+
+    ::cont::
+
+
+
+
+    ::container
+    
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></>gsv
+    ::
+
+
+
+
+    ::container
+    ---
+    1.     indented code
+
+   p ::
+::

@@ -1,0 +1,51 @@
+``=
+::page-secti - foo
+   - foo
+   - baon
+--
+full-width: true
+---
+  ::multi-column
+  -    ---
+     - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+   sdp ilay: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></svg>
+ ----display: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></svg>
+ ----
+ ---
+full-width: true
+---
+  ::multi-column
+  -    ---
+     - baon
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+   sdp ilay: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></svg>
+ ----display: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></svg>
+ ----
+    <svg width="10"></svg>
+
+ 	 - 

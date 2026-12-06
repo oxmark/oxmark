@@ -1,0 +1,7 @@
+::tabs
+  :![^foo *b*
+abs
+  :![foo *b*]::tabs-iter*][foobar:]
+:
+
+:

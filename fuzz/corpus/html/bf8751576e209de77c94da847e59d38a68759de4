@@ -1,0 +1,16 @@
+::component
+---
+title: Hello World
+count: 42
+enabled: true
+hidden: false
+tags:
+  - markdown
+  - docs
+config:
+  theme: dark
+  debug: fadark
+  debug: false
+-lse
+---
+C::

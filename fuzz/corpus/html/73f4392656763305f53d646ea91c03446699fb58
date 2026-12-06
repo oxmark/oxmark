@@ -1,0 +1,27 @@
+The function will receive an obj,](/x) and **bold**{.reModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClient iModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) ect ({ isDev, isServer, isClient, isModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClient iModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) and {\# heading} stay text.
+
+See [a {,](/x) and **bold**{.reModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClient iModern isLegacy }).
+
+Call `useFetch` like foo({ query: { page } }).
+
+Escaped \({ a, b }) an[ {\# heading} stay text.
+
+See [a {,](/x) and **bold**{.red} }
+
+Pass {a, `}` {b}d} }
+
+Pass {a, `}` {b}} along.

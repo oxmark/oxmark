@@ -1,0 +1,14 @@
+[[1]{}__________________________________[__foo]
+
+[foo]: /f&ouml;&ouml; "f&ouml;&ouml;____________________in____[foo]
+
+[foo]: /f&ouml;&ou________________ml_____[________"_
+
+[[link-name]*{attr"more](http; "f&ouml;&oums://eol;m")
+ Document][^(#)__________________________________________[__foo]
+
+[foo]: /f&ouml;&ouml; "f&ouml;&ouml;____________________in____[foo]
+
+[foo]: /f&ouml;&ou________________ml_____[________"_
+
+[[link-name]*{attr"more](http; "f&ouml;&oums://eol;m")

@@ -506,6 +506,52 @@ macro_rules! cow_owned {
     };
 }
 
+/// A heading of a [`Document`], from [`Document::headings`]: what a table
+/// of contents needs.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeadingEntry<'d> {
+    /// Level from 1 to 6.
+    pub level: u8,
+    /// The heading id, when it has one (see [`Heading::id`]).
+    pub id: Option<&'d str>,
+    /// The plain text of the heading, without markup.
+    pub text: String,
+}
+
+impl<'a> Document<'a> {
+    /// The frontmatter parsed as YAML and written as JSON (like
+    /// `JSON.stringify` of Comark's `data`), or `None` when there is no
+    /// frontmatter or it is not valid YAML. An empty frontmatter gives
+    /// `{}`.
+    pub fn frontmatter_json(&self) -> Option<String> {
+        let yaml = self.frontmatter.as_deref()?;
+        match crate::yaml::parse(yaml).ok()? {
+            Some(value) => Some(value.to_json()),
+            None => Some("{}".into()),
+        }
+    }
+
+    /// The top-level headings, in document order, with their ids and plain
+    /// text: the entries of a table of contents.
+    pub fn headings(&self) -> Vec<HeadingEntry<'_>> {
+        self.children
+            .iter()
+            .filter_map(|block| match block {
+                Block::Heading(h) => {
+                    let mut text = String::new();
+                    crate::slug::plain_text(&h.children, &mut text);
+                    Some(HeadingEntry {
+                        level: h.level,
+                        id: h.id.as_deref(),
+                        text,
+                    })
+                }
+                _ => None,
+            })
+            .collect()
+    }
+}
+
 impl Document<'_> {
     /// Detaches the document from its source by copying every borrowed text.
     pub fn into_owned(self) -> Document<'static> {

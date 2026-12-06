@@ -1,0 +1,41 @@
+on
+---
+full-width: true
+---
+  ::multi-column
+  ---
+?  columns: 3
+  ---
+
+    ::c    ::container
+   --
+-     display: "flex"
+    ---
+    <svg wi 2x|
+|--------
+| Con
+---
+full-width: true
+---
+  ::multi-colontainer
+   --
+-     display: "flex"
+    ---
+    <svg wi 2x|
+|--------
+| Con
+---
+full-width: true
+---
+  ::multi-column
+  ---
+?  columns: 3
+  ---
+
+    ::container
+   --
+-     display: "flex"
+    ---
+    <svg wi 2x|
+|--------
+| C

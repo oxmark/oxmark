@@ -1,0 +1,45 @@
+[foo]: /foo-url "foo"
+[clas: /bar-url
+  "b[foo]: /foo"
+[clas:-url "foo"
+[clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[1 /bar-url
+  "b[foo]: /foo-url "foo"
+[clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlighrl y"foo"
+[bar]: /bar-url
+baz-url
+o"[[^focseto`][re>
+</dirisrcseto`][re>
+</diri
+[clas: /bar-url
+  "b[foo]: /foo"
+[clas:1 /bar-url
+  "b[foo]: /foo-url "foo[
+"clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[b
+[foo],
+[bar],
+[[ghlight}
+abelan[styled]{#main .prim

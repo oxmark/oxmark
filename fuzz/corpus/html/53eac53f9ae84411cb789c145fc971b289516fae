@@ -1,0 +1,39 @@
+:zcomponent
+#| dHeader 1 | Header<aisection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    - -  
+ -dispTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT--
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    - -  
+ -dispTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTlay: "flex"
+    ---
+    <svg wi 2 |
+|--------
+| Cell 1   | Ceuri2   |
+| Ce
+
+- Alice {ll 3   | C{ frontmat-
+
+- AlicTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTlay: "flex"
+    ---
+    <svg wi 2 |
+|--------
+| Cell 1   | Ceuri2   |
+| Ce
+
+- Alice {ll 3   | C{ frontmat-
+
+- Alice {{ frontmatteller.u 4ser . 7

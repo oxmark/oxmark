@@ -1,0 +1,64 @@
+- f
+-o 
+-::box
+`::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    =--
+s
+   oba x
+    ></svg>
+    ::
+
+    ::FFFFFFFFlo]{#greeting}
+
+:s!pan[world]{.highlight}
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlo]{#gretyled]{#main .primary .bold}
+
+::: section{#intFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFlo]{#greeting}
+
+:s!pan[world]{.highlig   ---
+    <svg width="10"></svg>
+  x
+    ```
+::
+```
+::`js
+   ::
+  ::
+::    x
+    ```
+::
+```
+::
+
+After

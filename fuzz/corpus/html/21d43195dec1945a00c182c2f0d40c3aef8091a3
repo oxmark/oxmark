@@ -1,0 +1,5 @@
+Sfoo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: [bar],
+[baz]

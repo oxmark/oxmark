@@ -1,0 +1,22 @@
+Here [link]{bool} [link]{#id1} [lin]k.{cl[foo]:ass1} [link]{at /foo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: az/-l "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[[oo],
+[bar],
+rl "foo"
+[bar]: /bar-url
+  "b*r=ar"
+[* a *
+baz]: ɝaz-url
+
+[foo],
+[bar],
+[baz[foo]"valu,
+[be"}ar],apbaz]

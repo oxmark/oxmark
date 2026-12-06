@@ -1,0 +1,22 @@
+:span[hello]{#greeting}
+
+:span[world]{.hig]{.highlight}
+
+:span[styled]{#main .rrimary .bol: section{#intro .hero}[hello]{#greeting}
+
+:span[world]{.highlight}
+
+:span[styled]{#main .primary: .bold}
+
+::: section{#intro .heript>
+ript>
+  class="bar">
+</div>  class=:span[hello]{#greeting}
+
+:span[world]{.hig]{.highlight}
+
+:span[styled]{#main .ection{#intro ."bar">
+<o}
+Welco
+Welcome to the site.
+:::

@@ -1,0 +1,29 @@
+###: true
+---
+  ::multi-column
+  ---
+  columns: 3.
+  ---
+
+    ::container
+    --width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU
+    display: "flex"
+    ---
+    <svg width="10"></>gsv
+    ::
+
+
+
+
+    ::container
+    -x"
+    ---
+    <svg width="10"></svg>
+    

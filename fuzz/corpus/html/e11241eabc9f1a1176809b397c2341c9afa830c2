@@ -1,0 +1,17 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  iner
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+ urore tsConfig -->
+
+   ```ts
+   export default defineNuxtConfig({~ display: "flex"
+    -oo-"_})
+ 1 -
+   `  <

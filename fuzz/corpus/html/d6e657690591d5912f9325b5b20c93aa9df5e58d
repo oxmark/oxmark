@@ -1,0 +1,27 @@
+::page-section
+---
+full-width: true
+---
+ foof
+o *o
+*** foo
+- fo foo
+*o
+*** foo
+- ::1ulti-column
+  ---
+  columns: 6
+  ---
+
+    ::containfo foo
+*o
+*** foo
+- ::1ulti-column
+  ---
+  columns: 6
+  ---
+ 
+   ::container width="10"></svg>
+    ::
+  ::
+::

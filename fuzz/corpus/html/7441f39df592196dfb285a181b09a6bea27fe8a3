@@ -1,0 +1,13 @@
+[foo]: /foo-url "foo"
+[bar]: 
+
+
+
+/bar-url
+  "bar"
+orl"
+---
+full-width: true
+---
+ [bar]: 
+

@@ -1,0 +1,6 @@
+<di</2. Override the new default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignodiv><O/div>
+```   ::container
+    --export default `defineNuxtConfig({})
+   ```

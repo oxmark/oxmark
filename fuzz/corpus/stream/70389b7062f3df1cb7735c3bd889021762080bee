@@ -1,0 +1,13 @@
+::component
+---
+title: Hello World
+count: 42
+enabl&d: true
+hidden: false
+tags:
+  - markdown
+  - docs
+config:
+
+Component content
+::

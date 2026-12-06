@@ -1,0 +1,14 @@
+# Main Title
+
+This is a comprehensive markdown document with **multiple features ::multi-column
+  ---
+  columns: 6
+  ---
+
+    ::containeontainer
+  r
+    ---
+     ---
+    display: "flex"
+    ---
+    < display: svg widt"h

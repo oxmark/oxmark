@@ -1,0 +1,13 @@
+::page-section
+---
+full-width:![CDATA[ true
+---
+  ::multi-column_-
+    <svg wid_th="10"></svg>
+    ::
+   <svg wid_th="05"></svg>
+    ::
+  ::]
+
+[f* oo]:
+::

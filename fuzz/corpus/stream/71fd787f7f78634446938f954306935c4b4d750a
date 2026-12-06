@@ -1,0 +1,18 @@
+[foo]: /foo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+rl "foo"
+[bar]: /bar-url
+  "bar"
+[*;link \[bar][ref]
+
+[r a *
+baz]ef]: /uri: /baz0url
+
+
+]:

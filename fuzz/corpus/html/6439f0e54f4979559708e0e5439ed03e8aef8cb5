@@ -1,0 +1,30 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+ ay: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <sv:
+
+
+
+
+    ::containe r  -
+- -
+></svg>
+    ::
+  ::
+::

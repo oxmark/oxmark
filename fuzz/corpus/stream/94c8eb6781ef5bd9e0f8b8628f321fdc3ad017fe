@@ -1,0 +1,4 @@
+<pre language="haskell"><code>
+import Text.HTML.TagSoup
+
+main ::</c

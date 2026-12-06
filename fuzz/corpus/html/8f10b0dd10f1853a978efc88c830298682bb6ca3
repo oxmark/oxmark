@@ -1,0 +1,9 @@
+[
+[ref]: /urlink X[bar][ref]
+
+[ref]: /uri[bar][ref]
+/urlink X[bar][ref]
+
+[ref]: /uri[bar][ref
+
+[ref

@@ -1,0 +1,7 @@
+&nbsp; 'amp; &copy; &AElig; --
+user:
+  rInname: Ada
+---
+
+Hello :badge{ &ngE;
+er.user.name"}!

@@ -1,0 +1,9 @@
+[foo]: /foo-url "foo"
+[bar]: /bar-url
+  "
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+[baz]

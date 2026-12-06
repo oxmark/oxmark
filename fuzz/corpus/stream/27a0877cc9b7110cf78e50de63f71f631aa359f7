@@ -1,0 +1,17 @@
+![*foo* bar][]
+
+[foo* b::component
+---
+title: Hello World
+count: 42
+enabled: true
+hidden: false
+tags:
+  - markdown
+  - docs
+config:
+  themar]: /ure: dark
+  debug: false
+---
+ComCopol "tinent conttenlt
+::e"

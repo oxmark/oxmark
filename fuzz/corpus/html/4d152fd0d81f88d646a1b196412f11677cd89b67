@@ -1,0 +1,39 @@
+::page-section
+---
+full-width: true
+---
+  ::mu![alt](https://example.com/image.jpg "title"){attr="value"}
+
+![alt]com/image.jpg "title"){attr="value"}
+
+![alt](img.png(img.png "A title"){.rounded-asymmetric width="200"}x"
+    ---
+    <svg width="06"></svg>
+    ::
+
+
+
+
+    "fl2ex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

@@ -1,0 +1,53 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+"
+    ---
+    <svg widthaa__"f="10"></svg>
+    ::
+
+
+   ::container
+    ---
+ ---
+  ::multi-column
+  ---
+"
+    ---
+      columns: 3
+  ---
+
+  1 ::containlert{type="success"}
+:white_chEck_mark: Succesflsu yldeployed! item
++ Thtmlir:rocket:
+::
+
+  ---
+"
+    ---
+    <svg widthaa__"f="10"></svg>
+    ::
+
+
+   ::container
+    ---
+ ---
+  ::multi-column
+  ---
+"
+    ---
+      columns: 3
+  ---
+
+  1 ::containlert{type="success"}
+:white_chEck_mark: Succesflsu yldeployed! item
++ Thtmlir:rocket:
+::
+
+::alert{type="warning"}
+:warning:er
+w
+idthaa__"f="1

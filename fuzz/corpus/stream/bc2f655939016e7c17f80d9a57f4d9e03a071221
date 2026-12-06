@@ -1,0 +1,20 @@
+::olumn
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display:  ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>)
+    ::
+  ::
+::

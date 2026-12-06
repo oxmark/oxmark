@@ -1,0 +1,35 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::co[tainer
+    ---
+    display: "fle:containerSetup {#custom}
+
+### Install
+
+## Setup
+
+### 
+    ---
+    display: "flex"
+    ---
+    <svg wi
+ tml::
+  ::
+::

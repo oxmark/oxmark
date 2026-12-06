@@ -1,0 +1,10 @@
+The function will receive an
+The function will receive an object ({ isDev isServer isClient isModern isLega.cy }).
+
+Call `useFetch` liek foo({ query: { page } }).
+
+Escaped \({ a, b }) and {\# heading} stay text.
+
+See [a {b,](/x) and **bold**{.red}}
+
+Pass {a, `}` {b}} along.

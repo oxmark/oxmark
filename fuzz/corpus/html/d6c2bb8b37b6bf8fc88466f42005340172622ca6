@@ -1,0 +1,6 @@
+---
+use```r:
+  name: 'da
+---
+
+Hello :badge{:label="frontmatter.user.name"}!

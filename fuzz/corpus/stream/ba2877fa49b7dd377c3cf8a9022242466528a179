@@ -1,0 +1,7 @@
+```go {1,3,5-7,10}
+package main
+Li></pre
+    fmt.Println("Line 9")
+    bmt.Println("Line 10")
+}
+```

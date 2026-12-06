@@ -1,0 +1,66 @@
+::page-section
+---
+full-width: true
+---
+ ns: 6
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+::component
+---
+title: Hello World
+count: 42
+enabled: true
+hidden: f
+
+
+  ::page-section
+---
+full-width: true
+---
+ ns: 2
+  ---
+
+    ::container
+    ---
+    display: "flexalse
+tags:
+  -diwrkdown
+  - docs
+config:
+  themeka
+:rd   debug: false
+--"
+    ---
+   -
+Co mpone<svg width="10"></svg>
+  \|  ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg wi  ::cont content
+:ntainer
+    ---
+    displa:y: "flex"
+    ---
+    <svg wid:
+
+
+
+
+    ::container
+  ="10"></svg>
+    ::
+  ::
+::

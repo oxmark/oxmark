@@ -1,0 +1,14 @@
+<pre l~angua`e="haskell"><code>
+impor<pre langua`e="haskellFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"><code>
+import Text.HTML.TagSoup
+
+mqin :: IO ()
+main = print $ parseTgs
+</code></pre>
+okayt Text.HTML.TagSoup
+
+main :: IO https://fon.ttps[foo][]
+
+[foo]: /url "://foar"
+/?q=_ {attr="value"[li}
+-n 

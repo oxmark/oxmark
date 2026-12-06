@@ -1,0 +1,16 @@
+::component
+#description
+Some text!
+:::child
+Nested content:::
+
+:::child
+More ::component
+#description
+Some text!
+:::child
+Nested content
+:::
+
+:::chinested contSome te
+::

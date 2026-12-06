@@ -1,0 +1,25 @@
+[foo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlight}
+
+:span[styled]{#main .[foo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlight}
+
+:span[stprim

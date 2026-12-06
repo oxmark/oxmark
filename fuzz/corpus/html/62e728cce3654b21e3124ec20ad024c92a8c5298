@@ -1,0 +1,18 @@
+::page-section
+---
+full-width: true
+---
+  ::mu![alt](https://example.com/image.jpg "title"){attr="valu></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

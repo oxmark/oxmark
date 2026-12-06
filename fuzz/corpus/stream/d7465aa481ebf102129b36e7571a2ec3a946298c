@@ -1,0 +1,17 @@
+__::coore nested content
+::mponent
+#descripthon
+Some text!
+:::child
+Nested content__foo_
+:::
+
+:::::::::::::::::::::::::::::descripthon
+Some text!
+:::child
+Nested content__foo_
+:::
+
+:::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::child
+Mor___
+e]nested conten

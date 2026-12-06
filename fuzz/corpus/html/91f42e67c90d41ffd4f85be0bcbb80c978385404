@@ -1,0 +1,35 @@
+::patemplate[x] tex,.
+
+::template{k=ING]
+- *item one*
+  ::bflex"
+    ---
+   "v"}
+
+z::templa.
+
+::content.
+
+> [!TIP]
+> Helpful advice for doing things better or more easily.
+
+> [!WARNING]
+- *item one*
+  ::blng things better or more easily.
+
+> [!WARNING]
+- *item one*
+  ::blocore ea></svg>
+    ::
+
+
+
+
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

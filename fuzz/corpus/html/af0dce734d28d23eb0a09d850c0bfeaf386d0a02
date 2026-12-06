@@ -1,0 +1,4 @@
+2. Override the new default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignpault defineNuxtConfig({})
+   ```

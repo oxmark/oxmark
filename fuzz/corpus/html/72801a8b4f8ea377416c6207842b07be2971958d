@@ -1,0 +1,7 @@
+[[1]{} Document][^(#)___________[__foo]
+
+[foo]: /f&ouml;&ouml; "f&ouml;&ouml;____________________in____[foo]
+
+[foo]: /f&ouml;&ou________________ml______________"_
+
+[[link-name]*{attr"more](http; "f&ouml;&oums://example.col;m")

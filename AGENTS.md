@@ -21,7 +21,7 @@ Use Rust 2021 conventions and four-space indentation. Name modules and functions
 
 ## Testing
 
-Run `cargo test` and `cargo test --all-features` before opening a PR. Add regression cases to the closest Rust integration suite, using descriptive `snake_case` names such as `repeated_footnote_references_get_unique_ids`. Use `cargo test --test comark` for a focused compatibility check. Put sanitization cases in `tests/security.rs` and adversarial input performance cases in `tests/pathological.rs`. For release script changes, run `python3 -B scripts/test_release_ready.py`. CI also verifies that the Cargo package includes the test fixtures.
+Run `cargo test` and `cargo test --all-features` before opening a PR. Add regression cases to the closest Rust integration suite, using descriptive `snake_case` names such as `repeated_footnote_references_get_unique_ids`. Use `cargo test --test comark` for a focused compatibility check. Put sanitization cases in `tests/security.rs` and adversarial input performance cases in `tests/pathological.rs`. Fuzz with `cargo +nightly fuzz run html -O fuzz/corpus/html fuzz/seeds/html -- -timeout=5` (or the `stream` target, which checks that streamed and whole-text parses agree); a weekly workflow runs both. For release script changes, run `python3 -B scripts/test_release_ready.py`. CI also verifies that the Cargo package includes the test fixtures.
 
 ## Commits and Pull Requests
 

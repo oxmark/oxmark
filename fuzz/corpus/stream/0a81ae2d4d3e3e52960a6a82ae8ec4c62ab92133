@@ -1,0 +1,16 @@
+::component{title="Hello"}
+Cont<Hello>He--
+  ::multi-column
+  y);
+  columns: 3
+  -
+ont<Hello>He--
+  ::multi-column
+  y);
+  columns: 3
+  -
+    ::
+
+    ::container
+    ---
+    dt 

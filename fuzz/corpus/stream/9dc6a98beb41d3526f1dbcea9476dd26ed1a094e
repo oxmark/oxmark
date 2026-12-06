@@ -1,0 +1,51 @@
+::page-section
+---
+full-ntainer
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+   =<svg width="09"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+  
+
+
+    ::container
+    ---
+    display: "flex"
+ svg>
+    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

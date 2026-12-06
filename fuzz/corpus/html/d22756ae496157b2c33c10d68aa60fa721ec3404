@@ -1,0 +1,36 @@
+<pre lang``
+aaa
+    ```
+L.TagSoup
+
+main :: 
+o#k
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+  ln("Line 9")
+    fmt.Println("Line 10 )
+}
+`url "titclasle"

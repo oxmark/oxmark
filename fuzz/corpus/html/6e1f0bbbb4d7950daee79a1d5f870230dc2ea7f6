@@ -1,0 +1,37 @@
+``::compjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjonent{title="Hello"tml [template.html \]
+<div class="container">
+  <h1dc
+::a
+ on   ```js
+    x
+    component{title="Hello"tml [template.html]
+<div class="container">
+  <h1dc
+::a
+    ```js
+    x
+    ```
+:l [template.xt with "quot:compjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjonent{title="Hello"tml [template.html \]
+<div class="container">
+  <h1dc
+::a
+ on   ```js
+    x
+    component{title="Hello"tml [template.html]
+<div class="container">
+  <h1dc
+::a
+    ```js
+    x
+    ```
+:l [t::page-section
+---
+full-width: true
+---
+  ::emplatemulti-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    -.xt with -"qu

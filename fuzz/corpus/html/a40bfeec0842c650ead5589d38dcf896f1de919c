@@ -1,0 +1,45 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    :    <svg width="10"></>gsv
+    ::
+
+
+
+
+    ::container
+    ---
+    displaf :yl"ex"
+    ---
+    |svg width="10"></svg>
+    ::
+
+    ::bontainer
+    ---
+*    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

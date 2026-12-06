@@ -1,0 +1,12 @@
+::component
+---
+tled: true
+hidden: false
+tags:
+  - m)arkdown
+  - docs
+action:
+ lse
+---
+Component content
+::

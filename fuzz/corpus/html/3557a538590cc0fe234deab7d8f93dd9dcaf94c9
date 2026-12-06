@@ -1,0 +1,24 @@
+::page-secclastion
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 4
+  ---
+
+    ::container
+    ---
+    
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+:

@@ -1,0 +1,3 @@
+inlist itemitem {at}
+- another l{attr="value"}
+- anone :component syntax

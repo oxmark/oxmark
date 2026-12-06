@@ -1,0 +1,8 @@
+::component
+---
+ti--
+title: Hello ig:
+  theme: dadebug: false
+---
+Component content
+::

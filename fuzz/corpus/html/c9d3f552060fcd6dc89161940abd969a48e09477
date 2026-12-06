@@ -1,0 +1,20 @@
+::patemplate[x] tex,.
+
+:sily.
+
+> [!WARNING]
+- *item one*
+  ::blocore ea></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

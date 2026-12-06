@@ -1,0 +1,51 @@
+on
+---
+full-width: true
+---
+  ::multi-column
+  ---
+?  columns: 3
+  ---
+
+    ::container
+   --
+-     display: "flex"
+    ---
+    <svg w[
+{bool} ol}0`code`{[id1} `
+i 2x|
+|--------
+|: C-
+    <svg w[
+{bool} ol}0`code`{[id1} `
+i 2x|
+|--------
+|: Con
+---
+full-width: true
+---
+  ::multi-column
+  ---
+?  columns2 3
+  ---
+
+    ::container
+   --
+-     display: "flex"
+    ---
+    <svg wion
+---
+full-width: true
+---
+  ::multi-column
+  ---
+?  columns2 3
+  ---
+
+    ::container
+   --
+-     display: "flex"
+    ---
+    <svg wi 2x|
+|--------
+| C

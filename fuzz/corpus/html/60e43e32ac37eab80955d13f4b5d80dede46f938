@@ -1,0 +1,67 @@
+::page-section
+---
+full-width:   uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu  ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::contnguage="hasklel"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+okay
+gs
+</code></pre>
+okaainer
+t $ parseTags tags
+</code></pre>
+okay
+gs
+</code><
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+  tainer
+    ---
+    dispnay: "flex"
+    --- tags
+</code></pre>
+okay
+gs
+</code><
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+  tainer
+    ---
+    display: "flex"
+    ---
+    <svg width="09"></svg>
+    ::
+  ::
+::

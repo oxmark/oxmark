@@ -1,0 +1,19 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+%  
+
+
+    ::container
+    ---
+    displayl:f e"x"
+    ---
+    <svg width="71"></svg>
+    ::
+  ::
+::

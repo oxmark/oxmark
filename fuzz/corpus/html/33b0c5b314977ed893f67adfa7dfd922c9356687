@@ -1,0 +1,19 @@
+Foo<div id="foo"
+  class="bar">
+</div>
+*bbar
+ba*z
+===ba*z
+a*z
+=====bFoo
+ er*b<div id="foo"
+  class="bar">
+</div>
+*bbar
+ba*z
+===ba*z
+a*z
+=====bFoo
+ er*bbar
+ba*z
+=====

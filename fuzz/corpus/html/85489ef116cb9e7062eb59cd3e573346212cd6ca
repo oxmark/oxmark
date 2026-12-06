@@ -1,0 +1,24 @@
+:zcomponent
+#d| Header 1 | Heade<aisection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg wi 2 |
+|--------
+|
+|--------
+| Cell 
+
+- Alice {ll 3   | C{ frattmat-
+
+- Alice {{ frontmattelle<dkviniilxsn i=
+t1 r.u 43 ;item ser {attr=".

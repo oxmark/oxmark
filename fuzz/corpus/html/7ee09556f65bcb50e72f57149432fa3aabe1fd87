@@ -1,0 +1,3 @@
+```rust [main.rs] {1-4[**Bold** and *italic* text]{}
+fn main() {
+    let x
