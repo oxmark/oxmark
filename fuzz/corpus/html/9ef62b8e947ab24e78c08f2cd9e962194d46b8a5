@@ -1,0 +1,37 @@
+::page-section
+---
+fu-ihdwllt: true
+---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+ --
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: foo o <!--comment - /wit>
+<!--a :name[cOntent]</sctipt> directive
+
+:t[ea{ csmith03] ieference
+
+paragraph with :abmith03] reference
+
+paragrctive
+
+"flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---    <svg wex"
+    --

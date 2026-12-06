@@ -1,0 +1,17 @@
+<div>it:%v$
+``> [!CAUTION]
+> Advises about risks or negative outcomes of certain actions.
+
+> [!IMPORTANT]
+> Key information users need to know to achieve their goal.
+
+> [!NOTE]
+`  n[foo][bar][baz]
+
+[ba][[baz]
+
+[ba][bar]z]: 0url
+............;
+`> Useful information tha`t users should know, even when skimming content.
+
+> [!TIP]

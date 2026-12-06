@@ -1,0 +1,43 @@
+<pre langua`e="haskell"><code>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ pae="haskell"><code>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></prode>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IOll"><code>
+impor<pre langua`e="haskell"pre langua`e="haskell">nent
+Defaultirsttion.
+
+## Section One
+
+
+First Para[raph
+
+#sonent
+MoreDefault  HelscorseTags tags
+</code></prode>
+impor<pre langua`e="haskell"><code>
+import Text.HTML.TagSoup
+
+main :: IOll"><code>
+impor<pre langua`e="haskell"pre langua`e="haskell">t Para[raph
+
+#sonent
+Defaultirsttion.
+
+## Section One
+
+
+First Para[raph
+
+#sonent
+MoreDefault  Helscol

@@ -1,0 +1,9 @@
+The function will receive an object ({ isDev, isServer, isClient, isModern, isLereceive an object ({ isDev, isServer, isClient, isModern, isLegacy }).
+
+The function will receive an object ({ isDev isServer isClient isModern isLegacy }).
+
+ b }) and {\# heading} stay text.
+
+See [a {b,](/x) and **bold**{.red} }
+
+Pass {a, `}` {b}} along.

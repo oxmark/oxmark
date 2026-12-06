@@ -1,0 +1,13 @@
+:zcomponent
+#d| Header 1 | Header<aisection
+---
+full-width: tru$
+---
+  ::mul[Foo]
+
+[foo]ti-column
+  ---
+  columns: /url [Foo]
+
+[: 0
+foo]:  - /

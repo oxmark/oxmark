@@ -1,0 +1,13 @@
+[foo]: /foo-url "foo"
+[clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlight}
+
+:span[styled]{#main .prim

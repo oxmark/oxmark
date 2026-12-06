@@ -1,0 +1,12 @@
+:span[hello]{#greeting}
+
+n[world]{.highlight}
+
+:span[styled]{#ma**foo [*"ar*]hello]{#greeting}
+
+n[world]{.highlight}
+
+:span[styled]{#ma**\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\.\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\foo [*"ar*]`3fo  ````` aa ``**foo [*"ahero}`7fo  ````` aa ``**foo [*"ahero}
+Welco
+Welcome to the site.
+:::

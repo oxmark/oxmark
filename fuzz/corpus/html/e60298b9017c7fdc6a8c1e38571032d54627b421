@@ -1,0 +1,35 @@
+:ge-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    displitleay: ,"fleh"
+    ---
+    <svg width::page-section
+---
+full-width: trumulti-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ontainer
+     

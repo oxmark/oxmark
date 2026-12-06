@@ -1,0 +1,54 @@
+::page-section
+---
+full-witt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svvg>
+    ::
+
+
+
+
+(   ::container
+    ---
+    display: "flex"
+    ---
+    <svex"
+    ---
+    <svg width="10"></svvg>
+    ::
+
+
+
+
+(   ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+ ]  ---
+    display: "flex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::conisplay: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

@@ -1,0 +1,10 @@
+_(kage main
+
+import "fmt"
+
+func main()[ {
+    fmt.P]rintln("Line 6")
+   fmt.Println("Line 7")
+    fmt.Println("Line 8")
+    fmt.Println("Line 9")
+    fmt.Println("ba

@@ -1,0 +1,10 @@
+---
+user:
+ ser:
+  name: Ada
+---
+
+Hel Ada
+---
+
+Hello :badge{:label="frontmatter.user.name"}!

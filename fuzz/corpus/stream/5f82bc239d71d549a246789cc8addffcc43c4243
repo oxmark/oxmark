@@ -1,0 +1,10 @@
+ -    one
+
+  2. Override the new defa   two
+ult in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+   ```ts
+   export default defineNuxtConfig({})
+   ```

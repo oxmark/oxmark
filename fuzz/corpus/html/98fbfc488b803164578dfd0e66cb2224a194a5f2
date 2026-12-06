@@ -1,0 +1,10 @@
+txn:span[hello]{#greeting}
+
+:span[w* d]{.highlight}
+
+:span[styled]{#main .primary .bold}::
+
+: secjion{#intro .hero}[hello]{#greeting}
+
+e.&t[x&
+:::

@@ -1,0 +1,10 @@
+```html [template.html]
+lass="container">
+  <h1>Title & Subtitle</h1>
+  <p>Text with "quotes" and 'apos______________________trophe﻿/p>
+  <s```
+aaa
+    ```
+cript>alert('XSS < > test');</script>
+</div>
+```

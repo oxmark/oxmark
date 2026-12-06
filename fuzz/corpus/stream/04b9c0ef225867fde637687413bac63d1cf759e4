@@ -1,0 +1,14 @@
+::component
+---
+title: Hello World
+count: 42
+enable: tdr.class"Defafalse
+tags: false
+---own
+  - docs
+config:
+  theme: d***************************ark
+  debug: false
+/>---
+Component content
+::

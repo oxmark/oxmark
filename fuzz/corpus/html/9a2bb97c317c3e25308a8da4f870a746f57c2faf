@@ -1,0 +1,15 @@
+::pa>e-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  col.svg widtQQQh="10"></svg>
+    ::r
+    ---
+    display: "flex"
+    ---
+    <svg                                                                                                                             width="10"></svg>
+!    ::
+  ::
+::

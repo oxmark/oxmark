@@ -1,0 +1,37 @@
+::page-section
+---
+full-wid$th: true
+---
+  ::mul    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::co~tainer
+    ---
+    display:"></svg>
+    ::
+
+    ::containe   ::co~tainer
+    ---
+    display:"></svg>
+    ::
+
+    ::container
+    ---
+    dis"10"
+    ::
+
+    ::containe   ::co~tainer
+    ---
+    display:"></svg>
+    ::
+
+    ::container
+    ---
+    dis"10"></svg>
+    ::
+  ::
+::

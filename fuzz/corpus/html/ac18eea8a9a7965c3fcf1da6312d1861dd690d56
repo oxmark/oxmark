@@ -1,0 +1,6 @@
+---
+user:
+  name: adA
+---,
+
+Hello :badge{:label="frtmatter.user.name"}!

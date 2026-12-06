@@ -1,0 +1,52 @@
+::idge-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="20"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+       ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+ dle text
+
+--- ::container
+    -ay: "flex"
+    ---
+    <svg width="10"></svg>
+ dle text
+
+--- ::container
+    ---
+    display: "flex"
+    ---
+    <svg widht="10"></svg>
+    ::
+  ::
+::

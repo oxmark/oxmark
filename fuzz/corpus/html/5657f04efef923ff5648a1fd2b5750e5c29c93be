@@ -1,0 +1,58 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 6
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::conta---
+user:
+  age: 30
+  role: admin
+--30
+  role: admin
+---
+
+- Alice {{ frontmat-
+
+- Alice {{ frontmatter.user.age }}
+- Bob {{ frontmatter.u{er.role }} ::multi-column
+  ---
+  columns: 6
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg wid:
+
+
+
+
+    vg width="10"></svg>
+    ::
+  ::
+::

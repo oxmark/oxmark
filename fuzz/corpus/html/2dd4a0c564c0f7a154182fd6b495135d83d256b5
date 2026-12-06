@@ -1,0 +1,40 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+ ue"---
+    display: "flex"
+    -  diplay: "flex"
+ r
+    ---
+    display: "flex"
+    -oo-"_-
+    <svg wid_th="10">and 'apostrophes'</p(https</svg>
+    ::
+
+
+    >
+  <script>alert('XSS < > test')}e
+Content
+
+:o
+***- abrfoo]i1>
+  ba  :r
+:
+::

@@ -1,0 +1,18 @@
+---
+user:
+ se***bar****30
+  role: admin
+foO******bar**
+3***o******bar*********baz
+# B---
+
+- Alice---
+user:
+ se***bar****30
+  rolCell 2   |
+| Cell 3   l 3   | Ce| Cell | Ce|e: admin
+foO******bar***3*****o****bar*********baz
+# baz
+# B-
+---
+ r.user.r

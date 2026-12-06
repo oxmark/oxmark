@@ -1,0 +1,50 @@
+[foo]: /foo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+rl "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: > [!CAUTION]
+> Advises about risks or negative outcomes of certain actions.
+
+> [!IMPORTANT]
+> Key information users need to know to achieve their goal.
+
+> [!NOTE]
+>/baz-url
+
+]: /foo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bar],
+rl "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+ba Usefuz]: ɝaz-url
+
+[foo],
+[bar],
+[baz[foo],l information that users should know, even when skimming content.
+
+> [!TIP]
+> Helpful advice for doing things better or more eas
+[bar],
+[ily.
+
+> [!WARNINGbaz]
+]
+> nt.
+
+> [!TIP]
+> Helpful

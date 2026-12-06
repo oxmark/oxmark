@@ -1,0 +1,12 @@
+::page-sect-column
+  ---
+  columns: 6
+  ---
+
+    ::container
+    ---
+    dasplay: "flex"    ---
+     ::container
+    ---
+    display: "flntainer
+    y-

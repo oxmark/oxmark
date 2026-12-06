@@ -1,0 +1,7 @@
+```go {1,
+import "fmt"
+
+func main() {
+    fmt.Println(efmt.Println("Line 10")
+}
+```

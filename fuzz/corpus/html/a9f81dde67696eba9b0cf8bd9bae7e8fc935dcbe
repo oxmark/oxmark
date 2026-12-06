@@ -1,0 +1,41 @@
+::page-section
+---
+full-wilth: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"    ---
+    disvg width="05"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width=--
+ ></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::containe  -oo-"_-
+    <svg widOth="10"></svg>
+    ::
+  ::
+::

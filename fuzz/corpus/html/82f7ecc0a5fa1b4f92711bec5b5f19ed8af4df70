@@ -1,0 +1,12 @@
+::component
+---
+title: Hello World
+count: 42
+enabled: tru- markdown
+tml docs
+config:
+  theme: dark
+  debug: false
+---
+Component content
+::

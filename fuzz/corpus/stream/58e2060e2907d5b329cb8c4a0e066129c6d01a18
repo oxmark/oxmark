@@ -1,0 +1,9 @@
+---
+user:
+  age: 30
+  role:a dmin
+---
+
+- Al {{ frontmatter.user.age }}
+- Bob {{ frontmatter.user.role }ice {{ frontmatter.user.age }}
+- Bob {{ frontmatter.user.role }}

@@ -1,0 +1,9 @@
+::alert{type="success"}
+:{hith_check_mark: Succes::presfullew default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->y deployed! :rocket:
+::
+
+::alert{type="warning"}
+:warning: Plde`line :compon`{#id1} `code`{.class1}`code`{aease backup yourtda a before proceeding
+::

@@ -1,0 +1,5 @@
+!mple.com/image.jpg "title"){attr="value"}
+
+![alt](img.pnt](https://example.com/image.e.com/image.jpg "title"){attr="value"}
+
+![alt](img.png "A title"){.rounded-asymmetric width="200"}

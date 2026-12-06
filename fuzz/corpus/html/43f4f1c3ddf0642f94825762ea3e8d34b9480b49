@@ -1,0 +1,51 @@
+::patemplate[x] tex,.
+
+::template{k="v"}
+
+::dempla.
+
+::content.
+
+> [!TIP]
+> Helpful advice for doing things better or more easily.
+
+> [!WARNING]
+- *item one*
+  ::blocore easily.
+
+> [!WARNING]
+- *itemone*:
+  ::
+:mplate[x] tex,.
+
+::template{k="v"}
+
+::templa.
+
+::content.
+
+> [!TIP]
+> Helpful advice for doing things better or more easily.
+
+> [!WARNING]
+- *item one*
+  ::blocore easily.
+
+> [!WARNING]
+- *item one*
+  ::block
+  #body
+  ### Heading
+  :: to avo id problems.
+>  <svg iwdth="04"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    :::

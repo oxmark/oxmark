@@ -1,0 +1,26 @@
+::page-secmple.cotion
+---
+full-width: true
+
+>  ---
+ 
+  co
+    display: "flex"
+    ---
+    <s)vg widt>
+> foo
+>h="10"></svg>
+    ::
+
+
+
+
+    ::container
+    --  > foo
+>  
+ ::multi-column
+  ---
+  columns: 6
+  ---
+
+m    ::

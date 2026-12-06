@@ -1,0 +1,46 @@
+::component
+---component
+---
+title: Hello World
+count: 42
+eand some `inline code`. You can also find **bold text** and *italit information.
+> 
+> IHere's an unAnd here's an ordered list:
+
+1. First numbered item
+2. Second numbered item
+3. Thiordered list:
+
+- First item
+- Second item with **bold**
+- Third item with [a link](https://example.com)
+  - Nested item one
+  - Nested item two
+
+And here's an ordered list:
+
+1. First numbered item
+2. Second numbered item
+3. Third numbered item
+   - Nestedumbered item
+2. Second numbered item
+3. Third numbered item
+   - Nested unordde eritem
+   - Another nested item
+
+## Section Two
+
+Here's an image:
+
+![Alt text](/path/to/image.jpg "nabled: true
+hid
+title: Hello World
+count: 42
+enabled: true
+hidd---
+ti 42
+en docs
+config:
+  theme: dark
+  debug: tps://examplfalse
+g::

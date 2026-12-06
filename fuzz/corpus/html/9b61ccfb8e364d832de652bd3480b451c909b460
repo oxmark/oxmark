@@ -1,0 +1,39 @@
+::page ba-section
+---
+full-width: true
+---
+  ::multi-colu
+    ---
+    display: "flex"
+    ---
+    <svg width="09"></svg>
+    ::
+
+
+
+
+    ::container
+    
+
+    ::contaijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj
+
+
+
+
+    ::container
+    
+
+    :vg width="09"></svg>
+    ::
+
+
+
+
+    ::container
+    
+
+    ::contaijjjj ---
+    <svdi=w th'"10"></svg>
+    ::
+  ::
+::

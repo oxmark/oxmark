@@ -1,0 +1,61 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::-omponent{title="Hello"}
+Cont<Hello>He--
+  :]:multi-colum
+n  ---
+  columns: 3
+  -
+    ::
+
+    ::container
+    ---
+    displ>
+   t    ::-omponent{title="Hello"}
+Cont<Hello>He--
+  :]:multi-colum
+n  ---
+  columns: 3
+  -
+    ::
+
+    ::container
+    ---
+    displ>
+   t    ::
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="02"></svg>
+    ::
+
+
+:
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="02"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+ s  v <g width="10"></svg>
+    ::
+  ::
+::

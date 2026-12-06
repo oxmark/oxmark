@@ -1,0 +1,7 @@
+	foo2. Override the new default in your `nuxt.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+   ```ts
+   export default defineNuxtConfig({})
+ 	baz		  `bi``m

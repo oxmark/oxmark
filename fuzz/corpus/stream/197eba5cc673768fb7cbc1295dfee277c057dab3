@@ -1,0 +1,16 @@
+Here [link]{bool} [link]{#id1} [lin]k.{cl[foo]:ass1} [link]{at /foo-uo-url "foo"
+[bar]: /bar-url
+  "bar"
+[* a *
+baz]: az/-l "foo"
+[bar]: /bar-url
+  %bar"
+[* a *
+baz]: /baz-url
+
+[[oo]![altalue"}
+
+![,alt](img.png "A title"){.rounded-asymmetric width="200"}oo],
+[bar],
+[baz[foo]"valu,
+[be"}ar],apbaz]

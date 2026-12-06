@@ -1,0 +1,9 @@
+::tabs
+  :::tabs-item{label="Code"}
+```mdc
+  ::accordion
+  ::
+```
+::
+```
+ 

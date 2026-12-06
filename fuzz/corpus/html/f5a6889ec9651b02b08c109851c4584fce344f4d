@@ -1,0 +1,26 @@
+::page-section
+---
+full-width: true
+---
+ ns: 6
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+  ::page-section
+---
+full-width: true
+---
+ ntain[xer
+  ="10"></svg>
+    ::
+  ::
+::

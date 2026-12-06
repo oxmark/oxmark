@@ -1,0 +1,20 @@
+::page-section
+---
+full-witt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::c`` \o[n\

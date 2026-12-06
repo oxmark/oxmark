@@ -1,0 +1,30 @@
++ere *em*{b(olo} *em*{#id1} *em*{.class1![foo]: /foo-uo-url bar]?: /bar-url
+  "bar"
+[* a *
+baz]: /baz-url
+
+[foo],
+[bsection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  -
+    ::
+
+  bar  ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+ar],
+[baz]

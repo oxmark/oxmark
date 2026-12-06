@@ -1,0 +1,31 @@
+# Main Title
+
+This is a cument with **multiple features** and *various* formatting options.
+
+## Section One
+
+Here's a paragraph with a [link to Nuxt](https://nuxt.com) and some `inline code`. You can also find **bold text** and *italic text* together.
+
+### Subsectio::component{title="Hell"o}
+n
+
+> This is a blockquote with important information.
+> 
+> It can span multiple lines and contain **formatted text**.
+
+#### Nested Heading
+
+Here'Cont<Hello>s an unordered list:
+
+- First item
+- Second item with He--
+  ::multi-column
+  ---
+  columns: 3
+  -
+    ::
+
+    ::c**bold**
+- Third iteontainer
+ m with [a  link]  (https://examp---
+ 

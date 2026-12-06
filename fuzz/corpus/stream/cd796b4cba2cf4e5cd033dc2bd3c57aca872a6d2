@@ -1,0 +1,37 @@
+::component
+---
+title: Hello World
+count: 42
+enabl&d: true
+hidden: false
+onent
+---
+title: Hello World
+count: 42
+enabl&d: true
+hidden: false
+tagsount: 05
+enabl&d: true
+hidden: falsE
+tags:
+  - markdown
+ - docs
+config:
+
+Comp:
+  - markdown
+  - doctagsount: 05
+enabl&d: true
+hidden: falsE
+tags:
+  - markdown
+ - docs
+config:
+
+Comp:
+  - markdown
+  - docs
+config:
+
+Component content
+::

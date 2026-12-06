@@ -1,0 +1,39 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  -    ---
+  $ display: "in.e ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container--
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+    ::container
+    ---
+ 
+
+    ::contain.er
+    ---
+    display: "fl[foo][bar][a]/svg>
+    ::
+  ::
+::

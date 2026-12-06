@@ -1,0 +1,14 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::ckntainer
+    ---
+    d# le
+
+This is a comprehensive markdown document wh **mulres** and *varisplay: iou"flex"s

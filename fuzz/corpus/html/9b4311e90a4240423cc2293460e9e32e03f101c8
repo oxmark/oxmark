@@ -1,0 +1,17 @@
+:zcomponent
+#d| Header 1 | Header<aisection
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg wi 2 |
+|--------
+| Cell 1   | Ceuri2

@@ -1,0 +1,21 @@
+::page-section
+---
+full-width: true
+---
+  ::mulvg>
+    ::
+
+
+
+
+    ::container
+    ---
+    d   <svg width="69"></svg>
+ tainer
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

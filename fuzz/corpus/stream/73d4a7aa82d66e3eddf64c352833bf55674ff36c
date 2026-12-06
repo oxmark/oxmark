@@ -1,0 +1,7 @@
+---
+user:
+  age: 30
+  role: admin
+---
+
+- Aluser.role }}

@@ -1,0 +1,10 @@
+inline :co[foo]: /foo-urmponent syl "foo"
+[bar]: /bar-url
+  "bntar"
+[* a *
+baz]a: /baz-url
+
+[foo],
+[bar],
+[bxazi]
+n

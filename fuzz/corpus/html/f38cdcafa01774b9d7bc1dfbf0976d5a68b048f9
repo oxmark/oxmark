@@ -1,0 +1,42 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    :
+  ( ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <vgw sidth="10"></svg>
+    ::
+
+    ::container
+    ---
+   > fe display: "fl:x"
+ __aoo _\_rcsetr*_\o_\_rcsetr*_\oo _\__
+ "tFOOtr*_\oo _\__
+ "tFOOBAR]: train.jpgfOtr*_\oo _\__
+ "tFOOrcsetr*_\oo _\__
+ "tF   ---
+    <svg width="10"></svg-
+use```

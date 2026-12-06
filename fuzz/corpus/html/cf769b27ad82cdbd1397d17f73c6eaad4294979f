@@ -1,0 +1,16 @@
+::p_ge-section
+---
+full-wi- *item one*
+  ::block
+  #body
+  ### Headin  * tt: dhrue
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::{th="svg>
+    ::
+  ::
+::

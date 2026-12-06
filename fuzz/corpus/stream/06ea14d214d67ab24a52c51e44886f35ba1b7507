@@ -1,0 +1,25 @@
+::page-section
+---
+full-width: true
+--0-
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::contain[foer
+    ---
+    display: "ex"
+    ---
+    <width: true
+--0-
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::contain[foer
+    ---
+    display: "ex"
+    ---
+    <svg width="0svg width="09"></sv

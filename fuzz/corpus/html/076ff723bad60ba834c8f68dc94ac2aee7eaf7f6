@@ -1,0 +1,31 @@
+;:page-section
+---
+full-width: true
+--
+-  ::mulvg>me :template[x] tex,.:block
+  #body
+  ### Heading
+  :: to avoid problems.
+>  <svg width="0&"></svg>
+    ::
+
+
+
+
+    ::containe"></svg>
+    ::
+  ::
+:
+
+:## Heading
+  :: to avoid problems.
+>  <svg width="1&"></svg>
+    ::
+
+
+
+
+    ::containe"></svg>
+    ::
+  ::
+::

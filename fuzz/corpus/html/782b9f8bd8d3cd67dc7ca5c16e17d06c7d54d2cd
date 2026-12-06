@@ -1,0 +1,14 @@
+<pre language="hasklel"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tare language="hasklel"><code>
+import Text.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+okay
+gs
+</code></pre>
+okay

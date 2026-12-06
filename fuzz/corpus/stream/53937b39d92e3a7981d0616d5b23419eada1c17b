@@ -1,0 +1,5 @@
+Some :template[x] text.
+
+::templ{"ate=kv"}
+body
+::

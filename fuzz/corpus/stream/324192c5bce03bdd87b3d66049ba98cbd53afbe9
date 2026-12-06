@@ -1,0 +1,25 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    display: *ufr)i(/"flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::con[tainer
+    ---
+    display: "flex"
+    ---
+ 
+   <sv

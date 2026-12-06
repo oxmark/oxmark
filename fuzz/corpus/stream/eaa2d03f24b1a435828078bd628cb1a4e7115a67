@@ -1,0 +1,84 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 4l-width: truepage-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 4l-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    :/container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::clntainer
+    ---
+    display:"></svg>
+    ::
+
+    ::container
+    ---
+    di::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    :/container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+
+
+
+
+    ::clntainer
+    ---
+    display:"></svg>
+    ::
+
+    ::container
+    ---
+    di::
+
+
+
+
+    ::container
+    ---
+    display: "flex"
+    ---
+    <svg width="10"></svg>
+    ::
+  ::
+::

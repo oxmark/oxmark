@@ -1,0 +1,12 @@
+``::alert{type="success"}
+:white_check_mark:=
+
+  Successfully deployed! item
++ Thir:rocket:
+::
+
+::alert{type="warning"}
+:warn 
+`ing: Please backup your data before procee``d
+ing
+::

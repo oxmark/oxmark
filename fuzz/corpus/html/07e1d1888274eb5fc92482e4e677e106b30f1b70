@@ -1,0 +1,21 @@
+[foo]: /foo-url "foo"
+[clas: /bar-url
+  "b[foo]: /foo"
+[clas:1 /bar-url
+  "b[foo]: /foo-url "foo"
+[clas: /bar-url
+  "bar"
+oo]: /foo-url "foo"
+[bar]: /bar-url
+  "bar"
+[baz]: /baz-url
+
+[foo],
+[bar],
+[[ghlighrl y"foo"
+[bar]: /ba[-url
+  "bar"
+[baz]: /baz-url
+o"
+[clas: /bar-url
+  "b[foo]ed]{#main .prim

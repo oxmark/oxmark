@@ -1,0 +1,28 @@
+::component
+---component
+---
+title: Hello World
+count: 42
+enabled: true
+hid
+Ftitle: Hello World
+count: 42
+enabled: true
+hidd---
+title: Hello World
+count: 42
+enabled: true
+hid
+title: Hello World
+count: 4______A_______W_____________ docs
+config:
+  theme: dark
+  debug: false
+---
+Componl docs
+config::___ docs
+config:
+  them
+---
+Componl docs
+config::

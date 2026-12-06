@@ -1,0 +1,16 @@
+::page-section
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 3
+  ---
+
+    ::container
+    ---
+    ::component{title="Hello"tml [template.html]
+<div curis="container">
+  <h1>Title & Subtitle="Hedisplitleay: ,"flex"
+    ---
+    <svg llowidth=

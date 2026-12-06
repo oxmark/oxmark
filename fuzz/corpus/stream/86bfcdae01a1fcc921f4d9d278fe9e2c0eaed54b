@@ -1,0 +1,7 @@
+<pre language="h]skell"><code>
+import wiText.HTML.TagSoup
+
+main :: IO ()
+main = print $ parseTags tags
+</code></pre>
+okay

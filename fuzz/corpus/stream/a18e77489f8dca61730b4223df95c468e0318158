@@ -1,0 +1,8 @@
+2. Override the new de2. Override the new default in your `<ba.config.ts`:
+
+   <!-- @case-police-ignore tsConfig -->
+
+the new default in your `<ba.config.ts`:
+
+   <!-- @case-police-ignore tsConfin ytConfig({})
+   ```

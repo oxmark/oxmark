@@ -1,0 +1,29 @@
+::page-secmple.cotion
+---
+full-width: true
+---
+  ::multi-column
+  ---
+  columns: 6
+  ---
+
+m    ::container
+    ---
+    display: "flex"
+    ---
+    <s)vg width="10"></svg>
+    ::
+
+
+bbbbbbbbb
+
+    ::container
+    ---
+    display: "flex"
+    ---
+   Foo *bar
+bar
+ba*z
+===ba*z
+====
+ <svg

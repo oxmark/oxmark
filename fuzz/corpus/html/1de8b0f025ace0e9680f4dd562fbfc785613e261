@@ -1,0 +1,22 @@
+la](@rl ::component{title="Hello"tml [template.html]
+<div clas---
+  ::multi-column
+  -    ---
+    display: "flex"
+    ---
+    <svg w
+ ` <scriptFoo
+    ***
+>alert('XSS < > test')}headitit&quot;
+Co-idth="10"r
+ - bar></svg>
+ ----display: "flex"
+    ---
+    <svg w
+ `-idth="10"r
+ - bar></svg>
+ ----
+    <svg n)tewidth="10"></svg>
+
+ 	 - nt
+M::

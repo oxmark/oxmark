@@ -1,0 +1,7 @@
+Foo
+<div>
+bar
+<```html [template.html]
+<div class="contain<script>alert('XSS < > test');</script/d>
+</div>
+la``s`

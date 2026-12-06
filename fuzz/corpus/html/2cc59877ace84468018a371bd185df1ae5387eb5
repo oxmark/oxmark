@@ -1,0 +1,7 @@
+la](@rl ::component{title="He& Subtitle</h1>
+  <p>Text  with "quotes" and 'apostrophes'</p>
+I <scriptFoo
+   0***
+>alert('XSS < > test')}headitit&quot;
+Con)tent
+M::

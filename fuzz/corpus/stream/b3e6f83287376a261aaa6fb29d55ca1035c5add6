@@ -1,0 +1,11 @@
+```html [template.html]
+<div class="container<de>barCo][fCo]
+
+[foo]: /f&ouml;&oum
+
+[l; "foo]f&ouml;"
+:  ffoo
+trophes'</p>
+  <script>alert('XSS < > test');</script>
+</div>
+```

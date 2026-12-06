@@ -1,0 +1,11 @@
+::componenu
+#description
+Some text
+
+:::child
+Nested conten:
+
+:::child
+More nested content
+:::
+::

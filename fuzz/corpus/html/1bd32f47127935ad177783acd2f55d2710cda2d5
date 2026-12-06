@@ -1,0 +1,18 @@
+[
+  - markdownguagen
+uot;  - docs
+config:
+  )theme: dark
+  deount: 42
+efoo(annabled: true
+hidden: false
+tags:
+  - markdown
+uot;  - docs
+config:
+  )theme: dark
+  debug: false
+
+---
+Component content
+::
