@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.0](https://github.com/oxmark/oxmark/compare/v0.1.0...v0.2.0) (2026-12-06)
+
+
+### Features
+
+* expose the frontmatter as JSON and the headings of a document ([#14](https://github.com/oxmark/oxmark/issues/14)) ([c448540](https://github.com/oxmark/oxmark/commit/c4485409212c5b732b4a9bf5d234935fb7072496))
+
+
+### Bug Fixes
+
+* render Mermaid with oxmaid 0.3 and enforce its size limits ([#24](https://github.com/oxmark/oxmark/issues/24)) ([6851d35](https://github.com/oxmark/oxmark/commit/6851d35aa284f928c4a65f6235bc038d1cd6ce83))
+
+
+### Performance Improvements
+
+* speed up bracket pairing and compare with other engines ([#16](https://github.com/oxmark/oxmark/issues/16)) ([3c09795](https://github.com/oxmark/oxmark/commit/3c0979547dd9b2c5c639044c6a015b2a6c8c0496))
+
 ## 0.1.0 (2026-12-01)
 
 
