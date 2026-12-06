@@ -109,7 +109,9 @@ fn svg(
     lists: &[&Attributes<'_>],
     options: &oxmaid::RenderOptions,
 ) {
-    let diagram = match oxmaid::parse(&code.literal) {
+    // `parse_with` enforces Mermaid's `maxTextSize` and `maxEdges`, so an
+    // oversized diagram falls back to a code block instead of a huge SVG.
+    let diagram = match oxmaid::parse_with(&code.literal, options) {
         Ok(diagram) => diagram,
         Err(_) => {
             render_as_code(r, code, lists);

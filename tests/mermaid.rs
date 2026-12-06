@@ -172,3 +172,19 @@ fn component_props_are_sanitized() {
         "<mermaid class=\"a\" content=\"graph TD\n  A[&quot;&lt;/mermaid&gt;&lt;script&gt;x&lt;/script&gt;&quot;]\n\"></mermaid>\n"
     );
 }
+
+#[test]
+fn falls_back_to_a_code_block_past_mermaids_limits() {
+    let svg = RenderOptions {
+        max_edges: 2,
+        ..RenderOptions::default()
+    };
+    let html = HtmlOptions {
+        mermaid: Mermaid::Svg(&svg),
+        ..HtmlOptions::default()
+    };
+    let md = "```mermaid\ngraph TD\n  A --> B\n  B --> C\n  C --> D\n```\n";
+    let out = to_html_with(md, &Options::default(), &html);
+    assert!(!out.contains("<svg"), "{out}");
+    assert!(out.contains("A --&gt; B"), "{out}");
+}
