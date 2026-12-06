@@ -256,6 +256,13 @@ GFM extensions on). oxmark builds a full tree and, by default, also runs the
 Comark extensions (about 109 MB/s). The [comparison](docs/performance.md#comparison-with-other-rust-engines)
 explains the setup and how to rerun it.
 
+## WebAssembly
+
+The core and the `mermaid` feature compile for `wasm32-unknown-unknown` and
+`wasm32-wasip1`. The `highlight` feature does not yet, because Oniguruma is a
+C library. See [the WebAssembly note](docs/wasm.md) for measurements and a
+proposed path.
+
 ## Development
 
 ```sh
