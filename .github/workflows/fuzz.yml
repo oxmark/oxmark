@@ -31,7 +31,7 @@ jobs:
             fuzz/corpus/${{ matrix.target }} fuzz/seeds/${{ matrix.seeds }} -- \
             -timeout=5 -max_len=8192 -max_total_time=${{ inputs.seconds || 600 }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fuzz-${{ matrix.target }}-artifacts
           path: fuzz/artifacts/${{ matrix.target }}
