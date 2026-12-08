@@ -228,8 +228,7 @@ pub(crate) fn parse_block_with_preview<'a>(
     if subject.is_empty() {
         return (Vec::new(), Attributes::default());
     }
-    let autolink_candidates = opts.autolinks
-        && (subject.contains('@') || subject.contains("://") || subject.contains("www."));
+    let autolink_candidates = opts.autolinks && has_autolink_candidate(subject);
     let plain_end = subject
         .bytes()
         .position(|b| SPECIAL[b as usize])
@@ -281,6 +280,23 @@ pub(crate) fn parse_block_with_preview<'a>(
     p.run();
     let out = p.build(0, false);
     (out, p.block_attrs)
+}
+
+/// Whether `s` contains `@`, `://` or `www.`, the only places where an
+/// extended autolink can start. Below 20 bytes the standard library's
+/// vectorized substring search does not apply, and the setup of its generic
+/// search costs more than one pass over the bytes.
+fn has_autolink_candidate(s: &str) -> bool {
+    if s.len() >= 20 {
+        return s.contains('@') || s.contains("://") || s.contains("www.");
+    }
+    let b = s.as_bytes();
+    (0..b.len()).any(|i| match b[i] {
+        b'@' => true,
+        b':' => b[i + 1..].starts_with(b"//"),
+        b'w' => b[i + 1..].starts_with(b"ww."),
+        _ => false,
+    })
 }
 
 /// State kept between the inline parses of a document: reused buffers and
@@ -1388,8 +1404,21 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
     // ----- conversion -----
 
     fn build(&mut self, parent: usize, in_link: bool) -> Vec<Inline<'a>> {
-        let mut out: Vec<Inline<'a>> = Vec::new();
         let mut c = self.nodes[parent].first;
+        // Size the output from the direct children, counting a run of text
+        // once since it is merged: this avoids most regrowth.
+        let mut children = 0;
+        let mut after_text = false;
+        let mut n = c;
+        while n != NONE {
+            let text = matches!(self.nodes[n].kind, Kind::Text(_));
+            if !(text && after_text) {
+                children += 1;
+            }
+            after_text = text;
+            n = self.nodes[n].next;
+        }
+        let mut out: Vec<Inline<'a>> = Vec::with_capacity(children);
         // Continuations of the groups being flattened.
         let mut groups = Vec::new();
         loop {
@@ -1572,4 +1601,35 @@ fn has_bracket_or_backslash(word: u64) -> bool {
         x.wrapping_sub(LO) & !x & HI
     };
     (has(b'[') | has(b']') | has(b'\\')) != 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::has_autolink_candidate;
+
+    #[test]
+    fn autolink_prefilter_matches_substring_search() {
+        let naive = |s: &str| s.contains('@') || s.contains("://") || s.contains("www.");
+        for s in [
+            "",
+            "a",
+            "@",
+            "a@b",
+            ":/",
+            "://",
+            "x://y",
+            "ww.",
+            "www",
+            "www.",
+            "wwww.",
+            "w:w/w/",
+            "short text",
+            "a longer sentence without any candidate",
+            "a longer sentence that ends with www.",
+            "see https://example.org",
+            "mail me: a@b.c in a long enough line",
+        ] {
+            assert_eq!(has_autolink_candidate(s), naive(s), "{s:?}");
+        }
+    }
 }

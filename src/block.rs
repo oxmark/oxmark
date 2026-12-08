@@ -1774,7 +1774,17 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     // ----- conversion to the public tree -----
 
     fn reserve_heading_ids(&self) {
-        if !self.opts.heading_ids || !self.opts.attributes {
+        if !self.opts.heading_ids {
+            return;
+        }
+        let headings = self
+            .nodes
+            .entries
+            .iter()
+            .filter(|node| matches!(node.kind, Kind::Heading(_)))
+            .count();
+        self.heading_ids.borrow_mut().reserve_capacity(headings);
+        if !self.opts.attributes {
             return;
         }
         for (index, node) in self.nodes.entries.iter().enumerate() {
@@ -2140,9 +2150,25 @@ fn find_byte(needle: u8, hay: &[u8]) -> Option<usize> {
     hay[i..].iter().position(|&c| c == needle).map(|p| i + p)
 }
 
-#[inline]
+/// The first `a` or `b` in `hay`, eight bytes at a time like [`find_byte`].
 fn memchr2(a: u8, b: u8, hay: &[u8]) -> Option<usize> {
-    hay.iter().position(|&c| c == a || c == b)
+    const LO: u64 = 0x0101_0101_0101_0101;
+    const HI: u64 = 0x8080_8080_8080_8080;
+    let (pa, pb) = (LO * a as u64, LO * b as u64);
+    let mut i = 0;
+    while i + 8 <= hay.len() {
+        let word = u64::from_le_bytes(hay[i..i + 8].try_into().unwrap());
+        let (xa, xb) = (word ^ pa, word ^ pb);
+        let found = (xa.wrapping_sub(LO) & !xa | xb.wrapping_sub(LO) & !xb) & HI;
+        if found != 0 {
+            return Some(i + (found.trailing_zeros() / 8) as usize);
+        }
+        i += 8;
+    }
+    hay[i..]
+        .iter()
+        .position(|&c| c == a || c == b)
+        .map(|p| i + p)
 }
 
 /// Splits a table row into trimmed cells, honoring `\|` escapes.
@@ -2577,5 +2603,26 @@ mod streaming_tests {
         assert_eq!(state.line_number, 4);
         assert_eq!(state.nodes.entries.len(), 3);
         assert_eq!(state.inlines.entries[&1].0.as_ptr(), first);
+    }
+}
+
+#[cfg(test)]
+mod scan_tests {
+    use super::memchr2;
+
+    #[test]
+    fn memchr2_finds_the_first_of_two_bytes() {
+        let naive = |hay: &[u8]| hay.iter().position(|&c| c == b'\n' || c == b'\r');
+        let mut hay = vec![b'a'; 40];
+        assert_eq!(memchr2(b'\n', b'\r', &hay), None);
+        for i in 0..hay.len() {
+            for j in i..hay.len() {
+                hay.fill(b'a');
+                hay[j] = b'\n';
+                hay[i] = b'\r';
+                assert_eq!(memchr2(b'\n', b'\r', &hay), naive(&hay));
+                assert_eq!(memchr2(b'\n', b'\r', &hay[1..]), naive(&hay[1..]));
+            }
+        }
     }
 }

@@ -10,10 +10,19 @@ use crate::text::in_ranges;
 /// only letters, marks, decimal and letter numbers, `_` and `-` are kept,
 /// and an id starting with a digit gets a `_` prefix.
 pub(crate) fn slugify(text: &str) -> String {
-    let lower = text.trim().to_lowercase();
-    let mut out = String::with_capacity(lower.len());
+    let text = text.trim();
+    // `str::to_lowercase` handles context (a final sigma), so only ASCII
+    // text, by far the most common, is lowercased on the fly.
+    let lower;
+    let (chars, len) = if text.is_ascii() {
+        (Chars::Ascii(text.bytes()), text.len())
+    } else {
+        lower = text.to_lowercase();
+        (Chars::Unicode(lower.chars()), lower.len())
+    };
+    let mut out = String::with_capacity(len);
     let mut in_space = false;
-    for c in lower.chars() {
+    for c in chars {
         if c.is_whitespace() {
             if !in_space && !out.ends_with('-') {
                 out.push('-');
@@ -36,11 +45,30 @@ pub(crate) fn slugify(text: &str) -> String {
         .char_indices()
         .find(|&(_, c)| !(c == '-' || (!c.is_ascii() && in_ranges(MARK, c))))
         .map_or(out.len(), |(i, _)| i);
-    let mut slug = out[start..].trim_end_matches('-').to_owned();
-    if slug.starts_with(|c: char| c.is_ascii_digit()) {
-        slug.insert(0, '_');
+    out.truncate(out.trim_end_matches('-').len().max(start));
+    out.drain(..start);
+    if out.starts_with(|c: char| c.is_ascii_digit()) {
+        out.insert(0, '_');
     }
-    slug
+    out
+}
+
+/// The characters of heading text, lowercased.
+enum Chars<'s> {
+    Ascii(std::str::Bytes<'s>),
+    Unicode(std::str::Chars<'s>),
+}
+
+impl Iterator for Chars<'_> {
+    type Item = char;
+
+    #[inline]
+    fn next(&mut self) -> Option<char> {
+        match self {
+            Chars::Ascii(b) => b.next().map(|b| char::from(b.to_ascii_lowercase())),
+            Chars::Unicode(c) => c.next(),
+        }
+    }
 }
 
 /// Hands out unique heading ids: repeated slugs get `-1`, `-2`, ...
@@ -53,6 +81,13 @@ pub(crate) struct HeadingIds {
 }
 
 impl HeadingIds {
+    /// Makes room for the ids of `headings` headings, so that the maps are
+    /// not rehashed as they grow.
+    pub(crate) fn reserve_capacity(&mut self, headings: usize) {
+        self.counts.reserve(headings);
+        self.used.reserve(headings);
+    }
+
     /// Marks an id given by the author as used.
     pub(crate) fn reserve(&mut self, id: &str) {
         self.used.insert(id.to_owned());
@@ -87,18 +122,24 @@ impl HeadingIds {
         if has_custom_id || slug.is_empty() {
             return None;
         }
-        let mut count = self.counts.get(&slug).copied().unwrap_or(0);
+        // Each map is hashed once per call in the common case.
+        let seen = self.counts.get_mut(&slug);
+        let mut count = seen.as_deref().copied().unwrap_or(0);
         let mut id = if count == 0 {
             slug.clone()
         } else {
             format!("{slug}-{count}")
         };
-        while self.used.contains(&id) {
+        while !self.used.insert(id.clone()) {
             count += 1;
             id = format!("{slug}-{count}");
         }
-        self.counts.insert(slug, count + 1);
-        self.used.insert(id.clone());
+        match seen {
+            Some(seen) => *seen = count + 1,
+            None => {
+                self.counts.insert(slug, count + 1);
+            }
+        }
         Some(id)
     }
 }
