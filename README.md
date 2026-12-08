@@ -243,18 +243,43 @@ reference output.
 
 ## Performance
 
+**Against Comark.** oxmark renders the same Markdown as
+[Comark](https://github.com/comarkdown/comark), the JavaScript library it
+ports, 18 to 21 times faster, and twice as fast once code is highlighted.
+Same files, same machine (4 vCPU cloud container), default options on both
+sides:
+
+| Input | oxmark 0.2 (main) | Comark 0.10, Node 22 | Speedup |
+| --- | ---: | ---: | ---: |
+| 232 real-world READMEs, 964 KB | 8.4 ms | 151 ms | **18×** |
+| Short document (143 bytes), rendered 1,000 times | 2.1 ms | 45 ms | **21×** |
+| Markdown with 220 KB of Rust code, highlighted in light and dark themes | 116 ms (oxlight) | 234 ms (`@comark/plugin-shiki`) | **2.0×** |
+
+**Gains of the 2026-12-08 optimizations** (oxmark #25, #27 and #28, with
+oxlight #23, #25 and #26 for highlighting). Same driver built on both
+revisions, runs alternated; the HTML is byte-for-byte identical:
+
+| Workload | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| 232 READMEs, Comark defaults | 11.2 ms | 8.1 ms | −28% (instructions −15%) |
+| 232 READMEs, `Options::gfm()` | 7.4 ms | 6.3 ms | −15% (instructions −15%) |
+| Short document, 1,000 renders | 2.5 ms | 2.0 ms | −19% (instructions −21%) |
+| Markdown with Rust code, two themes | 346 ms | 110 ms | **×3.1** |
+
+Before the optimizations, the highlighted document took 346 ms, slower than
+Comark with Shiki; it is now twice as fast. The
+[whole-stack comparison](docs/performance.md#whole-stack-comparison-2026-12-08)
+gives the method, the commands to rerun both tables, and the oxlight and
+oxmaid rows.
+
 The parser follows the CommonMark reference algorithms with an arena-based
 block tree and inline list, then builds the public tree in one pass. Text is
 borrowed from the input when it needs no transformation. Run
 `cargo bench --locked --bench performance` to measure parsing, rendering, and
-conversion. See the [performance report](docs/performance.md) for the Rust
-optimization inventory and reproducible before-and-after results.
-
-On 835 KB of real-world READMEs, `Options::gfm()` renders at about 148 MB/s,
-against 234 MB/s for pulldown-cmark and 105 MB/s for comrak (same machine,
-GFM extensions on). oxmark builds a full tree and, by default, also runs the
-Comark extensions (about 109 MB/s). The [comparison](docs/performance.md#comparison-with-other-rust-engines)
-explains the setup and how to rerun it.
+conversion. Among Rust engines, on 835 KB of READMEs, `Options::gfm()` renders
+at about 148 MB/s, against 234 MB/s for pulldown-cmark and 105 MB/s for comrak
+([comparison](docs/performance.md#comparison-with-other-rust-engines),
+measured before the 2026-12-08 optimizations).
 
 ## WebAssembly
 

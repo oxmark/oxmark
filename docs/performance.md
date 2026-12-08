@@ -299,3 +299,95 @@ Instructions per document, as above:
 Wall clock with highlighting (median of 20 runs, 4 CPUs): six Rust files of
 the crate in one 42 KB document take 24 ms instead of 67 ms. A document with
 four one-line blocks stays below the threshold and does not change (0.25 ms).
+
+## Whole-stack comparison (2026-12-08)
+
+This section measures the whole day of optimizations at once, from the
+revisions before it to `main` after it, and compares the result with Comark.
+
+| Repository | Before | After | Pull requests |
+| --- | --- | --- | --- |
+| oxmark | `cb33435f` | `2846a4f2` | #25, #27, #28 |
+| oxlight | `96672d3` | `8a789c8` | #23, #25, #26 |
+| oxmaid | `7ba9553` | `075ab00` | #73 |
+
+### Method
+
+`scripts/stack_comparison` is a separate crate (outside the package and the
+workspace) with one driver for the three crates. `run.py` checks out both
+revisions of oxmark, oxlight and oxmaid as git worktrees, builds the driver
+twice with `[patch.crates-io]` pointing at each set, and alternates the two
+builds for 5 rounds. Each run reports the median of its iterations after 3
+warm-up renders; the table shows the median over the rounds. Every row also
+compares a hash of the output, so both revisions produced the same HTML or SVG.
+
+```sh
+# clones of oxmark, oxlight and oxmaid side by side in ..
+python3 scripts/stack_comparison/run.py --repos .. \
+    --before oxmark=cb33435f,oxlight=96672d3,oxmaid=7ba9553 \
+    --after oxmark=2846a4f2,oxlight=8a789c8,oxmaid=075ab00
+```
+
+Inputs, built by `run.py` from the `before` checkouts:
+
+- **READMEs**: every `README*.md` in the local Cargo registry cache, sorted by
+  path and concatenated. Building `scripts/engine_comparison` and oxlight's
+  `scripts/comparison` first fills the cache; here that gave 232 files, 964 KB.
+- **Short document**: a 143-byte release note, rendered 1,000 times per run.
+- **Markdown with Rust code**: six oxmark source files (220 KB) in fenced
+  `rust` blocks, highlighted with `github-light` and `github-dark`.
+- **Rust**: oxlight's own sources, 201 KB. **JSON**: four grammar files, 341 KB.
+- **oxmaid**: the 2,077 diagram sources of oxmaid's SVG fixtures.
+
+Instruction counts come from callgrind on the same driver: (instructions for
+3 iterations − instructions for 1) / 2, with `tokenize_time_limit = None` for
+oxlight so the time limit does not trip under valgrind. Wall clock on a shared
+cloud host moves by ±10% between identical builds, so instruction counts are
+the steadier figure where a workload runs on one thread.
+
+### Results
+
+Linux x86_64 cloud container (4 vCPU Xeon @ 2.30 GHz), Rust 1.97.0:
+
+| Workload | Before | After | Wall clock | Instructions |
+| --- | ---: | ---: | ---: | ---: |
+| oxmark, READMEs, Comark defaults | 11.19 ms | 8.05 ms | −28% | −15.0% |
+| oxmark, READMEs, `Options::gfm()` | 7.35 ms | 6.27 ms | −15% | −14.7% |
+| oxmark, short document ×1000 | 2.51 ms | 2.03 ms | −19% | −21.1% |
+| oxmark + oxlight, Markdown with Rust code, two themes | 345.81 ms | 110.46 ms | ×3.13 | threads |
+| oxlight, Rust, one theme | 146.16 ms | 122.14 ms | −16% | −21.8% |
+| oxlight, Rust, two themes | 300.83 ms | 150.04 ms | ×2.00 | threads |
+| oxlight, JSON, one theme | 69.20 ms | 60.36 ms | −13% | −16.8% |
+| oxmaid, every SVG fixture (2,077 diagrams) | 3161.93 ms | 1647.93 ms | ×1.92 | — |
+
+Output is identical on every row. "threads" marks rows whose gain comes
+mostly from spreading work over CPUs, which an instruction count does not
+show.
+
+### Comparison with Comark
+
+`scripts/stack_comparison/comark/bench-comark.mjs` times `@comark/html` on
+the same input files, with `@comark/plugin-shiki` (Rust grammar, the same two
+themes) for the highlighted document. It reports the median of N renders
+after 3 warm-up renders. The oxmark column is the `after` driver from above,
+run in the same session.
+
+```sh
+(cd scripts/stack_comparison/comark && npm ci)
+node scripts/stack_comparison/comark/bench-comark.mjs /tmp/oxmark-stack-comparison/inputs/readmes.md 15
+node scripts/stack_comparison/comark/bench-comark.mjs /tmp/oxmark-stack-comparison/inputs/small.md 9
+node scripts/stack_comparison/comark/bench-comark.mjs /tmp/oxmark-stack-comparison/inputs/code.md 5 shiki
+```
+
+Comark 0.10.0 on Node 22.23, median of three alternated sessions:
+
+| Input | oxmark before | oxmark after | Comark | oxmark after vs Comark |
+| --- | ---: | ---: | ---: | ---: |
+| READMEs, 964 KB | 11.2 ms | 8.4 ms | 151 ms | 18× faster |
+| Short document ×1000 | 2.5 ms | 2.1 ms | 45 ms | 21× faster |
+| Markdown with Rust code, two themes | 346 ms | 116 ms | 234 ms | 2.0× faster |
+
+Before the optimizations, oxmark with oxlight was 1.5 times slower than
+Comark with Shiki on the highlighted document. oxlight's cheaper Oniguruma
+searches and the highlighting of code blocks on several threads turned that
+into a 2× lead.
