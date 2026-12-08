@@ -24,3 +24,4 @@ rustc-ice-*.txt
 #.idea/
 
 node_modules
+__pycache__
