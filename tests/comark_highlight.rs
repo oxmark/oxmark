@@ -225,3 +225,38 @@ fn pre_styles_use_the_resolved_themes() {
         assert!(pre.ends_with(&format!(" style=\"{style}\"")), "{pre}");
     }
 }
+
+/// Documents with enough code are tokenized on several threads: the HTML
+/// must be the same as when each block is rendered on its own, below the
+/// threshold, on the calling thread.
+#[cfg(feature = "highlight")]
+#[test]
+fn parallel_highlighting_matches_serial() {
+    let h = highlighter();
+    let html = HtmlOptions {
+        highlight: Some(oxmark::Highlight::new(&h).themes("github-light", "github-dark")),
+        ..Default::default()
+    };
+    let sources = [
+        ("rust", include_str!("../src/slug.rs")),
+        (
+            "typescript",
+            "const a: number = 1;\nexport function f(x: string) { return x.length + a; }\n",
+        ),
+        ("rust", include_str!("../src/stream.rs")),
+        ("unknown-lang", "plain <text> & more\n"),
+        ("", "no language\n"),
+        ("json", "{\"a\": [1, 2, {\"b\": null}]}\n"),
+    ];
+    let blocks: Vec<String> = sources
+        .iter()
+        .map(|(lang, code)| format!("```{lang}\n{code}```\n"))
+        .collect();
+    assert!(blocks.iter().map(String::len).sum::<usize>() > 8 * 1024);
+    let whole = to_html_with(&blocks.join("\n"), &Options::default(), &html);
+    let separate: String = blocks
+        .iter()
+        .map(|b| to_html_with(b, &Options::default(), &html))
+        .collect();
+    assert_eq!(whole, separate);
+}

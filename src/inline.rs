@@ -240,6 +240,9 @@ pub(crate) fn parse_block_with_preview<'a>(
         );
     }
     scratch.nodes.clear();
+    // About one node per four bytes of inline content; a no-op once the
+    // reused buffer is large enough.
+    scratch.nodes.reserve(subject.len() / 4 + 4);
     scratch.delims.clear();
     scratch.brackets.clear();
     let mut p = Parser {
@@ -297,6 +300,66 @@ fn has_autolink_candidate(s: &str) -> bool {
         b'w' => b[i + 1..].starts_with(b"ww."),
         _ => false,
     })
+}
+
+/// Inline parser buffers kept between documents on a thread, so that
+/// converting many short documents does not allocate them again each time.
+#[derive(Default)]
+struct Spare {
+    nodes: Vec<Node<'static>>,
+    delims: Vec<Delim>,
+    brackets: Vec<Bracket>,
+}
+
+thread_local! {
+    static SPARE: std::cell::Cell<Option<Spare>> = const { std::cell::Cell::new(None) };
+}
+
+/// Buffers above this many bytes are freed rather than kept for the next
+/// document, so a thread does not hold on to the memory of a huge one.
+const SPARE_LIMIT: usize = 64 * 1024;
+
+/// An empty vector with the allocation of `v`, for another lifetime of the
+/// same type. In-place collection keeps the allocation, since the layouts
+/// are the same.
+fn relifetime<'b>(mut v: Vec<Node<'_>>) -> Vec<Node<'b>> {
+    v.clear();
+    v.into_iter().map(|_| unreachable!()).collect()
+}
+
+impl Scratch<'_> {
+    /// Scratch buffers, reusing the ones the last document on this thread
+    /// left behind.
+    pub(crate) fn new() -> Self {
+        let spare = SPARE.with(|s| s.take()).unwrap_or_default();
+        Scratch {
+            nodes: relifetime(spare.nodes),
+            delims: spare.delims,
+            brackets: spare.brackets,
+            footnotes: Footnotes::default(),
+        }
+    }
+
+    /// Leaves the buffers for the next document on this thread.
+    pub(crate) fn recycle(&mut self) {
+        let nodes = std::mem::take(&mut self.nodes);
+        if nodes.capacity() * std::mem::size_of::<Node<'_>>() > SPARE_LIMIT {
+            return;
+        }
+        let mut delims = std::mem::take(&mut self.delims);
+        let mut brackets = std::mem::take(&mut self.brackets);
+        delims.clear();
+        brackets.clear();
+        delims.shrink_to(SPARE_LIMIT / std::mem::size_of::<Delim>());
+        brackets.shrink_to(SPARE_LIMIT / std::mem::size_of::<Bracket>());
+        SPARE.with(|s| {
+            s.set(Some(Spare {
+                nodes: relifetime(nodes),
+                delims,
+                brackets,
+            }))
+        });
+    }
 }
 
 /// State kept between the inline parses of a document: reused buffers and
