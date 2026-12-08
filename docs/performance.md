@@ -222,3 +222,42 @@ host makes wall-clock medians swing by ±10% between identical builds.
 On the README corpus, the median of six alternating wall-clock runs fell from
 about 5.0 ms to 4.35 ms. The benchmark gained `headings` and `crlf_readme`
 workloads for these paths.
+
+## Second pass on the README profile (2026-12-08)
+
+With the earlier costs gone, the README profile was flat. Four small fixes,
+none of them changing the API or the output:
+
+- **Heading ids, again.** The set of used ids and the per-slug counters are
+  one map now, entered once for a new heading, so a new id costs one hash
+  and one copy instead of three hashes and two copies. Suffixed ids are
+  built without `format!`, and the heading text buffer is reused.
+- **HTML escaping.** The word-at-a-time scan now jumps straight to the first
+  byte to escape (the lowest set bit of the match mask) and also tests the
+  last 1 to 7 bytes as one zero-padded word, instead of stepping byte by
+  byte after a match and at the end of every text run.
+- **Block arena.** Every node edit went through an out-of-line `IndexMut`
+  that checked the streaming undo log. The check is inlined and the copy
+  for the undo log moved to a cold function.
+- **Link destinations.** Plain bytes of a destination are skipped with one
+  table lookup each instead of a five-way `match`.
+
+A rewrite of the raw-HTML transform to leave the blocks before the first
+HTML block in place was tried and dropped: it cost more than it saved.
+
+Instructions per document, as above:
+
+| Input | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| 400 READMEs, 318 KB | 25.16 M | 23.72 M | -5.7% |
+| 256 headings (`headings` workload) | 2.531 M | 2.312 M | -8.7% |
+| Project README with CRLF line ends | 1.277 M | 1.220 M | -4.5% |
+| Project README | 1.074 M | 1.016 M | -5.4% |
+| CommonMark spec examples, concatenated | 5.486 M | 5.356 M | -2.4% |
+| Nested task lists (`lists`) | 5.097 M | 4.869 M | -4.5% |
+| Prose (`prose`) | 0.845 M | 0.805 M | -4.7% |
+| Raw HTML (`html`) | 6.758 M | 6.687 M | -1.1% |
+| Components (`components`) | 4.989 M | 4.928 M | -1.2% |
+
+The HTML output of every input above is byte-for-byte the same before and
+after.

@@ -1469,11 +1469,10 @@ pub fn escape_html(out: &mut String, s: &str) {
     let b = s.as_bytes();
     let mut last = 0;
     let mut i = 0;
-    while i < b.len() {
-        // Skip eight bytes at a time when none of them needs escaping.
-        if i + 8 <= b.len() && !needs_escape(u64::from_le_bytes(b[i..i + 8].try_into().unwrap())) {
-            i += 8;
-            continue;
+    loop {
+        i = next_special(b, i);
+        if i == b.len() {
+            break;
         }
         let rep = match b[i] {
             b'&' => "&amp;",
@@ -1510,10 +1509,10 @@ fn escape_with(out: &mut String, s: &str, attr: bool) {
     let b = s.as_bytes();
     let mut last = 0;
     let mut i = 0;
-    while i < b.len() {
-        if i + 8 <= b.len() && !needs_escape(u64::from_le_bytes(b[i..i + 8].try_into().unwrap())) {
-            i += 8;
-            continue;
+    loop {
+        i = next_special(b, i);
+        if i == b.len() {
+            break;
         }
         let rep = match b[i] {
             b'<' => "&lt;",
@@ -1544,16 +1543,43 @@ fn escape_with(out: &mut String, s: &str, attr: bool) {
     out.push_str(&s[last..]);
 }
 
-/// Whether a word contains one of `&`, `<`, `>` or `"`.
+/// The index of the first `&`, `<`, `>` or `"` at or after `i`, or the
+/// length of `b`. Looks at eight bytes at a time, the last ones included.
 #[inline]
-fn needs_escape(word: u64) -> bool {
+fn next_special(b: &[u8], mut i: usize) -> usize {
+    while i + 8 <= b.len() {
+        let mask = special_bytes(u64::from_le_bytes(b[i..i + 8].try_into().unwrap()));
+        if mask != 0 {
+            return i + (mask.trailing_zeros() / 8) as usize;
+        }
+        i += 8;
+    }
+    if i >= b.len() {
+        return b.len();
+    }
+    // The tail, padded with zero bytes, which never match.
+    let mut word = [0u8; 8];
+    word[..b.len() - i].copy_from_slice(&b[i..]);
+    let mask = special_bytes(u64::from_le_bytes(word));
+    if mask == 0 {
+        b.len()
+    } else {
+        i + (mask.trailing_zeros() / 8) as usize
+    }
+}
+
+/// The high bit of each byte of `word` (little endian) that is `&`, `<`, `>`
+/// or `"`. Bits above the lowest one can be false positives, so only the
+/// lowest set bit is meaningful.
+#[inline]
+fn special_bytes(word: u64) -> u64 {
     const LO: u64 = 0x0101_0101_0101_0101;
     const HI: u64 = 0x8080_8080_8080_8080;
     let has = |c: u8| {
         let x = word ^ (LO * c as u64);
         x.wrapping_sub(LO) & !x & HI
     };
-    (has(b'&') | has(b'<') | has(b'>') | has(b'"')) != 0
+    has(b'&') | has(b'<') | has(b'>') | has(b'"')
 }
 
 /// Bytes kept as-is in URLs; the others are percent-encoded.
@@ -1709,7 +1735,43 @@ fn tagfilter(out: &mut String, html: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::CodeInfo;
+    use super::{escape_attr, escape_html, escape_text, CodeInfo};
+
+    /// The byte-by-byte escaper the word-at-a-time one must match.
+    fn naive(s: &str) -> String {
+        s.chars()
+            .map(|c| match c {
+                '&' => "&amp;".to_owned(),
+                '<' => "&lt;".to_owned(),
+                '>' => "&gt;".to_owned(),
+                '"' => "&quot;".to_owned(),
+                c => c.to_string(),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn escaping_finds_specials_at_every_offset() {
+        for len in 0..20 {
+            for at in 0..len {
+                for special in ['&', '<', '>', '"'] {
+                    let mut s: String = "abcdéfghijklmnopqrstu".chars().take(len).collect();
+                    let at = s.char_indices().nth(at).map_or(s.len(), |(i, _)| i);
+                    s.insert(at, special);
+                    s.push(special);
+                    let mut out = String::new();
+                    escape_html(&mut out, &s);
+                    assert_eq!(out, naive(&s), "{s:?}");
+                }
+            }
+        }
+        let mut out = String::new();
+        escape_text(&mut out, "a \"b\" & c &amp; <d>");
+        assert_eq!(out, "a \"b\" & c &amp;amp; &lt;d&gt;");
+        out.clear();
+        escape_attr(&mut out, "a \"b\" & c &amp; <d>");
+        assert_eq!(out, "a &quot;b&quot; &amp; c &amp; &lt;d&gt;");
+    }
 
     #[test]
     fn highlight_range_keeps_the_last_representable_line() {
