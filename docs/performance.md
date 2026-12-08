@@ -360,7 +360,8 @@ Linux x86_64 cloud container (4 vCPU Xeon @ 2.30 GHz), Rust 1.97.0:
 | oxlight, JSON, one theme | 69.20 ms | 60.36 ms | −13% | −16.8% |
 | oxmaid, every SVG fixture (2,077 diagrams) | 3161.93 ms | 1647.93 ms | ×1.92 | — |
 
-Output is identical on every row. "threads" marks rows whose gain comes
+Output is identical on every row (for oxmaid, the driver compares the total
+SVG size, since nine fixtures draw with unseeded rough.js). "threads" marks rows whose gain comes
 mostly from spreading work over CPUs, which an instruction count does not
 show.
 
