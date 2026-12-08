@@ -63,6 +63,11 @@ pub(crate) fn link_destination(b: &[u8], i: usize) -> Option<(usize, usize, usiz
     let mut j = i;
     let mut depth = 0usize;
     while j < b.len() {
+        // Most bytes of a destination are plain: skip them with one lookup.
+        if !DESTINATION_STOP[b[j] as usize] {
+            j += 1;
+            continue;
+        }
         match b[j] {
             b'\\' if j + 1 < b.len() && b[j + 1].is_ascii_punctuation() => j += 2,
             b'(' => {
@@ -90,6 +95,22 @@ pub(crate) fn link_destination(b: &[u8], i: usize) -> Option<(usize, usize, usiz
     }
     Some((i, j, j))
 }
+
+/// The bytes that end a run of plain bytes in a link destination: `\\`,
+/// parentheses, controls, space and DEL.
+static DESTINATION_STOP: [bool; 256] = {
+    let mut t = [false; 256];
+    let mut c = 0;
+    while c < 256 {
+        t[c] = c <= b' ' as usize
+            || c == 0x7f
+            || c == b'\\' as usize
+            || c == b'(' as usize
+            || c == b')' as usize;
+        c += 1;
+    }
+    t
+};
 
 /// A link title (`"..."`, `'...'` or `(...)`) starting at `i`.
 /// Returns `(content_start, content_end, end)`.

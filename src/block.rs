@@ -360,14 +360,27 @@ impl Index<usize> for Arena {
 }
 
 impl IndexMut<usize> for Arena {
+    #[inline]
     fn index_mut(&mut self, index: usize) -> &mut Node {
-        let node = &mut self.entries[index];
+        if self.undo.is_some() {
+            self.save(index);
+        }
+        &mut self.entries[index]
+    }
+}
+
+impl Arena {
+    /// Keeps a copy of a node from before the checkpoint, the first time it
+    /// is edited. Only streaming previews take checkpoints.
+    #[cold]
+    #[inline(never)]
+    fn save(&mut self, index: usize) {
         if let Some(undo) = &mut self.undo {
             if index < undo.len {
+                let node = &self.entries[index];
                 undo.edited.entry(index).or_insert_with(|| node.clone());
             }
         }
-        node
     }
 }
 
