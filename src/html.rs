@@ -140,6 +140,13 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
         #[cfg(feature = "highlight")]
         highlight: options.highlight.as_ref().map(crate::highlight::State::new),
     };
+    #[cfg(feature = "highlight")]
+    if let Some(state) = r.highlight.as_mut() {
+        let mermaid = !matches!(options.mermaid, Mermaid::Off);
+        state.prepare(&doc.children, &|code| {
+            mermaid && crate::mermaid::is_mermaid(code)
+        });
+    }
     r.blocks(&doc.children, false);
     if !doc.footnotes.is_empty() {
         r.footnotes(&doc.footnotes);
@@ -1271,7 +1278,7 @@ pub(crate) struct CodeInfo<'s> {
 }
 
 impl<'s> CodeInfo<'s> {
-    fn parse(info: &'s str) -> Self {
+    pub(crate) fn parse(info: &'s str) -> Self {
         let mut ci = CodeInfo {
             language: "",
             highlights: Vec::new(),

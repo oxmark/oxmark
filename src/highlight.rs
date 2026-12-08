@@ -1,9 +1,13 @@
 //! Syntax highlighting with [oxlight], a port of Comark's highlight plugin
 //! (`comark/plugins/highlight`, which runs Shiki).
 
-use oxlight::{font_style, HighlightOptions, Highlighter, ThemedToken};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Mutex, OnceLock};
 
-use crate::ast::{Attributes, Code};
+use oxlight::{font_style, HighlightOptions, Highlighter, ThemedToken, TokensResult};
+
+use crate::ast::{Attributes, Block, Code, CodeBlock, Node};
 use crate::html::{escape_attr, escape_text, Attr, CodeInfo, Renderer};
 
 /// The light theme Comark uses when none is given.
@@ -106,7 +110,16 @@ pub(crate) struct State<'a> {
     dark_class: String,
     /// The `style` of `<pre>`, with `pre_styles`.
     pre_style: Option<String>,
+    /// Code blocks tokenized ahead, in parallel, by the address and length
+    /// of their code, with their language.
+    ready: HashMap<(usize, usize), (String, Option<TokensResult>)>,
 }
+
+/// Below this much code in highlighted blocks, a document is tokenized on
+/// the calling thread: starting threads would cost more than they save.
+const PARALLEL_MIN_BYTES: usize = 8 * 1024;
+/// The most threads used for one document.
+const PARALLEL_MAX_THREADS: usize = 8;
 
 impl<'a> State<'a> {
     pub(crate) fn new(config: &'a Highlight<'a>) -> Self {
@@ -154,17 +167,118 @@ impl<'a> State<'a> {
             options,
             dark_class,
             pre_style,
+            ready: HashMap::new(),
+        }
+    }
+
+    /// Tokenizes the code blocks of a document on several threads when there
+    /// is enough code, so that rendering only looks the results up. Blocks
+    /// rendered without a result here are tokenized when they are reached.
+    pub(crate) fn prepare<'d>(
+        &mut self,
+        blocks: &'d [Block<'d>],
+        skip: &dyn Fn(&CodeBlock<'_>) -> bool,
+    ) {
+        // `available_parallelism` reads cgroup files on Linux: ask once.
+        static CPUS: OnceLock<usize> = OnceLock::new();
+        let cpus = *CPUS.get_or_init(|| {
+            std::thread::available_parallelism().map_or(1, |n| n.get().min(PARALLEL_MAX_THREADS))
+        });
+        if cpus < 2 {
+            return;
+        }
+        let mut jobs: Vec<(&'d str, &'d str)> = Vec::new();
+        collect(blocks, skip, &mut jobs);
+        let total: usize = jobs.iter().map(|(code, _)| code.len()).sum();
+        let threads = cpus.min(jobs.len());
+        if threads < 2 || total < PARALLEL_MIN_BYTES {
+            return;
+        }
+        // Longest first, so that one long block does not start last.
+        jobs.sort_by_key(|(code, _)| std::cmp::Reverse(code.len()));
+        let next = AtomicUsize::new(0);
+        let results: Vec<Mutex<Option<Option<TokensResult>>>> =
+            jobs.iter().map(|_| Mutex::new(None)).collect();
+        let work = || {
+            let mut options = self.options.clone();
+            loop {
+                let i = next.fetch_add(1, Ordering::Relaxed);
+                let Some((code, lang)) = jobs.get(i) else {
+                    break;
+                };
+                options.lang.clear();
+                options.lang.push_str(lang);
+                let result = self.config.highlighter.code_to_tokens(code, &options).ok();
+                *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
+            }
+        };
+        std::thread::scope(|scope| {
+            for _ in 1..threads {
+                scope.spawn(work);
+            }
+            work();
+        });
+        for ((code, lang), result) in jobs.into_iter().zip(results) {
+            if let Some(result) = result.into_inner().unwrap_or_else(|e| e.into_inner()) {
+                self.ready.insert(
+                    (code.as_ptr() as usize, code.len()),
+                    (lang.to_owned(), result),
+                );
+            }
         }
     }
 
     /// Tokenizes `code`, or `None` when the language or a theme is missing.
     fn tokens(&mut self, code: &str, lang: &str) -> Option<oxlight::TokensResult> {
+        if let Some((ready_lang, result)) = self.ready.remove(&(code.as_ptr() as usize, code.len()))
+        {
+            if ready_lang == lang {
+                return result;
+            }
+        }
         self.options.lang.clear();
         self.options.lang.push_str(lang);
         self.config
             .highlighter
             .code_to_tokens(code, &self.options)
             .ok()
+    }
+}
+
+/// The code and language of the blocks that [`code_block`] highlights, in
+/// `blocks` and the containers inside them.
+fn collect<'a>(
+    blocks: &'a [Block<'a>],
+    skip: &dyn Fn(&CodeBlock<'_>) -> bool,
+    out: &mut Vec<(&'a str, &'a str)>,
+) {
+    for block in blocks {
+        match block {
+            Block::CodeBlock(code) if !skip(code) => {
+                let info = CodeInfo::parse(&code.info);
+                let lang = if info.language.is_empty() {
+                    "text"
+                } else {
+                    info.language
+                };
+                let literal = code.literal.strip_suffix('\n').unwrap_or(&code.literal);
+                out.push((literal, lang));
+            }
+            Block::BlockQuote(q) => collect(&q.children, skip, out),
+            Block::List(l) => l.items.iter().for_each(|i| collect(&i.children, skip, out)),
+            Block::Component(c) => {
+                collect(&c.children, skip, out);
+                c.slots.iter().for_each(|s| collect(&s.children, skip, out));
+            }
+            Block::HtmlElement(e) => {
+                for node in &e.children {
+                    if let Node::Block(b) = node {
+                        collect(std::slice::from_ref(b), skip, out);
+                    }
+                }
+            }
+            _ => {}
+        }
     }
 }
 

@@ -261,3 +261,41 @@ Instructions per document, as above:
 
 The HTML output of every input above is byte-for-byte the same before and
 after.
+
+## Buffers, preallocation and threads (2026-12-08)
+
+Each idea was measured on its own and kept only when it gained:
+
+- **Preallocation.** The HTML output is sized at 1.5 times the input plus
+  128 bytes (it is 1.2 to 2.2 times the input on the corpus above). The inline
+  node buffer is sized from the block's text. The block arena starts at one
+  node per 16 bytes, and a container's child list starts at four entries
+  instead of growing from two.
+- **Buffer reuse.** The block arena and the inline parser's node, delimiter
+  and bracket buffers are kept per thread, emptied, for the next document.
+  Buffers over 64 KB are freed instead, so a thread never keeps the memory
+  of a huge document.
+- **Threads.** With the `highlight` feature, a document with at least 8 KB
+  of code in two or more blocks has its code blocks tokenized on up to
+  8 threads (one per CPU) before rendering. Rendering then picks up each
+  result, and any block that was not tokenized ahead is tokenized as before,
+  so the HTML is the same. Mermaid diagrams stay serial, since their ids
+  depend on rendering order.
+- **Measured and dropped.** Data layout ideas (splitting hot and cold node
+  fields, fewer indirections) were checked with cachegrind first. On the
+  README corpus, the L1 data miss rate is 1.9% and the last-level rate is
+  0.2%, so memory layout is not what limits the parser.
+
+Instructions per document, as above:
+
+| Input | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Short release note (143 bytes, 5 blocks) | 35.08 K | 31.30 K | -10.8% |
+| 400 READMEs, 318 KB | 23.73 M | 23.70 M | -0.1% |
+| CommonMark spec examples, concatenated | 5.356 M | 5.325 M | -0.6% |
+| Project README | 1.016 M | 1.010 M | -0.6% |
+| Other workloads | | | ±0.1% |
+
+Wall clock with highlighting (median of 20 runs, 4 CPUs): six Rust files of
+the crate in one 42 KB document take 24 ms instead of 67 ms. A document with
+four one-line blocks stays below the threshold and does not change (0.25 ms).

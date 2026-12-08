@@ -192,7 +192,9 @@ pub fn to_html(input: &str) -> String {
 /// Converts Markdown to HTML.
 pub fn to_html_with(input: &str, options: &Options, html: &HtmlOptions<'_>) -> String {
     let doc = parse_with(input, options);
-    let mut out = String::with_capacity(input.len() + input.len() / 4);
+    // HTML is 1.2 to 2.2 times as long as its Markdown in the corpus of
+    // `docs/performance.md`; tags make short documents grow the most.
+    let mut out = String::with_capacity(input.len() + input.len() / 2 + 128);
     render_html_to(&doc, html, &mut out);
     out
 }

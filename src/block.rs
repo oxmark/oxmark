@@ -316,6 +316,12 @@ struct Node {
     content: Content,
 }
 
+thread_local! {
+    /// The block arena of the last document parsed on this thread, emptied,
+    /// for the next one.
+    static SPARE_NODES: std::cell::Cell<Vec<Node>> = const { std::cell::Cell::new(Vec::new()) };
+}
+
 #[derive(Default)]
 struct Arena {
     entries: Vec<Node>,
@@ -397,7 +403,12 @@ impl Children {
     fn push(&mut self, index: usize) {
         match self {
             Self::Empty => *self = Self::One(index),
-            Self::One(first) => *self = Self::Many(vec![*first, index]),
+            Self::One(first) => {
+                // A container with two children usually gets more.
+                let mut indices = Vec::with_capacity(4);
+                indices.extend([*first, index]);
+                *self = Self::Many(indices);
+            }
             Self::Many(indices) => indices.push(index),
         }
     }
@@ -501,7 +512,7 @@ pub(crate) struct BlockParser<'a, 'o> {
 
 impl<'a, 'o> BlockParser<'a, 'o> {
     pub(crate) fn new(src: &'a str, opts: &'o Options) -> Self {
-        Self::with_capacity(src, opts, src.len() / 32 + 4)
+        Self::with_capacity(src, opts, src.len() / 16 + 8)
     }
 
     pub(crate) fn new_stream(src: &'a str, opts: &'o Options) -> Self {
@@ -519,7 +530,8 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             end_line: 0,
             content: Content::default(),
         };
-        let mut nodes = Vec::with_capacity(capacity);
+        let mut nodes = SPARE_NODES.with(|s| s.take());
+        nodes.reserve(capacity);
         nodes.push(doc);
         BlockParser {
             src,
@@ -545,7 +557,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             partially_consumed_tab: false,
             line_consumed: false,
             marker: (0, usize::MAX, None),
-            scratch: RefCell::default(),
+            scratch: RefCell::new(inline::Scratch::new()),
             footnote_defs: FootnoteDefs::default(),
             heading_ids: RefCell::default(),
             props_unclosed: [usize::MAX; 3],
@@ -559,7 +571,14 @@ impl<'a, 'o> BlockParser<'a, 'o> {
     pub(crate) fn parse(mut self) -> ast::Document<'a> {
         let (frontmatter, start) = self.frontmatter();
         self.incorporate_lines(start, self.src.len());
-        self.document(frontmatter)
+        let doc = self.document(frontmatter);
+        self.scratch.get_mut().recycle();
+        let mut nodes = std::mem::take(&mut self.nodes.entries);
+        if nodes.capacity() * std::mem::size_of::<Node>() <= 64 * 1024 {
+            nodes.clear();
+            SPARE_NODES.with(|s| s.set(nodes));
+        }
+        doc
     }
 
     pub(crate) fn stream_preview(
