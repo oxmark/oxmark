@@ -181,3 +181,44 @@ same word-at-a-time test the HTML escaper uses, which saves 1.1% of
 instructions on that corpus. Closing most of the remaining gap to
 pulldown-cmark would need a render path that does not build the tree for
 `to_html`, a structural change left for later.
+
+## Parser hot paths (2026-12-08)
+
+A callgrind profile of 400 real `README.md` files from a Cargo registry
+cache (318 KB) pointed at four costs that the synthetic workloads hid:
+
+- **CRLF line splitting.** One `\r` anywhere in a document switched line
+  splitting to a byte-by-byte search. It now tests 8-byte words for `\n` or
+  `\r`, like the LF-only path.
+- **Heading ids.** The id maps grew one heading at a time, so most inserts
+  rehashed every key with SipHash. They are now sized from the heading count,
+  each map is hashed once per heading, and ASCII heading text is lowercased
+  while it is slugified instead of being copied first. The default hasher is
+  kept, since the keys come from untrusted input.
+- **Autolink prefilter.** Each paragraph ran three substring searches for
+  `@`, `://` and `www.`. Below 20 bytes the standard library cannot use its
+  vectorized search and the setup of the generic one dominates, so short
+  paragraphs now use one pass over the bytes.
+- **Inline vectors.** The inline children of a node are counted (a run of
+  text counts once, since it is merged) and the output vector is sized up
+  front instead of regrowing from 4.
+
+Instructions per document (callgrind, `to_html` with default options, Linux
+x86_64, Rust 1.97.0). Instruction counts are used because the shared cloud
+host makes wall-clock medians swing by ±10% between identical builds.
+
+| Input | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| 400 READMEs, 318 KB | 28.04 M | 25.15 M | -10.3% |
+| Project README with CRLF line ends | 1.409 M | 1.276 M | -9.4% |
+| 256 headings (`headings` workload) | 2.924 M | 2.534 M | -13.3% |
+| Project README | 1.127 M | 1.073 M | -4.8% |
+| CommonMark spec examples, concatenated | 5.735 M | 5.490 M | -4.3% |
+| Nested task lists (`lists`) | 5.510 M | 5.098 M | -7.5% |
+| Raw HTML (`html`) | 6.915 M | 6.756 M | -2.3% |
+| Prose (`prose`) | 0.847 M | 0.845 M | -0.2% |
+| Components (`components`) | 5.001 M | 4.992 M | -0.2% |
+
+On the README corpus, the median of six alternating wall-clock runs fell from
+about 5.0 ms to 4.35 ms. The benchmark gained `headings` and `crlf_readme`
+workloads for these paths.

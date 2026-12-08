@@ -66,6 +66,20 @@ fn main() {
             Options::default(),
         ),
         (
+            "headings",
+            vec![(0..256)
+                .map(|n| format!("## Section {} about things\n\nText.\n\n", n % 64))
+                .collect()],
+            Options::default(),
+        ),
+        (
+            "crlf_readme",
+            vec![std::fs::read_to_string("README.md")
+                .expect("run from the repository root")
+                .replace('\n', "\r\n")],
+            Options::default(),
+        ),
+        (
             "commonmark",
             fixtures(include_str!("../tests/fixtures/commonmark-0.31.2.json")),
             Options::commonmark(),
