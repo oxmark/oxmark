@@ -315,3 +315,7 @@ then verifies the Cargo package before release-please runs.
 ## License
 
 Apache-2.0
+
+---
+
+Oxmark is maintained by [Cigalis](https://cigalis.fr).
