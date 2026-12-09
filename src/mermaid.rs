@@ -109,19 +109,20 @@ fn svg(
     lists: &[&Attributes<'_>],
     options: &oxmaid::RenderOptions,
 ) {
-    // `parse_with` enforces Mermaid's `maxTextSize` and `maxEdges`, so an
-    // oversized diagram falls back to a code block instead of a huge SVG.
-    let diagram = match oxmaid::parse_with(&code.literal, options) {
-        Ok(diagram) => diagram,
-        Err(_) => {
-            render_as_code(r, code, lists);
-            return;
-        }
-    };
     let mut options = options.clone();
     options.id_prefix = format!("{}-{}", options.id_prefix, r.diagrams);
+    // `parse_with` enforces Mermaid's `maxTextSize` and `maxEdges`, so an
+    // oversized diagram falls back to a code block instead of a huge SVG.
+    // A panic inside oxmaid falls back the same way: one bad diagram in
+    // untrusted Markdown must not take the whole document down.
+    let svg = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        oxmaid::parse_with(&code.literal, &options).map(|d| d.to_svg(&options))
+    }));
+    let Ok(Ok(svg)) = svg else {
+        render_as_code(r, code, lists);
+        return;
+    };
     r.diagrams += 1;
-    let svg = diagram.to_svg(&options);
 
     // The props of Comark's `Mermaid` component: `class`, `width` and
     // `height` shape the wrapper; the other attributes fall through to it.
