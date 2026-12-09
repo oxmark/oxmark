@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.3.0](https://github.com/oxmark/oxmark/compare/v0.2.0...v0.3.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** oxmark re-exports oxmaid, so oxmark::oxmaid types now come from oxmaid 0.4.
+
+### Features
+
+* **deps:** update oxmaid to 0.4 and oxlight to 0.1.2 ([#31](https://github.com/oxmark/oxmark/issues/31)) ([05afe4f](https://github.com/oxmark/oxmark/commit/05afe4fcc8fa459680681f2f50bfd162a8529e7f))
+
+
+### Bug Fixes
+
+* **mermaid:** fall back to a code block when oxmaid panics ([#30](https://github.com/oxmark/oxmark/issues/30)) ([7f8b91c](https://github.com/oxmark/oxmark/commit/7f8b91cb91ef1934225688cae59a823043c3a619))
+
+
+### Performance Improvements
+
+* cut heading id, escaping, arena and link destination costs ([#27](https://github.com/oxmark/oxmark/issues/27)) ([ac50a18](https://github.com/oxmark/oxmark/commit/ac50a18011fc19e55c9a735ef6e07598a309daa7))
+* reuse parser buffers, presize output and highlight code blocks in parallel ([#28](https://github.com/oxmark/oxmark/issues/28)) ([2846a4f](https://github.com/oxmark/oxmark/commit/2846a4f26dc98375325b2519d96e3717488567ee))
+* speed up CRLF line splitting, heading ids and short paragraphs ([#25](https://github.com/oxmark/oxmark/issues/25)) ([700d116](https://github.com/oxmark/oxmark/commit/700d1160b97c3eac90de26e3116a5ced6807928b))
+
 ## [0.2.0](https://github.com/oxmark/oxmark/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
