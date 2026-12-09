@@ -189,7 +189,7 @@ fn falls_back_to_a_code_block_past_mermaids_limits() {
     assert!(out.contains("A --&gt; B"), "{out}");
 }
 
-/// oxmaid 0.3 panics on a namespace named like its class (oxmaid#75). Any
+/// oxmaid 0.3 panicked on a namespace named like its class (oxmaid#75). Any
 /// panic in oxmaid must leave the rest of the document intact.
 #[test]
 fn survives_a_panicking_diagram() {
