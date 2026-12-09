@@ -1,4 +1,9 @@
-# oxmark
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/oxmark/oxmark/main/.github/assets/banner-dark.png">
+    <img alt="oxmark" src="https://raw.githubusercontent.com/oxmark/oxmark/main/.github/assets/banner-light.png" width="100%">
+  </picture>
+</h1>
 
 A fast Rust implementation of Comark (Markdown with components).
 
@@ -310,3 +315,7 @@ then verifies the Cargo package before release-please runs.
 ## License
 
 Apache-2.0
+
+---
+
+Oxmark is maintained by [Cigalis](https://cigalis.fr).
