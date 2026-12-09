@@ -1,0 +1,18 @@
+[package]
+name = "stack-comparison"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Kept out of the oxmark package and workspace. `run.py` copies this crate
+# twice and points `[patch.crates-io]` at two checkouts of oxmark, oxlight and
+# oxmaid, so both builds run the same driver (see docs/performance.md).
+[workspace]
+
+[dependencies]
+oxmark = { version = "0.2", features = ["highlight", "mermaid"] }
+oxlight = "0.1"
+oxmaid = "0.3"
+
+[profile.release]
+debug = true
