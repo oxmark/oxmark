@@ -1,4 +1,5 @@
-//! Code highlighting and Mermaid fences compared with Comark 0.9.2 and its
+//! Code highlighting (with Shiki transformers) and Mermaid fences compared
+//! with Comark 0.9.2 and its
 //! highlight and mermaid plugins (`tests/fixtures/comark-highlight.json`,
 //! built by `scripts/comark_highlight_fixtures.mjs`).
 
@@ -62,14 +63,30 @@ fn matches_comark() {
     let hl = highlighter();
     let mut failures = Vec::new();
     let mut ran = 0;
-    for case in cases() {
+    let cases = cases();
+    #[cfg(feature = "highlight")]
+    let transformers: Vec<Vec<oxlight::Transformer>> = cases
+        .iter()
+        .map(|case| {
+            case["highlight"]["transformers"]
+                .as_array()
+                .map(|names| {
+                    names
+                        .iter()
+                        .map(|name| name.as_str().unwrap().parse().unwrap())
+                        .collect()
+                })
+                .unwrap_or_default()
+        })
+        .collect();
+    for (_i, case) in cases.iter().enumerate() {
         let name = case["name"].as_str().unwrap();
         if SKIPPED.contains(&name) {
             continue;
         }
         #[cfg_attr(not(feature = "highlight"), allow(unused_mut))]
         let mut html = HtmlOptions {
-            mermaid: mermaid_option(&case),
+            mermaid: mermaid_option(case),
             ..HtmlOptions::default()
         };
         if let Some(h) = case["highlight"].as_object() {
@@ -85,6 +102,7 @@ fn matches_comark() {
                 config.dark = h["themes"]["dark"].as_str();
                 config.pre_styles = h["preStyles"].as_bool().unwrap();
                 config.inline_code = h["inlineCode"].as_bool().unwrap();
+                config.transformers = &transformers[_i];
                 html.highlight = Some(config);
             }
         }
@@ -232,16 +250,31 @@ fn pre_styles_use_the_resolved_themes() {
 #[cfg(feature = "highlight")]
 #[test]
 fn parallel_highlighting_matches_serial() {
+    parallel_matches_serial(&[]);
+}
+
+#[cfg(feature = "highlight")]
+#[test]
+fn parallel_transformed_highlighting_matches_serial() {
+    parallel_matches_serial(&oxlight::Transformer::ALL);
+}
+
+#[cfg(feature = "highlight")]
+fn parallel_matches_serial(transformers: &[oxlight::Transformer]) {
     let h = highlighter();
     let html = HtmlOptions {
-        highlight: Some(oxmark::Highlight::new(&h).themes("github-light", "github-dark")),
+        highlight: Some(
+            oxmark::Highlight::new(&h)
+                .themes("github-light", "github-dark")
+                .transformers(transformers),
+        ),
         ..Default::default()
     };
     let sources = [
         ("rust", include_str!("../src/slug.rs")),
         (
             "typescript",
-            "const a: number = 1;\nexport function f(x: string) { return x.length + a; }\n",
+            "const a: number = 1; // [!code ++]\n// [!code focus]\nexport function f(x: string) { return x.length + a; }\n",
         ),
         ("rust", include_str!("../src/stream.rs")),
         ("unknown-lang", "plain <text> & more\n"),
@@ -250,7 +283,7 @@ fn parallel_highlighting_matches_serial() {
     ];
     let blocks: Vec<String> = sources
         .iter()
-        .map(|(lang, code)| format!("```{lang}\n{code}```\n"))
+        .map(|(lang, code)| format!("```{lang} {{1}}\n{code}```\n"))
         .collect();
     assert!(blocks.iter().map(String::len).sum::<usize>() > 8 * 1024);
     let whole = to_html_with(&blocks.join("\n"), &Options::default(), &html);

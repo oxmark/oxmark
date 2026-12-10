@@ -33,8 +33,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "oxlight"
 version = "0.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fb120fbdab97ad4bc7e927d047cd05746a907db836be7efed49ef2e94beb0127"
+source = "git+https://github.com/oxmark/oxlight?branch=d9beuD%2Fcode-to-lines#e16ca2e32e9803ba52c58fbcb419977b50919875"
 dependencies = [
  "cc",
  "serde",
