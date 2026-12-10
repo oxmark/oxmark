@@ -1,6 +1,5 @@
 //! Code highlighting (with Shiki transformers) and Mermaid fences compared
-//! with Comark 0.9.2 and its
-//! highlight and mermaid plugins (`tests/fixtures/comark-highlight.json`,
+//! with Comark 0.9.2 and its highlight and mermaid plugins (`tests/fixtures/comark-highlight.json`,
 //! built by `scripts/comark_highlight_fixtures.mjs`).
 
 use oxmark::{to_html_with, HtmlOptions, Mermaid, Options};
