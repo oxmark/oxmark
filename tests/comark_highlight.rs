@@ -62,30 +62,14 @@ fn matches_comark() {
     let hl = highlighter();
     let mut failures = Vec::new();
     let mut ran = 0;
-    let cases = cases();
-    #[cfg(feature = "highlight")]
-    let transformers: Vec<Vec<oxlight::Transformer>> = cases
-        .iter()
-        .map(|case| {
-            case["highlight"]["transformers"]
-                .as_array()
-                .map(|names| {
-                    names
-                        .iter()
-                        .map(|name| name.as_str().unwrap().parse().unwrap())
-                        .collect()
-                })
-                .unwrap_or_default()
-        })
-        .collect();
-    for (_i, case) in cases.iter().enumerate() {
+    for case in cases() {
         let name = case["name"].as_str().unwrap();
         if SKIPPED.contains(&name) {
             continue;
         }
         #[cfg_attr(not(feature = "highlight"), allow(unused_mut))]
         let mut html = HtmlOptions {
-            mermaid: mermaid_option(case),
+            mermaid: mermaid_option(&case),
             ..HtmlOptions::default()
         };
         if let Some(h) = case["highlight"].as_object() {
@@ -101,7 +85,16 @@ fn matches_comark() {
                 config.dark = h["themes"]["dark"].as_str();
                 config.pre_styles = h["preStyles"].as_bool().unwrap();
                 config.inline_code = h["inlineCode"].as_bool().unwrap();
-                config.transformers = &transformers[_i];
+                let transformers: Vec<oxlight::Transformer> = h["transformers"]
+                    .as_array()
+                    .map(|names| {
+                        names
+                            .iter()
+                            .map(|name| name.as_str().unwrap().parse().unwrap())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                config.transformers = transformers.leak();
                 html.highlight = Some(config);
             }
         }
