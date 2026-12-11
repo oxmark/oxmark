@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/oxmark/oxmark/compare/v0.3.0...v0.4.0) (2026-12-11)
+
+
+### Features
+
+* apply Shiki notation transformers to highlighted code blocks ([#33](https://github.com/oxmark/oxmark/issues/33)) ([c96405b](https://github.com/oxmark/oxmark/commit/c96405bd60bcffe349cf4f66def9ccd203fa6b8a))
+* render highlighted lines like Comark 0.10 ([#35](https://github.com/oxmark/oxmark/issues/35)) ([11e21f7](https://github.com/oxmark/oxmark/commit/11e21f7ebf0ead21fcdc130a4245b8aac1bc714f))
+
 ## [0.3.0](https://github.com/oxmark/oxmark/compare/v0.2.0...v0.3.0) (2026-12-09)
 
 
