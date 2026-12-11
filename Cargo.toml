@@ -19,7 +19,7 @@ highlight = ["dep:oxlight"]
 mermaid = ["dep:oxmaid"]
 
 [dependencies]
-oxlight = { version = "0.1.2", optional = true }
+oxlight = { version = "0.1.3", optional = true }
 oxmaid = { version = "0.4", optional = true }
 
 [dev-dependencies]
@@ -28,7 +28,3 @@ serde_json = "1.0.154"
 [[bench]]
 name = "performance"
 harness = false
-
-[patch.crates-io]
-# Until oxlight 0.1.3 is released (code_to_lines).
-oxlight = { git = "https://github.com/oxmark/oxlight", branch = "d9beuD/code-to-lines" }
