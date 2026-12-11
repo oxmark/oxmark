@@ -155,8 +155,9 @@ oxmark = { version = "...", features = ["highlight", "mermaid"] }
 
 Code blocks and inline code are highlighted with
 [oxlight](https://github.com/oxmark/oxlight), a Rust port of Shiki, in the
-same HTML as Comark's highlight plugin (`comark/plugins/highlight`): a light
-and a dark theme as `--shiki-dark` CSS variables, `line` spans, the
+same HTML as Comark 0.10's `@comark/plugin-shiki`: a light and a dark theme
+as `--shiki-dark` CSS variables, `line` spans that hold their line break (so
+`.line { display: block }` works), the
 `highlight` class on lines picked with `{1,3-5}`, and inline code with a
 `lang` attribute (`` `let a = 1`{lang="ts"} ``).
 
@@ -171,7 +172,7 @@ let html = oxmark::HtmlOptions {
     ..Default::default()
 };
 let out = oxmark::to_html_with("```ts\nconst a = 1\n```", &oxmark::Options::default(), &html);
-// <pre data-language="ts" class="shiki shiki-themes github-light github-dark dark:github-dark"><code class="language-ts"><span class="line" style="display: inline">...
+// <pre data-language="ts" class="shiki shiki-themes github-light github-dark dark:github-dark"><code class="language-ts"><span class="line">...
 ```
 
 Load the languages and themes once (oxlight reads Shiki's JSON files, it does

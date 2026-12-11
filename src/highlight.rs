@@ -1,5 +1,5 @@
 //! Syntax highlighting with [oxlight], a port of Comark's highlight plugin
-//! (`comark/plugins/highlight`, which runs Shiki).
+//! (`@comark/plugin-shiki` 0.10, which runs Shiki).
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -391,42 +391,42 @@ pub(crate) fn code_block(
         info.highlights.contains(&n)
     };
     match result {
+        // Comark 0.10 keeps each line break inside its line, so that
+        // `.line { display: block }` neither doubles nor drops line breaks.
         Some(Highlighted::Tokens(result)) => {
+            let last = result.tokens.len().saturating_sub(1);
             for (i, line) in result.tokens.iter().enumerate() {
-                if i > 0 {
-                    r.push("\n");
-                }
                 if highlighted(i) {
-                    r.push("<span class=\"line highlight\" style=\"display: inline-block\">");
+                    r.push("<span class=\"line highlight\">");
                 } else {
-                    r.push("<span class=\"line\" style=\"display: inline\">");
+                    r.push("<span class=\"line\">");
                 }
                 spans(r.out, line);
+                if i < last {
+                    r.push("\n");
+                }
                 r.push("</span>");
             }
         }
         Some(Highlighted::Lines(result)) => {
             // Shiki already merged whitespace: one span per token.
+            let last = result.lines.len().saturating_sub(1);
             for (i, line) in result.lines.iter().enumerate() {
-                if i > 0 {
-                    r.push("\n");
-                }
                 r.push("<span class=\"");
                 escape_attr(r.out, &line.class);
                 if highlighted(i) {
-                    r.push(" highlight\" style=\"display: inline-block\">");
-                } else {
-                    r.push("\" style=\"display: inline\">");
+                    r.push(" highlight");
                 }
+                r.push("\">");
                 for token in &line.tokens {
                     open_span(r.out, token);
                     escape_text(r.out, &token.content);
                     r.push("</span>");
                 }
+                if i < last || result.trailing_newline {
+                    r.push("\n");
+                }
                 r.push("</span>");
-            }
-            if result.trailing_newline {
-                r.push("\n");
             }
         }
         None => escape_text(r.out, code),

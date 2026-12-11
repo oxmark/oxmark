@@ -1,6 +1,8 @@
-//! Code highlighting (with Shiki transformers) and Mermaid fences compared
-//! with Comark 0.9.2 and its highlight and mermaid plugins (`tests/fixtures/comark-highlight.json`,
-//! built by `scripts/comark_highlight_fixtures.mjs`).
+//! Code highlighting (with Shiki transformers) compared with Comark 0.10 and
+//! `@comark/plugin-shiki` (`tests/fixtures/comark-highlight.json`, built by
+//! `scripts/comark_highlight_fixtures.mjs`), and Mermaid fences compared with
+//! Comark 0.9.2 and its mermaid plugin (`tests/fixtures/comark-mermaid.json`,
+//! built by `scripts/comark_mermaid_fixtures.mjs`).
 
 use oxmark::{to_html_with, HtmlOptions, Mermaid, Options};
 use serde_json::Value;
@@ -27,8 +29,12 @@ fn normalize(html: &str) -> String {
 }
 
 fn cases() -> Vec<Value> {
-    let json = include_str!("fixtures/comark-highlight.json");
-    serde_json::from_str(json).unwrap()
+    let mut cases: Vec<Value> =
+        serde_json::from_str(include_str!("fixtures/comark-highlight.json")).unwrap();
+    let mermaid: Vec<Value> =
+        serde_json::from_str(include_str!("fixtures/comark-mermaid.json")).unwrap();
+    cases.extend(mermaid);
+    cases
 }
 
 fn mermaid_option(case: &Value) -> Mermaid<'_> {
@@ -114,6 +120,37 @@ fn matches_comark() {
         "{} of {ran} cases differ:\n{}",
         failures.len(),
         failures.join("\n")
+    );
+}
+
+/// Comark 0.10 has no mermaid plugin: a Mermaid fence next to highlighted
+/// code renders as each does alone.
+#[cfg(feature = "highlight")]
+#[test]
+fn mermaid_fence_is_not_highlighted() {
+    let hl = highlighter();
+    let highlight = Some(oxmark::Highlight::new(&hl).themes("github-light", "github-dark"));
+    let both = HtmlOptions {
+        mermaid: Mermaid::COMPONENT,
+        highlight,
+        ..HtmlOptions::default()
+    };
+    let only_mermaid = HtmlOptions {
+        mermaid: Mermaid::COMPONENT,
+        ..HtmlOptions::default()
+    };
+    let only_highlight = HtmlOptions {
+        highlight,
+        ..HtmlOptions::default()
+    };
+    let (diagram, code) = (
+        "```mermaid\ngraph TD\n  A --> B\n```\n",
+        "```ts\nlet a\n```\n",
+    );
+    let o = Options::default();
+    assert_eq!(
+        to_html_with(&format!("{diagram}\n{code}"), &o, &both),
+        to_html_with(diagram, &o, &only_mermaid) + &to_html_with(code, &o, &only_highlight),
     );
 }
 
