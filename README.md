@@ -187,8 +187,36 @@ text, and the attributes of `::pre` components and inline code go through the
 usual security rules. Theme colors are written as they are in the theme
 files, so only load themes you trust.
 
-Not ported: Shiki transformers, and the `ts-type` and `vue-html` inline
-grammar contexts.
+#### Annotations (Shiki transformers)
+
+`Highlight::transformers` applies the line transformers of
+`@shikijs/transformers` to code blocks, like Comark's `transformers` option.
+They are off by default, as in Comark:
+
+```rust,ignore
+use oxmark::oxlight::Transformer;
+
+let highlight = oxmark::Highlight::new(&highlighter)
+    .themes("github-light", "github-dark")
+    .transformers(&[
+        Transformer::NotationDiff,       // // [!code ++], // [!code --]
+        Transformer::NotationHighlight,  // // [!code highlight], // [!code hl:3]
+        Transformer::NotationFocus,      // // [!code focus]
+        Transformer::NotationErrorLevel, // // [!code error], warning, info
+    ]);
+```
+
+The notation comments are removed, a line holding only a notation is
+dropped, and the classes of Shiki go on the lines (`diff add`, `highlighted`,
+`focused`, `error`...) and on the `<pre>` (`has-diff`, `has-focused`...).
+Style them as the [Shiki documentation](https://shiki.style/packages/transformers)
+shows. `Transformer::MetaHighlight` reads the rest of the info string
+(`data-meta`); Comark's own `{1,3-5}` keeps working on top of the
+transformers. Inline code is not transformed, as in Comark.
+
+Not ported: custom transformers, the other transformers of
+`@shikijs/transformers`, and the `ts-type` and `vue-html` inline grammar
+contexts.
 
 ### Mermaid (`HtmlOptions::mermaid`, `mermaid` feature)
 

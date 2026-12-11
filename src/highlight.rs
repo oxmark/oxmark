@@ -5,7 +5,10 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use oxlight::{font_style, HighlightOptions, Highlighter, ThemedToken, TokensResult};
+use oxlight::{
+    font_style, HighlightOptions, HighlightedCode, Highlighter, ThemedToken, TokensResult,
+    Transformer,
+};
 
 use crate::ast::{Attributes, Block, Code, CodeBlock, Node};
 use crate::html::{escape_attr, escape_text, Attr, CodeInfo, Renderer};
@@ -61,6 +64,11 @@ pub struct Highlight<'a> {
     /// of the light theme, and of the dark theme as CSS variables
     /// (Comark's `preStyles`). Defaults to `false`.
     pub pre_styles: bool,
+    /// The line transformers of `@shikijs/transformers` applied to code
+    /// blocks (Comark's `transformers`), such as
+    /// [`Transformer::NotationDiff`] for `// [!code ++]` comments. Empty by
+    /// default, as in Comark. Inline code is not transformed.
+    pub transformers: &'a [Transformer],
 }
 
 impl PartialEq for Highlight<'_> {
@@ -70,6 +78,7 @@ impl PartialEq for Highlight<'_> {
             && self.dark == other.dark
             && self.inline_code == other.inline_code
             && self.pre_styles == other.pre_styles
+            && self.transformers == other.transformers
     }
 }
 
@@ -82,7 +91,14 @@ impl<'a> Highlight<'a> {
             dark: None,
             inline_code: true,
             pre_styles: false,
+            transformers: &[],
         }
+    }
+
+    /// Sets the line transformers of code blocks.
+    pub fn transformers(mut self, transformers: &'a [Transformer]) -> Self {
+        self.transformers = transformers;
+        self
     }
 
     /// Sets the light and dark themes.
@@ -110,9 +126,17 @@ pub(crate) struct State<'a> {
     dark_class: String,
     /// The `style` of `<pre>`, with `pre_styles`.
     pre_style: Option<String>,
-    /// Code blocks tokenized ahead, in parallel, by the address and length
+    /// Code blocks highlighted ahead, in parallel, by the address and length
     /// of their code, with their language.
-    ready: HashMap<(usize, usize), (String, Option<TokensResult>)>,
+    ready: HashMap<(usize, usize), (String, Option<Highlighted>)>,
+}
+
+/// A highlighted code block: plain tokens, or the lines left by the
+/// transformers.
+#[derive(Debug)]
+enum Highlighted {
+    Tokens(TokensResult),
+    Lines(HighlightedCode),
 }
 
 /// Below this much code in highlighted blocks, a document is tokenized on
@@ -133,6 +157,7 @@ impl<'a> State<'a> {
         // Comark renders the tokens itself, so these only affect tokenizing.
         options.tabindex = None;
         options.root_style = false;
+        options.transformers = config.transformers.to_vec();
         let dark_class = config
             .dark
             .map(|name| format!(" dark:{name}"))
@@ -187,28 +212,26 @@ impl<'a> State<'a> {
         if cpus < 2 {
             return;
         }
-        let mut jobs: Vec<(&'d str, &'d str)> = Vec::new();
+        let mut jobs: Vec<Job<'d>> = Vec::new();
         collect(blocks, skip, &mut jobs);
-        let total: usize = jobs.iter().map(|(code, _)| code.len()).sum();
+        let total: usize = jobs.iter().map(|job| job.code.len()).sum();
         let threads = cpus.min(jobs.len());
         if threads < 2 || total < PARALLEL_MIN_BYTES {
             return;
         }
         // Longest first, so that one long block does not start last.
-        jobs.sort_by_key(|(code, _)| std::cmp::Reverse(code.len()));
+        jobs.sort_by_key(|job| std::cmp::Reverse(job.code.len()));
         let next = AtomicUsize::new(0);
-        let results: Vec<Mutex<Option<Option<TokensResult>>>> =
+        let results: Vec<Mutex<Option<Option<Highlighted>>>> =
             jobs.iter().map(|_| Mutex::new(None)).collect();
         let work = || {
             let mut options = self.options.clone();
             loop {
                 let i = next.fetch_add(1, Ordering::Relaxed);
-                let Some((code, lang)) = jobs.get(i) else {
+                let Some(job) = jobs.get(i) else {
                     break;
                 };
-                options.lang.clear();
-                options.lang.push_str(lang);
-                let result = self.config.highlighter.code_to_tokens(code, &options).ok();
+                let result = highlight(self.config.highlighter, &mut options, job);
                 *results[i].lock().unwrap_or_else(|e| e.into_inner()) = Some(result);
             }
         };
@@ -218,24 +241,31 @@ impl<'a> State<'a> {
             }
             work();
         });
-        for ((code, lang), result) in jobs.into_iter().zip(results) {
+        for (job, result) in jobs.into_iter().zip(results) {
             if let Some(result) = result.into_inner().unwrap_or_else(|e| e.into_inner()) {
                 self.ready.insert(
-                    (code.as_ptr() as usize, code.len()),
-                    (lang.to_owned(), result),
+                    (job.code.as_ptr() as usize, job.code.len()),
+                    (job.lang.to_owned(), result),
                 );
             }
         }
     }
 
-    /// Tokenizes `code`, or `None` when the language or a theme is missing.
-    fn tokens(&mut self, code: &str, lang: &str) -> Option<oxlight::TokensResult> {
-        if let Some((ready_lang, result)) = self.ready.remove(&(code.as_ptr() as usize, code.len()))
-        {
-            if ready_lang == lang {
+    /// Highlights a code block, or `None` when the language or a theme is
+    /// missing.
+    fn code_block(&mut self, job: &Job<'_>) -> Option<Highlighted> {
+        let key = (job.code.as_ptr() as usize, job.code.len());
+        if let Some((ready_lang, result)) = self.ready.remove(&key) {
+            if ready_lang == job.lang {
                 return result;
             }
         }
+        highlight(self.config.highlighter, &mut self.options, job)
+    }
+
+    /// Tokenizes inline code, or `None` when the language or a theme is
+    /// missing. Comark does not transform inline code.
+    fn inline_tokens(&mut self, code: &str, lang: &str) -> Option<TokensResult> {
         self.options.lang.clear();
         self.options.lang.push_str(lang);
         self.config
@@ -245,12 +275,42 @@ impl<'a> State<'a> {
     }
 }
 
+/// A code block to highlight.
+struct Job<'a> {
+    code: &'a str,
+    lang: &'a str,
+    /// The rest of the info string, for [`Transformer::MetaHighlight`].
+    meta: &'a str,
+}
+
+/// Highlights a code block: tokens without transformers (Comark's fast
+/// path), lines with them (Comark runs Shiki's `codeToHast`).
+fn highlight(
+    highlighter: &Highlighter,
+    options: &mut HighlightOptions,
+    job: &Job<'_>,
+) -> Option<Highlighted> {
+    options.lang.clear();
+    options.lang.push_str(job.lang);
+    if options.transformers.is_empty() {
+        return highlighter
+            .code_to_tokens(job.code, options)
+            .ok()
+            .map(Highlighted::Tokens);
+    }
+    options.meta = (!job.meta.is_empty()).then(|| job.meta.to_owned());
+    highlighter
+        .code_to_lines(job.code, options)
+        .ok()
+        .map(Highlighted::Lines)
+}
+
 /// The code and language of the blocks that [`code_block`] highlights, in
 /// `blocks` and the containers inside them.
 fn collect<'a>(
     blocks: &'a [Block<'a>],
     skip: &dyn Fn(&CodeBlock<'_>) -> bool,
-    out: &mut Vec<(&'a str, &'a str)>,
+    out: &mut Vec<Job<'a>>,
 ) {
     for block in blocks {
         match block {
@@ -262,7 +322,11 @@ fn collect<'a>(
                     info.language
                 };
                 let literal = code.literal.strip_suffix('\n').unwrap_or(&code.literal);
-                out.push((literal, lang));
+                out.push(Job {
+                    code: literal,
+                    lang,
+                    meta: info.meta,
+                });
             }
             Block::BlockQuote(q) => collect(&q.children, skip, out),
             Block::List(l) => l.items.iter().for_each(|i| collect(&i.children, skip, out)),
@@ -299,9 +363,14 @@ pub(crate) fn code_block(
     } else {
         info.language
     };
-    let result = state.tokens(code, lang);
+    let result = state.code_block(&Job {
+        code,
+        lang,
+        meta: info.meta,
+    });
     let mut class = match &result {
-        Some(result) => format!("shiki {}", result.theme_name),
+        Some(Highlighted::Tokens(result)) => format!("shiki {}", result.theme_name),
+        Some(Highlighted::Lines(result)) => result.class.clone(),
         None => String::from("shiki"),
     };
     class.push_str(&state.dark_class);
@@ -317,20 +386,47 @@ pub(crate) fn code_block(
         r.push("\"");
     }
     r.push(">");
+    let highlighted = |i: usize| {
+        let n = u32::try_from(i + 1).unwrap_or(u32::MAX);
+        info.highlights.contains(&n)
+    };
     match result {
-        Some(result) => {
+        Some(Highlighted::Tokens(result)) => {
             for (i, line) in result.tokens.iter().enumerate() {
                 if i > 0 {
                     r.push("\n");
                 }
-                let n = u32::try_from(i + 1).unwrap_or(u32::MAX);
-                if info.highlights.contains(&n) {
+                if highlighted(i) {
                     r.push("<span class=\"line highlight\" style=\"display: inline-block\">");
                 } else {
                     r.push("<span class=\"line\" style=\"display: inline\">");
                 }
                 spans(r.out, line);
                 r.push("</span>");
+            }
+        }
+        Some(Highlighted::Lines(result)) => {
+            // Shiki already merged whitespace: one span per token.
+            for (i, line) in result.lines.iter().enumerate() {
+                if i > 0 {
+                    r.push("\n");
+                }
+                r.push("<span class=\"");
+                escape_attr(r.out, &line.class);
+                if highlighted(i) {
+                    r.push(" highlight\" style=\"display: inline-block\">");
+                } else {
+                    r.push("\" style=\"display: inline\">");
+                }
+                for token in &line.tokens {
+                    open_span(r.out, token);
+                    escape_text(r.out, &token.content);
+                    r.push("</span>");
+                }
+                r.push("</span>");
+            }
+            if result.trailing_newline {
+                r.push("\n");
             }
         }
         None => escape_text(r.out, code),
@@ -360,7 +456,7 @@ pub(crate) fn inline_code(r: &mut Renderer<'_, '_>, code: &Code<'_>) -> bool {
     if lang.is_empty() || state.config.highlighter.language(lang).is_none() {
         return false;
     }
-    let Some(result) = state.tokens(&code.literal, lang) else {
+    let Some(result) = state.inline_tokens(&code.literal, lang) else {
         return false;
     };
     let class = format!("shiki {}{}", result.theme_name, state.dark_class);

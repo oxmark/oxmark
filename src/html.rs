@@ -1273,7 +1273,7 @@ pub(crate) struct CodeInfo<'s> {
     pub(crate) language: &'s str,
     pub(crate) highlights: Vec<u32>,
     filename: String,
-    meta: &'s str,
+    pub(crate) meta: &'s str,
     order: Vec<InfoPart>,
 }
 
