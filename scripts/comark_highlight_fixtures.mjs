@@ -1,15 +1,15 @@
-// Renders code blocks and Mermaid fences with Comark's highlight and mermaid
-// plugins, to build tests/fixtures/comark-highlight.json.
+// Renders code blocks with Comark 0.10 and `@comark/plugin-shiki`, to build
+// tests/fixtures/comark-highlight.json. (Mermaid fences: see
+// scripts/comark_mermaid_fixtures.mjs.)
 //
-// Usage (in a folder with `comark`, `@comark/html`, `shiki` and
-// `@shikijs/transformers` installed):
+// Usage (in a folder with `comark`, `@comark/html`, `@comark/plugin-shiki`,
+// `shiki` and `@shikijs/transformers` installed):
 //   node scripts/comark_highlight_fixtures.mjs > tests/fixtures/comark-highlight.json
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { renderHtml } from '@comark/html'
-import highlight from 'comark/plugins/highlight'
-import mermaid from 'comark/plugins/mermaid'
+import highlight from '@comark/plugin-shiki/core'
 import {
   transformerMetaHighlight,
   transformerNotationDiff,
@@ -81,41 +81,23 @@ const cases = [
   { name: 'transformers meta highlight', transformers: ['meta-highlight', 'notation-diff'], markdown: '```ts {2} lines={1}\nlet a\nlet b // [!code ++]\n```\n' },
   { name: 'transformers keep inline code', transformers: notations, markdown: 'See `let a // [!code ++]`{lang=ts}.\n' },
   { name: 'transformers pre styles and class', transformers: notations, preStyles: true, markdown: '::pre{.foo}\n```ts\nlet a // [!code ++]\n```\n::\n' },
-  { name: 'mermaid', mermaid: true, markdown: '```mermaid\nflowchart LR\n  A[Start] --> B{Ok?}\n```\n' },
-  { name: 'mermaid props', mermaid: true, markdown: '```mermaid {.big #chart title="My chart" height=200px}\ngraph TD\n  A --> B\n```\n' },
-  { name: 'mermaid theme', mermaid: { theme: 'forest', themeDark: 'dark' }, markdown: '```mermaid\ngraph TD\n  A["a < b & c"] --> B\n```\n' },
-  { name: 'mermaid with highlight', mermaid: true, highlight: true, markdown: '```mermaid\ngraph TD\n  A --> B\n```\n\n```ts\nlet a\n```\n' },
-  { name: 'mermaid prefix', mermaid: true, markdown: '```mermaidjs\ngraph TD\n```\n\n    indented mermaid\n' },
-  { name: 'mermaid in component', mermaid: true, markdown: '::note\n```mermaid\ngraph TD\n```\n::\n' },
 ]
 
 const out = []
 for (const c of cases) {
-  const plugins = []
-  const highlighting = c.highlight ?? !c.mermaid
   const themes = c.themes ?? { light: 'github-light', dark: 'github-dark' }
-  if (highlighting) {
-    plugins.push(
-      highlight({
-        themes: Object.fromEntries(Object.entries(themes).map(([k, v]) => [k, theme(v)])),
-        languages,
-        registerDefaultLanguages: false,
-        registerDefaultThemes: false,
-        preStyles: c.preStyles ?? false,
-        inlineCode: c.inlineCode ?? true,
-        transformers: c.transformers?.map((name) => transformers[name]()),
-      }),
-    )
-  }
-  if (c.mermaid) plugins.push(mermaid(c.mermaid === true ? {} : c.mermaid))
-  const html = await renderHtml(c.markdown, { plugins })
+  const plugin = highlight({
+    themes: Object.fromEntries(Object.entries(themes).map(([k, v]) => [k, theme(v)])),
+    languages,
+    preStyles: c.preStyles ?? false,
+    inlineCode: c.inlineCode ?? true,
+    transformers: c.transformers?.map((name) => transformers[name]()),
+  })
+  const html = await renderHtml(c.markdown, { plugins: [plugin] })
   out.push({
     name: c.name,
     markdown: c.markdown,
-    highlight: highlighting
-      ? { themes, preStyles: !!c.preStyles, inlineCode: c.inlineCode ?? true, transformers: c.transformers ?? [] }
-      : null,
-    mermaid: c.mermaid ? (c.mermaid === true ? {} : c.mermaid) : null,
+    highlight: { themes, preStyles: !!c.preStyles, inlineCode: c.inlineCode ?? true, transformers: c.transformers ?? [] },
     html,
   })
 }

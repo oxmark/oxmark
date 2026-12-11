@@ -11,8 +11,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">interface</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  name</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> string</span><span style=\"color:#6A737D;--shiki-dark:#6A737D\"> // the name</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  age</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> number</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> user</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> { name: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Ada\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">interface</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span>\n</span><span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  name</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> string</span><span style=\"color:#6A737D;--shiki-dark:#6A737D\"> // the name</span>\n</span><span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  age</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> number</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> user</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> { name: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Ada\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }</span></span></code></pre>"
  },
  {
   "name": "rust",
@@ -26,8 +25,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"rust\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-rust\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Docs.</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> main</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">() {</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> s </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"a &lt; b && c\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    println!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"{s}\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">);</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>"
+  "html": "<pre data-language=\"rust\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-rust\"><span class=\"line\"><span style=\"color:#6A737D;--shiki-dark:#6A737D\">/// Docs.</span>\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> main</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">() {</span>\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">    let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> s </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"a &lt; b && c\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">;</span>\n</span><span class=\"line\"><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">    println!</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"{s}\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">);</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>"
  },
  {
   "name": "json",
@@ -41,8 +39,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"json\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-json\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">\"a\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: [</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">true</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">null</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">], </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">\"b\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>"
+  "html": "<pre data-language=\"json\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-json\"><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">\"a\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: [</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">true</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">, </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">null</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">], </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">\"b\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>"
  },
  {
   "name": "html with embedded css and js",
@@ -56,8 +53,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"html\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-html\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;a { </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">color</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">red</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">script</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &lt;</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&lt;/</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">script</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> class</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;Hi </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">&amp;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> bye&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span></code></pre>"
+  "html": "<pre data-language=\"html\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-html\"><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;a { </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">color</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">: </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">red</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">script</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &lt;</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&lt;/</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">script</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> class</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;Hi </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">&amp;</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> bye&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span></code></pre>"
  },
  {
   "name": "html with embedded js",
@@ -71,8 +67,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"html\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-html\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">script</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &lt;</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&lt;/</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">script</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> class</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;Hi & bye&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">  .a { color: red }</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span></code></pre>"
+  "html": "<pre data-language=\"html\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-html\"><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">script</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &lt;</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&lt;/</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">script</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> class</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"x\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;Hi & bye&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">p</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">  .a { color: red }</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&lt;/</span><span style=\"color:#22863A;--shiki-dark:#85E89D\">style</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">&gt;</span></span></code></pre>"
  },
  {
   "name": "filename, highlights and meta",
@@ -86,8 +81,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" data-filename=\"src/user.ts\" data-highlights=\"[1,3,4]\" data-meta=\"meta=1\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">interface</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  name</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> string</span><span style=\"color:#6A737D;--shiki-dark:#6A737D\"> // the name</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  age</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> number</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> user</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> { name: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Ada\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" data-filename=\"src/user.ts\" data-highlights=\"[1,3,4]\" data-meta=\"meta=1\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line highlight\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">interface</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> {</span>\n</span><span class=\"line\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  name</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> string</span><span style=\"color:#6A737D;--shiki-dark:#6A737D\"> // the name</span>\n</span><span class=\"line highlight\"><span style=\"color:#E36209;--shiki-dark:#FFAB70\">  age</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">?:</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> number</span>\n</span><span class=\"line highlight\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> user</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">:</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> User</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> { name: </span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\">\"Ada\"</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> }</span></span></code></pre>"
  },
  {
   "name": "no language",
@@ -101,8 +95,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\" style=\"display: inline\"><span>plain &lt;b&gt; & text</span></span>\n<span class=\"line\" style=\"display: inline\"><span>  indented</span></span></code></pre>"
+  "html": "<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\"><span>plain &lt;b&gt; & text</span>\n</span><span class=\"line\"><span>  indented</span></span></code></pre>"
  },
  {
   "name": "text language",
@@ -116,8 +109,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"text\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-text\"><span class=\"line\" style=\"display: inline\"><span>plain &lt;b&gt;</span></span></code></pre>"
+  "html": "<pre data-language=\"text\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-text\"><span class=\"line\"><span>plain &lt;b&gt;</span></span></code></pre>"
  },
  {
   "name": "unknown language",
@@ -131,7 +123,6 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
   "html": "<pre data-language=\"nope\" class=\"shiki dark:github-dark\"><code class=\"language-nope\">foo &lt;bar&gt;</code></pre>"
  },
  {
@@ -146,8 +137,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"></span></code></pre>"
  },
  {
   "name": "blank lines",
@@ -161,8 +151,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span>\n</span><span class=\"line\">\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span></code></pre>"
  },
  {
   "name": "indented code",
@@ -176,8 +165,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\" style=\"display: inline\"><span>let x = 1;</span></span></code></pre>"
+  "html": "<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\"><span>let x = 1;</span></span></code></pre>"
  },
  {
   "name": "alias",
@@ -191,8 +179,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"rs\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-rs\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> x</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">() {}</span></span></code></pre>"
+  "html": "<pre data-language=\"rs\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-rs\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">fn</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> x</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">() {}</span></span></code></pre>"
  },
  {
   "name": "tabs and whitespace",
@@ -206,8 +193,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">\tif</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (a) {</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">\t\treturn</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">   b</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">\t}  </span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">\tif</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (a) {</span>\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">\t\treturn</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">   b</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">\t}  </span></span></code></pre>"
  },
  {
   "name": "nested in list and quote",
@@ -221,8 +207,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<ul>\n  <li>\n    <p>item</p>\n    <pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>\n  </li>\n</ul>\n<blockquote>\n  <pre data-language=\"json\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-json\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span></span></code></pre>\n</blockquote>"
+  "html": "<ul>\n  <li>\n    <p>item</p>\n    <pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>\n  </li>\n</ul>\n<blockquote>\n  <pre data-language=\"json\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-json\"><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">[</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\">1</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">]</span></span></code></pre>\n</blockquote>"
  },
  {
   "name": "pre component with class",
@@ -236,8 +221,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark . foo\" id=\"bar\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark . foo\" id=\"bar\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>"
  },
  {
   "name": "inline code",
@@ -251,7 +235,6 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
   "html": "<p>Run <code lang=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></code> or <code language=\"rust\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">x</span></code> but not <code>y</code> or <code lang=\"nope\">z</code>.</p>"
  },
  {
@@ -265,8 +248,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49\">interface</span><span style=\"color:#6F42C1\"> User</span><span style=\"color:#24292E\"> {</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E36209\">  name</span><span style=\"color:#D73A49\">:</span><span style=\"color:#005CC5\"> string</span><span style=\"color:#6A737D\"> // the name</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E36209\">  age</span><span style=\"color:#D73A49\">?:</span><span style=\"color:#005CC5\"> number</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#24292E\">}</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49\">const</span><span style=\"color:#005CC5\"> user</span><span style=\"color:#D73A49\">:</span><span style=\"color:#6F42C1\"> User</span><span style=\"color:#D73A49\"> =</span><span style=\"color:#24292E\"> { name: </span><span style=\"color:#032F62\">\"Ada\"</span><span style=\"color:#24292E\"> }</span></span></code></pre>\n<p>And <code lang=\"ts\" class=\"shiki shiki-themes github-light\"><span style=\"color:#D73A49\">let</span><span style=\"color:#24292E\"> a</span></code>.</p>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49\">interface</span><span style=\"color:#6F42C1\"> User</span><span style=\"color:#24292E\"> {</span>\n</span><span class=\"line\"><span style=\"color:#E36209\">  name</span><span style=\"color:#D73A49\">:</span><span style=\"color:#005CC5\"> string</span><span style=\"color:#6A737D\"> // the name</span>\n</span><span class=\"line\"><span style=\"color:#E36209\">  age</span><span style=\"color:#D73A49\">?:</span><span style=\"color:#005CC5\"> number</span>\n</span><span class=\"line\"><span style=\"color:#24292E\">}</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#D73A49\">const</span><span style=\"color:#005CC5\"> user</span><span style=\"color:#D73A49\">:</span><span style=\"color:#6F42C1\"> User</span><span style=\"color:#D73A49\"> =</span><span style=\"color:#24292E\"> { name: </span><span style=\"color:#032F62\">\"Ada\"</span><span style=\"color:#24292E\"> }</span></span></code></pre>\n<p>And <code lang=\"ts\" class=\"shiki shiki-themes github-light\"><span style=\"color:#D73A49\">let</span><span style=\"color:#24292E\"> a</span></code>.</p>"
  },
  {
   "name": "pre styles",
@@ -280,8 +262,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\" style=\"background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\" style=\"background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>"
  },
  {
   "name": "pre styles single theme",
@@ -294,8 +275,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light\" style=\"background-color:#fff;color:#24292e\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49\">let</span><span style=\"color:#24292E\"> a </span><span style=\"color:#D73A49\">=</span><span style=\"color:#005CC5\"> 1</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light\" style=\"background-color:#fff;color:#24292e\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49\">let</span><span style=\"color:#24292E\"> a </span><span style=\"color:#D73A49\">=</span><span style=\"color:#005CC5\"> 1</span></span></code></pre>"
  },
  {
   "name": "italic theme",
@@ -308,8 +288,7 @@
    "inlineCode": true,
    "transformers": []
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes one-dark-pro\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#7F848E;--shiki-light-font-style:italic\">// comment</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E5C07B\">this</span><span style=\"color:#ABB2BF\">.</span><span style=\"color:#E06C75\">a</span><span style=\"color:#56B6C2\"> =</span><span style=\"color:#D19A66\"> 1</span><span style=\"color:#7F848E;--shiki-light-font-style:italic\"> // x</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes one-dark-pro\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#7F848E;--shiki-light-font-style:italic\">// comment</span>\n</span><span class=\"line\"><span style=\"color:#E5C07B\">this</span><span style=\"color:#ABB2BF\">.</span><span style=\"color:#E06C75\">a</span><span style=\"color:#56B6C2\"> =</span><span style=\"color:#D19A66\"> 1</span><span style=\"color:#7F848E;--shiki-light-font-style:italic\"> // x</span></span></code></pre>"
  },
  {
   "name": "inline code off",
@@ -323,7 +302,6 @@
    "inlineCode": false,
    "transformers": []
   },
-  "mermaid": null,
   "html": "<p>Run <code lang=\"ts\">let a</code>.</p>"
  },
  {
@@ -343,8 +321,7 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff has-highlighted has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line diff add\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n<span class=\"line diff remove\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span>\n<span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> c</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3</span></span>\n<span class=\"line focused\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> d </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">+</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b</span></span>\n<span class=\"line focused highlighted error\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> e </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"&lt;x&gt;\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &&</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> c </span></span>\n<span class=\"line highlighted warning\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> f </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span></span>\n<span class=\"line highlighted info\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> g </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// keep</span></span>\n<span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> h </span></span>\n<span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> i</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> j</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff has-highlighted has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line diff add\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span>\n</span><span class=\"line diff remove\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span>\n</span><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> c</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3</span>\n</span><span class=\"line focused\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> d </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">+</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b</span>\n</span><span class=\"line focused highlighted error\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> e </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"&lt;x&gt;\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &&</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> c </span>\n</span><span class=\"line highlighted warning\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> f </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span>\n</span><span class=\"line highlighted info\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> g </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// keep</span>\n</span><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> h </span>\n</span><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> i</span>\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> j</span></span></code></pre>"
  },
  {
   "name": "transformers with highlights",
@@ -363,8 +340,7 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" data-filename=\"a.ts\" data-highlights=\"[1,3]\" data-meta=\"meta\" class=\"shiki shiki-themes github-light github-dark has-diff has-highlighted has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line diff add highlight\" style=\"display: inline-block\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n<span class=\"line diff remove\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span>\n<span class=\"line highlighted highlight\" style=\"display: inline-block\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> c</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3</span></span>\n<span class=\"line focused\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> d </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">+</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b</span></span>\n<span class=\"line focused highlighted error\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> e </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"&lt;x&gt;\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &&</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> c </span></span>\n<span class=\"line highlighted warning\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> f </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span></span>\n<span class=\"line highlighted info\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> g </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// keep</span></span>\n<span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> h </span></span>\n<span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> i</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> j</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" data-filename=\"a.ts\" data-highlights=\"[1,3]\" data-meta=\"meta\" class=\"shiki shiki-themes github-light github-dark has-diff has-highlighted has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line diff add highlight\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span>\n</span><span class=\"line diff remove\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span>\n</span><span class=\"line highlighted highlight\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> c</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 3</span>\n</span><span class=\"line focused\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> d </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">+</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b</span>\n</span><span class=\"line focused highlighted error\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> e </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#032F62;--shiki-dark:#9ECBFF\"> \"&lt;x&gt;\"</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> &&</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> c </span>\n</span><span class=\"line highlighted warning\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> f </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 0</span>\n</span><span class=\"line highlighted info\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> g </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// keep</span>\n</span><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> h </span>\n</span><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> i</span>\n</span><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> j</span></span></code></pre>"
  },
  {
   "name": "transformers remove the last line",
@@ -383,8 +359,7 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a</span></span>\n</code></pre>\n<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-focused dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a</span>\n</span></code></pre>\n<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"></code></pre>"
  },
  {
   "name": "transformers one theme",
@@ -399,8 +374,7 @@
     "notation-diff"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"rust\" class=\"shiki shiki-themes github-light has-diff\"><code class=\"language-rust\"><span class=\"line diff add\" style=\"display: inline\"><span style=\"color:#D73A49\">fn</span><span style=\"color:#6F42C1\"> a</span><span style=\"color:#24292E\">() {} </span></span></code></pre>"
+  "html": "<pre data-language=\"rust\" class=\"shiki shiki-themes github-light has-diff\"><code class=\"language-rust\"><span class=\"line diff add\"><span style=\"color:#D73A49\">fn</span><span style=\"color:#6F42C1\"> a</span><span style=\"color:#24292E\">() {} </span></span></code></pre>"
  },
  {
   "name": "transformers jsx and plain",
@@ -419,8 +393,7 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"js\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-js\"><span class=\"line diff remove\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>\n<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\" style=\"display: inline\"><span>plain // [!code ++]</span></span></code></pre>\n<pre data-language=\"nope\" class=\"shiki dark:github-dark\"><code class=\"language-nope\">x // [!code ++]</code></pre>"
+  "html": "<pre data-language=\"js\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-js\"><span class=\"line diff remove\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span></code></pre>\n<pre class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code><span class=\"line\"><span>plain // [!code ++]</span></span></code></pre>\n<pre data-language=\"nope\" class=\"shiki dark:github-dark\"><code class=\"language-nope\">x // [!code ++]</code></pre>"
  },
  {
   "name": "transformers meta highlight",
@@ -437,8 +410,7 @@
     "notation-diff"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" data-highlights=\"[2]\" data-meta=\"lines={1}\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line highlighted\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a</span></span>\n<span class=\"line diff add highlight\" style=\"display: inline-block\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b </span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" data-highlights=\"[2]\" data-meta=\"lines={1}\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line highlighted\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a</span>\n</span><span class=\"line diff add highlight\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> b </span></span></code></pre>"
  },
  {
   "name": "transformers keep inline code",
@@ -457,7 +429,6 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
   "html": "<p>See <code lang=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// [!code ++]</span></code>.</p>"
  },
  {
@@ -477,60 +448,6 @@
     "notation-error-level"
    ]
   },
-  "mermaid": null,
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark . foo\" style=\"background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8\"><code class=\"language-ts\"><span class=\"line diff add\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span></span></code></pre>"
- },
- {
-  "name": "mermaid",
-  "markdown": "```mermaid\nflowchart LR\n  A[Start] --> B{Ok?}\n```\n",
-  "highlight": null,
-  "mermaid": {},
-  "html": "<mermaid content=\"flowchart LR\n  A[Start] --&gt; B{Ok?}\n\"></mermaid>"
- },
- {
-  "name": "mermaid props",
-  "markdown": "```mermaid {.big #chart title=\"My chart\" height=200px}\ngraph TD\n  A --> B\n```\n",
-  "highlight": null,
-  "mermaid": {},
-  "html": "<mermaid class=\"big\" id=\"chart\" title=\"My chart\" height=\"200px\" content=\"graph TD\n  A --&gt; B\n\"></mermaid>"
- },
- {
-  "name": "mermaid theme",
-  "markdown": "```mermaid\ngraph TD\n  A[\"a < b & c\"] --> B\n```\n",
-  "highlight": null,
-  "mermaid": {
-   "theme": "forest",
-   "themeDark": "dark"
-  },
-  "html": "<mermaid theme=\"forest\" theme-dark=\"dark\" content=\"graph TD\n  A[&quot;a &lt; b &amp; c&quot;] --&gt; B\n\"></mermaid>"
- },
- {
-  "name": "mermaid with highlight",
-  "markdown": "```mermaid\ngraph TD\n  A --> B\n```\n\n```ts\nlet a\n```\n",
-  "highlight": {
-   "themes": {
-    "light": "github-light",
-    "dark": "github-dark"
-   },
-   "preStyles": false,
-   "inlineCode": true,
-   "transformers": []
-  },
-  "mermaid": {},
-  "html": "<mermaid content=\"graph TD\n  A --&gt; B\n\"></mermaid>\n<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a</span></span></code></pre>"
- },
- {
-  "name": "mermaid prefix",
-  "markdown": "```mermaidjs\ngraph TD\n```\n\n    indented mermaid\n",
-  "highlight": null,
-  "mermaid": {},
-  "html": "<mermaid content=\"graph TD\n\"></mermaid>\n<pre><code>indented mermaid</code></pre>"
- },
- {
-  "name": "mermaid in component",
-  "markdown": "::note\n```mermaid\ngraph TD\n```\n::\n",
-  "highlight": null,
-  "mermaid": {},
-  "html": "<note></note>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark . foo\" style=\"background-color:#fff;color:#24292e;--shiki-dark-bg:#24292e;--shiki-dark:#e1e4e8\"><code class=\"language-ts\"><span class=\"line diff add\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span></span></code></pre>"
  }
 ]

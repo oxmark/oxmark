@@ -1,0 +1,35 @@
+[
+ {
+  "name": "mermaid",
+  "markdown": "```mermaid\nflowchart LR\n  A[Start] --> B{Ok?}\n```\n",
+  "mermaid": {},
+  "html": "<mermaid content=\"flowchart LR\n  A[Start] --&gt; B{Ok?}\n\"></mermaid>"
+ },
+ {
+  "name": "mermaid props",
+  "markdown": "```mermaid {.big #chart title=\"My chart\" height=200px}\ngraph TD\n  A --> B\n```\n",
+  "mermaid": {},
+  "html": "<mermaid class=\"big\" id=\"chart\" title=\"My chart\" height=\"200px\" content=\"graph TD\n  A --&gt; B\n\"></mermaid>"
+ },
+ {
+  "name": "mermaid theme",
+  "markdown": "```mermaid\ngraph TD\n  A[\"a < b & c\"] --> B\n```\n",
+  "mermaid": {
+   "theme": "forest",
+   "themeDark": "dark"
+  },
+  "html": "<mermaid theme=\"forest\" theme-dark=\"dark\" content=\"graph TD\n  A[&quot;a &lt; b &amp; c&quot;] --&gt; B\n\"></mermaid>"
+ },
+ {
+  "name": "mermaid prefix",
+  "markdown": "```mermaidjs\ngraph TD\n```\n\n    indented mermaid\n",
+  "mermaid": {},
+  "html": "<mermaid content=\"graph TD\n\"></mermaid>\n<pre><code>indented mermaid</code></pre>"
+ },
+ {
+  "name": "mermaid in component",
+  "markdown": "::note\n```mermaid\ngraph TD\n```\n::\n",
+  "mermaid": {},
+  "html": "<note></note>"
+ }
+]
