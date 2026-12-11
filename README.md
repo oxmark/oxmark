@@ -7,6 +7,8 @@
 
 A fast Rust implementation of Comark (Markdown with components).
 
+**Documentation:** [oxmark.cigalis.fr](https://oxmark.cigalis.fr/rust/oxmark), with [guides](https://oxmark.cigalis.fr/guide/getting-started), the [Comark syntax](https://oxmark.cigalis.fr/rust/comark-syntax) and a [migration guide from Comark](https://oxmark.cigalis.fr/migrate/comark). API reference on [docs.rs](https://docs.rs/oxmark).
+
 > **Status:** early development. The parser passes the whole
 > [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) test suite
 > (652/652 examples), the [GFM](https://github.github.com/gfm/) extension
