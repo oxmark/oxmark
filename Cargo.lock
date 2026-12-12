@@ -57,9 +57,9 @@ dependencies = [
 
 [[package]]
 name = "oxmaid"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d308c8eaabf921a7b4d1fbcc8e0e63e97eb336bc267527781bd928c92b4c707e"
+checksum = "ae75f4163fae2eec31023e85d4df15e95fd6206ffe143fb5d7d70de4ba254723"
 
 [[package]]
 name = "oxmark"
