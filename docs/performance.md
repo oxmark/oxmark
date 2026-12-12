@@ -392,3 +392,70 @@ Before the optimizations, oxmark with oxlight was 1.5 times slower than
 Comark with Shiki on the highlighted document. oxlight's cheaper Oniguruma
 searches and the highlighting of code blocks on several threads turned that
 into a 2× lead.
+
+## Whole-stack comparison (2026-12-12)
+
+This section measures oxlight 0.2.0 (oxlight #33 to #37: one tokenizing pass
+for all themes, a Shiki-style prefilter, lazy capture resets, then
+[ferroni](https://crates.io/crates/ferroni)'s multi-pattern scanner in place of
+Oniguruma) under the same oxmark and oxmaid, and compares the result with
+Comark again. The tool and method are those of the
+[2026-12-08 comparison](#method); `scripts/stack_comparison/Cargo.toml` now
+asks for oxmark 0.4 and oxmaid 0.4 so that `[patch.crates-io]` applies to
+current checkouts.
+
+| Repository | Before | After |
+| --- | --- | --- |
+| oxmark | `bc935959` (0.4.0) | `bc935959` (0.4.0) |
+| oxlight | `06d2e00` (0.1.3) | `73efe10` (same code as 0.2.0) |
+| oxmaid | `a98aa72` | `a98aa72` |
+
+```sh
+python3 scripts/stack_comparison/run.py --repos .. \
+    --before oxmark=bc935959,oxlight=06d2e00,oxmaid=a98aa72 \
+    --after oxmark=bc935959,oxlight=73efe10,oxmaid=a98aa72
+```
+
+The cargo registry of this container held other crates than on 2026-12-08,
+so the READMEs input is 214 files, 899 KB. The Rust input is oxlight 0.1.3's
+own sources (225 KB) and the code document 228 KB. The oxmaid row now covers
+2,467 diagrams (2,077 on 2026-12-08). The host was also slower that day: the
+same oxmaid revision ran about 1.4 times slower than on 2026-12-08, so compare
+ratios within a table, not across dates.
+
+### Results
+
+Linux x86_64 cloud container (4 vCPU), Rust 1.97.0, median of 5 alternated
+rounds:
+
+| Workload | oxlight 0.1.3 | oxlight 0.2.0 | Change |
+| --- | ---: | ---: | ---: |
+| oxmark, READMEs, Comark defaults | 9.60 ms | 10.36 ms | noise (same code) |
+| oxmark, READMEs, `Options::gfm()` | 7.99 ms | 7.68 ms | noise (same code) |
+| oxmark, short document ×1000 | 2.70 ms | 2.73 ms | noise (same code) |
+| oxmark + oxlight, Markdown with Rust code, two themes | 143.71 ms | 44.54 ms | **×3.23** |
+| oxlight, Rust, one theme | 181.15 ms | 42.18 ms | **×4.30** |
+| oxlight, Rust, two themes | 212.90 ms | 72.18 ms | **×2.95** |
+| oxlight, JSON, one theme | 73.56 ms | 46.30 ms | **×1.59** |
+| oxmaid, every SVG fixture (2,467 diagrams) | 2874.97 ms | 2914.54 ms | noise (same code) |
+
+Output is identical on every row. The oxmark rows run the same code on both
+sides and show the noise of the host (±8%).
+
+### Comparison with Comark
+
+Same commands as [on 2026-12-08](#comparison-with-comark), with the inputs
+above. Comark 0.10.0, `@comark/plugin-shiki` 0.10.0 and Shiki 4.6.1 on Node
+22.23; the oxmark column is the `after` driver. Median of three alternated
+sessions:
+
+| Input | oxmark 0.4 + oxlight 0.2 | Comark 0.10 | oxmark vs Comark |
+| --- | ---: | ---: | ---: |
+| READMEs, 899 KB | 10.7 ms | 164 ms | 15× faster |
+| Short document ×1000 | 3.0 ms | 66 ms | 22× faster |
+| Markdown with Rust code, two themes | 50 ms | 325 ms | 6.5× faster |
+
+On the highlighted document, oxmark went from 2.0× faster than Comark with
+Shiki (2026-12-08, oxlight 0.1.2) to 6.5× faster. oxmark 0.4.0 on crates.io
+still depends on oxlight 0.1: the gain reaches users with the oxmark release
+that moves to oxlight 0.2.

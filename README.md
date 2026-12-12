@@ -281,32 +281,30 @@ reference output.
 
 **Against Comark.** oxmark renders the same Markdown as
 [Comark](https://github.com/comarkdown/comark), the JavaScript library it
-ports, 18 to 21 times faster, and twice as fast once code is highlighted.
-Same files, same machine (4 vCPU cloud container), default options on both
-sides:
+ports, 15 to 22 times faster, and 6.5 times faster once code is highlighted.
+oxmark 0.4.0 with oxlight 0.2.0 against Comark 0.10 on Node 22, same files,
+same machine (4 vCPU cloud container), default options on both sides, median
+of three alternated sessions on 2026-12-12:
 
-| Input | oxmark 0.2 (main) | Comark 0.10, Node 22 | Speedup |
+| Input | oxmark 0.4 | Comark 0.10 | Speedup |
 | --- | ---: | ---: | ---: |
-| 232 real-world READMEs, 964 KB | 8.4 ms | 151 ms | **18×** |
-| Short document (143 bytes), rendered 1,000 times | 2.1 ms | 45 ms | **21×** |
-| Markdown with 220 KB of Rust code, highlighted in light and dark themes | 116 ms (oxlight) | 234 ms (`@comark/plugin-shiki`) | **2.0×** |
+| 214 real-world READMEs, 899 KB | 10.7 ms | 164 ms | **15×** |
+| Short document (143 bytes), rendered 1,000 times | 3.0 ms | 66 ms | **22×** |
+| Markdown with 228 KB of Rust code, highlighted in light and dark themes | 50 ms (oxlight 0.2) | 325 ms (`@comark/plugin-shiki`) | **6.5×** |
 
-**Gains of the 2026-12-08 optimizations** (oxmark #25, #27 and #28, with
-oxlight #23, #25 and #26 for highlighting). Same driver built on both
-revisions, runs alternated; the HTML is byte-for-byte identical:
+**Gains of oxlight 0.2.0** (oxlight #33 to #37: one tokenizing pass for all
+themes, a Shiki-style prefilter, and [ferroni](https://crates.io/crates/ferroni)'s
+multi-pattern scanner in place of Oniguruma). With the same oxmark, the
+highlighted document drops from 144 ms with oxlight 0.1.3 to 45 ms with
+oxlight 0.2.0 (**×3.2**), with byte-for-byte identical HTML. Markdown
+without code does not change.
 
-| Workload | Before | After | Change |
-| --- | ---: | ---: | ---: |
-| 232 READMEs, Comark defaults | 11.2 ms | 8.1 ms | −28% (instructions −15%) |
-| 232 READMEs, `Options::gfm()` | 7.4 ms | 6.3 ms | −15% (instructions −15%) |
-| Short document, 1,000 renders | 2.5 ms | 2.0 ms | −19% (instructions −21%) |
-| Markdown with Rust code, two themes | 346 ms | 110 ms | **×3.1** |
-
-Before the optimizations, the highlighted document took 346 ms, slower than
-Comark with Shiki; it is now twice as fast. The
-[whole-stack comparison](docs/performance.md#whole-stack-comparison-2026-12-08)
-gives the method, the commands to rerun both tables, and the oxlight and
-oxmaid rows.
+oxmark 0.4.0 on crates.io still depends on oxlight 0.1, so the highlighting
+gain reaches it with the next oxmark release that moves to oxlight 0.2. The
+[whole-stack comparison](docs/performance.md#whole-stack-comparison-2026-12-12)
+gives the method, the commands to rerun these numbers, the oxlight and oxmaid
+rows, and the [2026-12-08 round](docs/performance.md#whole-stack-comparison-2026-12-08)
+before it.
 
 The parser follows the CommonMark reference algorithms with an arena-based
 block tree and inline list, then builds the public tree in one pass. Text is
