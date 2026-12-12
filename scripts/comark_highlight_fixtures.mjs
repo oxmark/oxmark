@@ -12,10 +12,19 @@ import { renderHtml } from '@comark/html'
 import highlight from '@comark/plugin-shiki/core'
 import {
   transformerMetaHighlight,
+  transformerMetaWordHighlight,
   transformerNotationDiff,
   transformerNotationErrorLevel,
   transformerNotationFocus,
   transformerNotationHighlight,
+  transformerNotationWordHighlight,
+  transformerRemoveComments,
+  transformerRemoveLineBreak,
+  transformerRemoveNotationEscape,
+  transformerRenderIndentGuides,
+  transformerRenderLineNumber,
+  transformerRenderWhitespace,
+  transformerStyleToClass,
 } from '@shikijs/transformers'
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '../tests/fixtures/shiki')
@@ -34,6 +43,15 @@ const transformers = {
   'notation-focus': transformerNotationFocus,
   'notation-error-level': transformerNotationErrorLevel,
   'meta-highlight': transformerMetaHighlight,
+  'notation-highlight-word': transformerNotationWordHighlight,
+  'meta-word-highlight': transformerMetaWordHighlight,
+  'remove-comments': transformerRemoveComments,
+  'remove-line-break': transformerRemoveLineBreak,
+  'remove-notation-escape': transformerRemoveNotationEscape,
+  'render-indent-guides': transformerRenderIndentGuides,
+  'render-line-number': transformerRenderLineNumber,
+  'render-whitespace': transformerRenderWhitespace,
+  'style-to-class': transformerStyleToClass,
 }
 const notations = ['notation-diff', 'notation-highlight', 'notation-focus', 'notation-error-level']
 const annotated = [
@@ -80,6 +98,18 @@ const cases = [
   { name: 'transformers jsx and plain', transformers: notations, markdown: '```js\nconst a = 1 // [!code --]\n```\n\n```\nplain // [!code ++]\n```\n\n```nope\nx // [!code ++]\n```\n' },
   { name: 'transformers meta highlight', transformers: ['meta-highlight', 'notation-diff'], markdown: '```ts {2} lines={1}\nlet a\nlet b // [!code ++]\n```\n' },
   { name: 'transformers keep inline code', transformers: notations, markdown: 'See `let a // [!code ++]`{lang=ts}.\n' },
+  { name: 'transformers word highlight', transformers: ['notation-highlight-word', 'notation-diff'], markdown: '```ts {2}\nconst value = 1 // [!code word:value]\nconsole.log(value) // [!code ++]\n// [!code word:log:1]\nconsole.log(value)\n```\n' },
+  { name: 'transformers meta word highlight', transformers: ['meta-word-highlight'], markdown: '```ts /value/ /= 1/ {1}\nconst value = 1\nconsole.log(value)\n```\n' },
+  { name: 'transformers meta word highlight fails', transformers: ['notation-diff', 'meta-word-highlight'], markdown: '```ts /a/\nconst a = 1\n// [!code ++]\nb()\n```\n' },
+  { name: 'transformers render whitespace', transformers: ['render-whitespace'], markdown: '```ts\n\tif (a) {\n\t\treturn   b\n\t}  \n```\n' },
+  { name: 'transformers indent guides', transformers: ['render-indent-guides'], markdown: '```ts\nfunction f() {\n  if (a) {\n\n    b()\n  }\n}\n```\n\n```ts {indent:4}\nif (a) {\n    b()\n}\n```\n' },
+  { name: 'transformers line numbers', transformers: ['render-line-number', 'notation-diff'], markdown: '```ts {1}\nconst a = 1\n// [!code --]\n\nconst b = 2\n```\n' },
+  { name: 'transformers remove comments', transformers: ['remove-comments'], markdown: '```ts\n// leading\nconst a = 1 // trailing\n/* block */ const b = 2\n```\n' },
+  { name: 'transformers remove line break', transformers: ['remove-line-break', 'notation-diff'], markdown: '```ts {2}\nconst a = 1\n\nconst b = 2 // [!code ++]\n```\n' },
+  { name: 'transformers remove notation escape', transformers: ['notation-diff', 'remove-notation-escape'], markdown: '```ts\nconst a = 1 // [\\!code ++]\nconst b = 2 // [!code ++]\n```\n' },
+  { name: 'transformers style to class', transformers: ['style-to-class', 'render-whitespace'], markdown: '```ts\nconst a = 1 // c\n  let b = "x"\n```\n' },
+  { name: 'transformers style to class one theme', transformers: ['style-to-class', 'notation-highlight-word'], themes: { light: 'github-light' }, markdown: '```ts\nconst value = 1 // [!code word:alu]\nvalue\n```\n' },
+  { name: 'transformers all', transformers: Object.keys(transformers).filter(t => !['remove-line-break', 'remove-comments'].includes(t)), markdown: '```ts {1} /odd/\nfunction f() {\n  // [!code focus:2]\n  const word = 1 // [!code word:word]\n  odd(word) // [!code ++]\n}\n```\n' },
   { name: 'transformers pre styles and class', transformers: notations, preStyles: true, markdown: '::pre{.foo}\n```ts\nlet a // [!code ++]\n```\n::\n' },
 ]
 
@@ -93,12 +123,22 @@ for (const c of cases) {
     inlineCode: c.inlineCode ?? true,
     transformers: c.transformers?.map((name) => transformers[name]()),
   })
-  const html = await renderHtml(c.markdown, { plugins: [plugin] })
+  const instances = c.transformers?.map((name) => transformers[name]())
+  const plugin2 = instances ? highlight({
+    themes: Object.fromEntries(Object.entries(themes).map(([k, v]) => [k, theme(v)])),
+    languages,
+    preStyles: c.preStyles ?? false,
+    inlineCode: c.inlineCode ?? true,
+    transformers: instances,
+  }) : plugin
+  const html = await renderHtml(c.markdown, { plugins: [plugin2] })
+  const css = instances?.find((t) => t.getCSS)?.getCSS()
   out.push({
     name: c.name,
     markdown: c.markdown,
     highlight: { themes, preStyles: !!c.preStyles, inlineCode: c.inlineCode ?? true, transformers: c.transformers ?? [] },
     html,
+    ...(css === undefined ? {} : { css }),
   })
 }
 console.log(JSON.stringify(out, null, 1))

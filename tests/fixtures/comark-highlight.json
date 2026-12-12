@@ -432,6 +432,218 @@
   "html": "<p>See <code lang=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">let</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> a </span><span style=\"color:#6A737D;--shiki-dark:#6A737D\">// [!code ++]</span></code>.</p>"
  },
  {
+  "name": "transformers word highlight",
+  "markdown": "```ts {2}\nconst value = 1 // [!code word:value]\nconsole.log(value) // [!code ++]\n// [!code word:log:1]\nconsole.log(value)\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "notation-highlight-word",
+    "notation-diff"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-highlights=\"[2]\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\" class=\"highlighted-word\">value</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span>\n</span><span class=\"line diff add highlight\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">console.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">log</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\" class=\"highlighted-word\">value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">) </span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">console.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\" class=\"highlighted-word\">log</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\" class=\"highlighted-word\">value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span></code></pre>"
+ },
+ {
+  "name": "transformers meta word highlight",
+  "markdown": "```ts /value/ /= 1/ {1}\nconst value = 1\nconsole.log(value)\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "meta-word-highlight"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-meta=\"/value/ /= 1/ {1}\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> </span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\" class=\"highlighted-word\">value</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> </span><span class=\"highlighted-word\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">=</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">console.</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">log</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\" class=\"highlighted-word\">value</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">)</span></span></code></pre>"
+ },
+ {
+  "name": "transformers meta word highlight fails",
+  "markdown": "```ts /a/\nconst a = 1\n// [!code ++]\nb()\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "notation-diff",
+    "meta-word-highlight"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-meta=\"/a/\" class=\"shiki dark:github-dark\"><code class=\"language-ts\">const a = 1\n// [!code ++]\nb()</code></pre>"
+ },
+ {
+  "name": "transformers render whitespace",
+  "markdown": "```ts\n\tif (a) {\n\t\treturn   b\n\t}  \n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "render-whitespace"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span class=\"tab\">\t</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">if</span><span class=\"space\"> </span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">(a)</span><span class=\"space\"> </span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">{</span>\n</span><span class=\"line\"><span class=\"tab\">\t</span><span class=\"tab\">\t</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">return</span><span class=\"space\"> </span><span class=\"space\"> </span><span class=\"space\"> </span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">b</span>\n</span><span class=\"line\"><span class=\"tab\">\t</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span><span class=\"space\"> </span><span class=\"space\"> </span></span></code></pre>"
+ },
+ {
+  "name": "transformers indent guides",
+  "markdown": "```ts\nfunction f() {\n  if (a) {\n\n    b()\n  }\n}\n```\n\n```ts {indent:4}\nif (a) {\n    b()\n}\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "render-indent-guides"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">function</span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\"> f</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">() {</span>\n</span><span class=\"line\"><span class=\"indent\">  </span><span style=\"color:#D73A49;--shiki-dark:#F97583\">if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (a) {</span>\n</span><span class=\"line\"><span class=\"indent\" style=\"--indent-offset: 0ch;\"></span><span class=\"indent\" style=\"--indent-offset: 2ch;\"></span>\n</span><span class=\"line\"><span class=\"indent\">  </span><span class=\"indent\">  </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()</span>\n</span><span class=\"line\"><span class=\"indent\">  </span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>\n<pre data-language=\"ts\" data-meta=\"{indent:4}\" class=\"shiki shiki-themes github-light github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">if</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\"> (a) {</span>\n</span><span class=\"line\"><span class=\"indent\">    </span><span style=\"color:#6F42C1;--shiki-dark:#B392F0\">b</span><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">()</span>\n</span><span class=\"line\"><span style=\"color:#24292E;--shiki-dark:#E1E4E8\">}</span></span></code></pre>"
+ },
+ {
+  "name": "transformers line numbers",
+  "markdown": "```ts {1}\nconst a = 1\n// [!code --]\n\nconst b = 2\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "render-line-number",
+    "notation-diff"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-highlights=\"[1]\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line highlight\"><span class=\"line-number\">1</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span>\n</span><span class=\"line diff remove\"><span class=\"line-number\">2</span>\n</span><span class=\"line\"><span class=\"line-number\">3</span>\n</span><span class=\"line\"><span class=\"line-number\">4</span><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span></code></pre>"
+ },
+ {
+  "name": "transformers remove comments",
+  "markdown": "```ts\n// leading\nconst a = 1 // trailing\n/* block */ const b = 2\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "remove-comments"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki dark:github-dark\"><code class=\"language-ts\">// leading\nconst a = 1 // trailing\n/* block */ const b = 2</code></pre>"
+ },
+ {
+  "name": "transformers remove line break",
+  "markdown": "```ts {2}\nconst a = 1\n\nconst b = 2 // [!code ++]\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "remove-line-break",
+    "notation-diff"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-highlights=\"[2]\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span></span><span class=\"line highlight\"></span><span class=\"line diff add\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span></code></pre>"
+ },
+ {
+  "name": "transformers remove notation escape",
+  "markdown": "```ts\nconst a = 1 // [\\!code ++]\nconst b = 2 // [!code ++]\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "notation-diff",
+    "remove-notation-escape"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark has-diff dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> a</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 1</span><span style=\"color:#6A737D;--shiki-dark:#6A737D\"> // [!code ++]</span>\n</span><span class=\"line diff add\"><span style=\"color:#D73A49;--shiki-dark:#F97583\">const</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> b</span><span style=\"color:#D73A49;--shiki-dark:#F97583\"> =</span><span style=\"color:#005CC5;--shiki-dark:#79B8FF\"> 2</span></span></code></pre>"
+ },
+ {
+  "name": "transformers style to class",
+  "markdown": "```ts\nconst a = 1 // c\n  let b = \"x\"\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "style-to-class",
+    "render-whitespace"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light github-dark __shiki_18d7xz dark:github-dark\"><code class=\"language-ts\"><span class=\"line\"><span class=\"__shiki_2zefwf\">const</span><span class=\"__shiki_18al46 space\"> </span><span class=\"__shiki_18al46\">a</span><span class=\"__shiki_2zefwf space\"> </span><span class=\"__shiki_2zefwf\">=</span><span class=\"__shiki_18al46 space\"> </span><span class=\"__shiki_18al46\">1</span><span class=\"__shiki_25k1wy space\"> </span><span class=\"__shiki_25k1wy\">//</span><span class=\"__shiki_25k1wy space\"> </span><span class=\"__shiki_25k1wy\">c</span>\n</span><span class=\"line\"><span class=\"__shiki_2zefwf space\"> </span><span class=\"__shiki_2zefwf space\"> </span><span class=\"__shiki_2zefwf\">let</span><span class=\"__shiki_26r52b space\"> </span><span class=\"__shiki_26r52b\">b</span><span class=\"__shiki_26r52b space\"> </span><span class=\"__shiki_2zefwf\">=</span><span class=\"__shiki_1w1f48 space\"> </span><span class=\"__shiki_1w1f48\">\"x\"</span></span></code></pre>",
+  "css": ".__shiki_2zefwf{color:#D73A49;--shiki-dark:#F97583}.__shiki_18al46{color:#005CC5;--shiki-dark:#79B8FF}.__shiki_25k1wy{color:#6A737D;--shiki-dark:#6A737D}.__shiki_26r52b{color:#24292E;--shiki-dark:#E1E4E8}.__shiki_1w1f48{color:#032F62;--shiki-dark:#9ECBFF}.__shiki_18d7xz{background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8}"
+ },
+ {
+  "name": "transformers style to class one theme",
+  "markdown": "```ts\nconst value = 1 // [!code word:alu]\nvalue\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "style-to-class",
+    "notation-highlight-word"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-light __shiki_it1vqg\"><code class=\"language-ts\"><span class=\"line\"><span class=\"__shiki_14ehgy\">const</span><span class=\"__shiki_12ls7s\"> v</span><span class=\"__shiki_12ls7s highlighted-word\">alu</span><span class=\"__shiki_12ls7s\">e</span><span class=\"__shiki_14ehgy\"> =</span><span class=\"__shiki_12ls7s\"> 1</span>\n</span><span class=\"line\"><span class=\"__shiki_jjvyw2\">v</span><span class=\"__shiki_jjvyw2 highlighted-word\">alu</span><span class=\"__shiki_jjvyw2\">e</span></span></code></pre>",
+  "css": ".__shiki_14ehgy{color:#D73A49}.__shiki_12ls7s{color:#005CC5}.__shiki_2ee0u8{color:#6A737D}.__shiki_jjvyw2{color:#24292E}.__shiki_it1vqg{background-color:#fff;color:#24292e}"
+ },
+ {
+  "name": "transformers all",
+  "markdown": "```ts {1} /odd/\nfunction f() {\n  // [!code focus:2]\n  const word = 1 // [!code word:word]\n  odd(word) // [!code ++]\n}\n```\n",
+  "highlight": {
+   "themes": {
+    "light": "github-light",
+    "dark": "github-dark"
+   },
+   "preStyles": false,
+   "inlineCode": true,
+   "transformers": [
+    "notation-diff",
+    "notation-highlight",
+    "notation-focus",
+    "notation-error-level",
+    "meta-highlight",
+    "notation-highlight-word",
+    "meta-word-highlight",
+    "remove-notation-escape",
+    "render-indent-guides",
+    "render-line-number",
+    "render-whitespace",
+    "style-to-class"
+   ]
+  },
+  "html": "<pre data-language=\"ts\" data-highlights=\"[1]\" data-meta=\"/odd/\" class=\"shiki dark:github-dark\"><code class=\"language-ts\">function f() {\n  // [!code focus:2]\n  const word = 1 // [!code word:word]\n  odd(word) // [!code ++]\n}</code></pre>",
+  "css": ".__shiki_2zefwf{color:#D73A49;--shiki-dark:#F97583}.__shiki_1iv3gc{color:#6F42C1;--shiki-dark:#B392F0}.__shiki_26r52b{color:#24292E;--shiki-dark:#E1E4E8}.__shiki_25k1wy{color:#6A737D;--shiki-dark:#6A737D}.__shiki_18al46{color:#005CC5;--shiki-dark:#79B8FF}"
+ },
+ {
   "name": "transformers pre styles and class",
   "markdown": "::pre{.foo}\n```ts\nlet a // [!code ++]\n```\n::\n",
   "highlight": {

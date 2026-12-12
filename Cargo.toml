@@ -21,7 +21,7 @@ highlight = ["dep:oxlight"]
 mermaid = ["dep:oxmaid"]
 
 [dependencies]
-oxlight = { version = "0.2", optional = true }
+oxlight = { version = "0.3", optional = true }
 oxmaid = { version = "0.4", optional = true }
 
 [dev-dependencies]

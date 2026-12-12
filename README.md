@@ -192,8 +192,10 @@ files, so only load themes you trust.
 
 #### Annotations (Shiki transformers)
 
-`Highlight::transformers` applies the line transformers of
-`@shikijs/transformers` to code blocks, like Comark's `transformers` option.
+`Highlight::transformers` applies the transformers of
+`@shikijs/transformers` (all 14 that need no options, see
+[oxlight](https://github.com/oxmark/oxlight#transformers)) to code blocks,
+like Comark's `transformers` option.
 They are off by default, as in Comark:
 
 ```rust,ignore
@@ -217,9 +219,19 @@ shows. `Transformer::MetaHighlight` reads the rest of the info string
 (`data-meta`); Comark's own `{1,3-5}` keeps working on top of the
 transformers. Inline code is not transformed, as in Comark.
 
-Not ported: custom transformers, the other transformers of
-`@shikijs/transformers`, and the `ts-type` and `vue-html` inline grammar
-contexts.
+The other transformers work the same way: `Transformer::RenderLineNumber`,
+`RenderWhitespace`, `RenderIndentGuides` (`{indent:4}` in the info string),
+`NotationWordHighlight` (`// [!code word:x]`), `MetaWordHighlight` (`/x/` in
+the info string), `RemoveLineBreak`, `RemoveNotationEscape`, and
+`StyleToClass`, whose CSS comes from `highlighter.style_to_class_css()`.
+`RemoveComments` removes comments, where Comark leaves the block
+unhighlighted (it does not pass `includeExplanation` to Shiki). A block whose
+transformers fail, like a `/word/` decoration after a removed line, is left
+unhighlighted, as in Comark.
+
+Not ported: custom transformers, `transformerNotationMap` and
+`transformerCompactLineOptions` (they need options), and the `ts-type` and
+`vue-html` inline grammar contexts.
 
 ### Mermaid (`HtmlOptions::mermaid`, `mermaid` feature)
 

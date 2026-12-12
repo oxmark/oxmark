@@ -1297,7 +1297,14 @@ impl<'s> CodeInfo<'s> {
         }
         loop {
             if let Some(body) = rest.strip_prefix('{') {
-                let Some(close) = body.find('}').filter(|&c| c > 0) else {
+                // Comark's `/^\{([0-9,-\s]+)\}/`: anything else, like
+                // `{indent:4}`, starts the meta.
+                let Some(close) = body.find('}').filter(|&c| {
+                    c > 0
+                        && body[..c].chars().all(|ch| {
+                            ch.is_ascii_digit() || ch == ',' || ch == '-' || is_js_space(ch)
+                        })
+                }) else {
                     break;
                 };
                 for part in body[..close].split(',') {
@@ -1738,6 +1745,21 @@ fn tagfilter(out: &mut String, html: &str) {
         }
     }
     out.push_str(&html[last..]);
+}
+
+/// JavaScript's `\s`.
+fn is_js_space(c: char) -> bool {
+    matches!(
+        c,
+        '\t' | '\n' | '\u{b}' | '\u{c}' | '\r' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
+            ..='\u{200a}'
+                | '\u{2028}'
+                | '\u{2029}'
+                | '\u{202f}'
+                | '\u{205f}'
+                | '\u{3000}'
+                | '\u{feff}'
+    )
 }
 
 #[cfg(test)]
