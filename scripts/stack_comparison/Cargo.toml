@@ -10,9 +10,9 @@ publish = false
 [workspace]
 
 [dependencies]
-oxmark = { version = "0.2", features = ["highlight", "mermaid"] }
+oxmark = { version = "0.4", features = ["highlight", "mermaid"] }
 oxlight = "0.1"
-oxmaid = "0.3"
+oxmaid = "0.4"
 
 [profile.release]
 debug = true
