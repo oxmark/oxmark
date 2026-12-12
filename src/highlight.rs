@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 use oxlight::{
-    font_style, HighlightOptions, HighlightedCode, Highlighter, ThemedToken, TokensResult,
-    Transformer,
+    font_style, HighlightOptions, HighlightedCode, Highlighter, LineNode, ThemedToken,
+    TokensResult, Transformer,
 };
 
 use crate::ast::{Attributes, Block, Code, CodeBlock, Node};
@@ -64,7 +64,7 @@ pub struct Highlight<'a> {
     /// of the light theme, and of the dark theme as CSS variables
     /// (Comark's `preStyles`). Defaults to `false`.
     pub pre_styles: bool,
-    /// The line transformers of `@shikijs/transformers` applied to code
+    /// The transformers of `@shikijs/transformers` applied to code
     /// blocks (Comark's `transformers`), such as
     /// [`Transformer::NotationDiff`] for `// [!code ++]` comments. Empty by
     /// default, as in Comark. Inline code is not transformed.
@@ -156,8 +156,10 @@ impl<'a> State<'a> {
         let mut options = HighlightOptions::with_themes("", themes);
         // Comark renders the tokens itself, so these only affect tokenizing.
         options.tabindex = None;
-        options.root_style = false;
         options.transformers = config.transformers.to_vec();
+        // Comark drops the `<pre>` style of Shiki, but `transformerStyleToClass`
+        // turns it into a class first.
+        options.root_style = options.transformers.contains(&Transformer::StyleToClass);
         let dark_class = config
             .dark
             .map(|name| format!(" dark:{name}"))
@@ -409,7 +411,6 @@ pub(crate) fn code_block(
             }
         }
         Some(Highlighted::Lines(result)) => {
-            // Shiki already merged whitespace: one span per token.
             let last = result.lines.len().saturating_sub(1);
             for (i, line) in result.lines.iter().enumerate() {
                 r.push("<span class=\"");
@@ -418,12 +419,8 @@ pub(crate) fn code_block(
                     r.push(" highlight");
                 }
                 r.push("\">");
-                for token in &line.tokens {
-                    open_span(r.out, token);
-                    escape_text(r.out, &token.content);
-                    r.push("</span>");
-                }
-                if i < last || result.trailing_newline {
+                line_nodes(r.out, &line.children);
+                if result.line_breaks && (i < last || result.trailing_newline) {
                     r.push("\n");
                 }
                 r.push("</span>");
@@ -521,6 +518,28 @@ fn spans(out: &mut String, line: &[ThemedToken]) {
 }
 
 /// Writes `<span style="...">`, with Shiki's `getTokenStyleObject`.
+/// The spans of a transformed line (Comark's `hastToNode` then its renderer).
+fn line_nodes(out: &mut String, nodes: &[LineNode]) {
+    for node in nodes {
+        match node {
+            LineNode::Span(span) => {
+                out.push_str("<span");
+                for (key, value) in &span.attributes {
+                    out.push(' ');
+                    out.push_str(key);
+                    out.push_str("=\"");
+                    escape_attr(out, value);
+                    out.push('"');
+                }
+                out.push('>');
+                line_nodes(out, &span.children);
+                out.push_str("</span>");
+            }
+            LineNode::Text(text) => escape_text(out, text),
+        }
+    }
+}
+
 fn open_span(out: &mut String, token: &ThemedToken) {
     let start = out.len();
     out.push_str("<span style=\"");

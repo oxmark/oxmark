@@ -9,9 +9,16 @@ use serde_json::Value;
 
 /// Known differences:
 /// - Comark drops a Mermaid fence nested in a component (a Comark bug);
+/// - Comark does not pass `includeExplanation` to Shiki, so
+///   `transformerRemoveComments` throws and the block is left unhighlighted;
+///   oxmark removes the comments;
 /// - in `<style>a {`, oxlight gives the `a` selector its own token, Shiki
 ///   does not, and oxmark escapes the `&` of `&amp;` in code (see the README).
-const SKIPPED: &[&str] = &["mermaid in component", "html with embedded css and js"];
+const SKIPPED: &[&str] = &[
+    "mermaid in component",
+    "html with embedded css and js",
+    "transformers remove comments",
+];
 
 /// Comark indents nested blocks; line indents are ignored.
 fn normalize(html: &str) -> String {
@@ -107,11 +114,22 @@ fn matches_comark() {
         ran += 1;
         let markdown = case["markdown"].as_str().unwrap();
         let expected = case["html"].as_str().unwrap();
+        #[cfg(feature = "highlight")]
+        hl.clear_style_to_class();
         let actual = to_html_with(markdown, &Options::default(), &html);
         if normalize(&actual) != normalize(expected) {
             failures.push(format!(
                 "--- {name}\n{markdown}\nexpected:\n{expected}\nactual:\n{actual}"
             ));
+        }
+        #[cfg(feature = "highlight")]
+        if let Some(css) = case["css"].as_str() {
+            let actual = hl.style_to_class_css();
+            if actual != css {
+                failures.push(format!(
+                    "--- {name} (css)\nexpected: {css}\nactual:   {actual}"
+                ));
+            }
         }
     }
     assert!(ran > 0);
