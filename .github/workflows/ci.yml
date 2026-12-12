@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.87"
+          toolchain: "1.94"
       - run: cargo test --all-features --lib --tests --no-run
 
   fuzz-build:

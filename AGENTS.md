@@ -8,7 +8,7 @@ Integration tests live in `tests/`. Reference cases, grammars, and themes live i
 
 ## Build and Development
 
-CI uses stable Rust. Keep changes compatible with the Rust 1.87 minimum declared in `Cargo.toml`.
+CI uses stable Rust. Keep changes compatible with the Rust 1.94 minimum declared in `Cargo.toml`.
 
 - `cargo build` builds the default library. Add `--all-features` to build both rendering integrations.
 - `cargo run --example md2html < README.md` converts Markdown from stdin to HTML on stdout.
