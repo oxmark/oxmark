@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/oxmark/oxmark/compare/v0.4.0...v0.5.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* the minimum supported Rust version is now 1.94.
+
+### Features
+
+* highlight with oxlight 0.2 ([#37](https://github.com/oxmark/oxmark/issues/37)) ([61e4363](https://github.com/oxmark/oxmark/commit/61e436347ca2fc87c997338e3b96f5d98fc4bf81))
+* render every transformer of @shikijs/transformers like Comark ([#40](https://github.com/oxmark/oxmark/issues/40)) ([00610fb](https://github.com/oxmark/oxmark/commit/00610fb9cc57cb14586837f6a16ef794303b9c8d))
+* render Mermaid diagrams with oxmaid 0.5 ([#41](https://github.com/oxmark/oxmark/issues/41)) ([0e0a22b](https://github.com/oxmark/oxmark/commit/0e0a22be31fc23c9768fada4b40e4bc920d20e26))
+
 ## [0.4.0](https://github.com/oxmark/oxmark/compare/v0.3.0...v0.4.0) (2026-12-11)
 
 
