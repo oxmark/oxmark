@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/oxmark/oxmark/compare/v0.5.0...v0.5.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* catch up with Comark 0.10.1 ([#44](https://github.com/oxmark/oxmark/issues/44)) ([c08223e](https://github.com/oxmark/oxmark/commit/c08223ef422e08ef01555d187e23283c05fa1b79))
+
 ## [0.5.0](https://github.com/oxmark/oxmark/compare/v0.4.0...v0.5.0) (2026-12-13)
 
 
