@@ -45,9 +45,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "oxlight"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eae2cadcb256b0453c91078cccc0ba1958b4ff0ef7b9ee8ae239c048d43c3ed2"
+checksum = "9158a0ffef2dc7cfaeb39790ca6f672a08791cd236a02adc4741fbd7bd0dec40"
 dependencies = [
  "ferroni",
  "serde",
@@ -57,9 +57,9 @@ dependencies = [
 
 [[package]]
 name = "oxmaid"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae75f4163fae2eec31023e85d4df15e95fd6206ffe143fb5d7d70de4ba254723"
+checksum = "0470b1307007fbf0d6ae79fa3318abbc36df23cb6c6e50c225750a3d207c8719"
 
 [[package]]
 name = "oxmark"
