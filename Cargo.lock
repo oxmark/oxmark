@@ -63,7 +63,7 @@ checksum = "ae75f4163fae2eec31023e85d4df15e95fd6206ffe143fb5d7d70de4ba254723"
 
 [[package]]
 name = "oxmark"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "oxlight",
  "oxmaid",
