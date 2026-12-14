@@ -75,8 +75,10 @@ pub enum Block<'a> {
     /// An HTML element at block level, when
     /// [`Options::html`](crate::Options::html) is enabled.
     HtmlElement(HtmlElement<'a>),
-    /// An HTML comment, a processing instruction or a declaration at block
-    /// level, when [`Options::html`](crate::Options::html) is enabled.
+    /// An HTML comment at block level, when
+    /// [`Options::html`](crate::Options::html) is enabled. Processing
+    /// instructions, CDATA sections and declarations become text, as in
+    /// Comark.
     HtmlComment(Cow<'a, str>),
 }
 
@@ -438,9 +440,10 @@ pub enum Inline<'a> {
     /// An HTML element inside inline content, when
     /// [`Options::html`](crate::Options::html) is enabled.
     HtmlElement(Box<HtmlElement<'a>>),
-    /// An HTML comment, a processing instruction or a declaration inside
-    /// inline content, when [`Options::html`](crate::Options::html) is
-    /// enabled. Holds the text between `<!--` and `-->`, or the whole tag.
+    /// An HTML comment inside inline content, when
+    /// [`Options::html`](crate::Options::html) is enabled. Holds the text
+    /// between `<!--` and `-->`. Processing instructions, CDATA sections and
+    /// declarations become text, as in Comark.
     HtmlComment(Cow<'a, str>),
 }
 

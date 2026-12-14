@@ -139,6 +139,7 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
         diagrams: 0,
         #[cfg(feature = "highlight")]
         highlight: options.highlight.as_ref().map(crate::highlight::State::new),
+        media_src: false,
     };
     #[cfg(feature = "highlight")]
     if let Some(state) = r.highlight.as_mut() {
@@ -205,6 +206,9 @@ pub(crate) struct Renderer<'o, 'w> {
     /// Highlighting options resolved once per document.
     #[cfg(feature = "highlight")]
     pub(crate) highlight: Option<crate::highlight::State<'o>>,
+    /// Whether the tag being opened loads a document or media from `src`,
+    /// where a `data:` image URL is not safe either.
+    media_src: bool,
 }
 
 enum Scope<'a> {
@@ -276,6 +280,13 @@ impl<'w> Renderer<'_, 'w> {
     /// Writes attributes: `extra` first, then each list in order. A later
     /// value replaces an earlier one at its position, and classes are joined.
     fn attrs(&mut self, tag: &str, extra: &[Attr<'_>], lists: &[&Attributes<'_>]) {
+        self.media_src =
+            self.opts.sanitize && MEDIA_SRC_TAGS.iter().any(|t| t.eq_ignore_ascii_case(tag));
+        self.tag_attrs(tag, extra, lists);
+        self.media_src = false;
+    }
+
+    fn tag_attrs(&mut self, tag: &str, extra: &[Attr<'_>], lists: &[&Attributes<'_>]) {
         if self.opts.sanitize && tag.eq_ignore_ascii_case("object") {
             return;
         }
@@ -345,7 +356,7 @@ impl<'w> Renderer<'_, 'w> {
     ) {
         let count = own.len() + lists.iter().map(|l| l.0.len()).sum::<usize>();
         let mut class_written = false;
-        let style = style.filter(|v| !self.opts.sanitize || is_safe_attr("style", v));
+        let style = style.filter(|v| !self.opts.sanitize || is_safe_attr("style", v, false));
         let mut style_written = false;
         self.push("<");
         self.push(tag);
@@ -394,7 +405,7 @@ impl<'w> Renderer<'_, 'w> {
             Some((key, Some(value))) => (key, value),
             None => (name, Cow::Borrowed(value)),
         };
-        (!self.opts.sanitize || is_safe_attr(name, &value)).then_some(value)
+        (!self.opts.sanitize || is_safe_attr(name, &value, false)).then_some(value)
     }
 
     /// A resolved binding has a name and an optional rendered value.
@@ -424,7 +435,7 @@ impl<'w> Renderer<'_, 'w> {
         if !is_safe_attr_name(key) || (name == "id" && value.is_empty()) {
             return;
         }
-        if self.opts.sanitize && !is_safe_attr(name, value) {
+        if self.opts.sanitize && !is_safe_attr(name, value, self.media_src) {
             return;
         }
         self.push(" ");
@@ -645,8 +656,15 @@ impl<'w> Renderer<'_, 'w> {
         }
         self.open_tag(tag, &own, extra);
         self.push("\n");
+        // Comark keeps every paragraph of a list item, unless it unwraps them
+        // and the whole list is tight in its sense (see `comark_tight_item`).
+        let tight = if self.comark {
+            self.opts.unwrap && list.tight && list.items.iter().all(comark_tight_item)
+        } else {
+            list.tight
+        };
         for item in &list.items {
-            self.item(item, list.tight);
+            self.item(item, tight);
         }
         self.cr();
         self.push("</");
@@ -662,8 +680,6 @@ impl<'w> Renderer<'_, 'w> {
         } else {
             &[]
         };
-        // Comark keeps every paragraph, tight or not, and unwraps a single one.
-        let tight = tight && !comark;
         let unwrap =
             comark && self.opts.unwrap && matches!(item.children.as_slice(), [Block::Paragraph(_)]);
         match (unwrap, item.children.first()) {
@@ -1169,8 +1185,16 @@ fn normalize_attr_name(name: &str) -> Cow<'_, str> {
     )
 }
 
-/// Comark's security rules for one attribute.
-fn is_safe_attr(name: &str, value: &str) -> bool {
+/// Elements whose `src` loads a document or media, never an image, so that
+/// a `data:` URL is rejected there too (Comark's `DATA_UNSAFE_SRC_TAGS`).
+const MEDIA_SRC_TAGS: &[&str] = &[
+    "iframe", "frame", "frameset", "embed", "object", "script", "audio", "video", "track",
+    "portal", "base",
+];
+
+/// Comark's security rules for one attribute. `media_src` tells that the
+/// element loads a document or media from `src` (see [`MEDIA_SRC_TAGS`]).
+fn is_safe_attr(name: &str, value: &str, media_src: bool) -> bool {
     let normalized = normalize_attr_name(name);
     let n = normalized.as_ref();
     if n.starts_with("on")
@@ -1232,7 +1256,7 @@ fn is_safe_attr(name: &str, value: &str) -> bool {
             || compact.contains("expression(")
             || compact.contains("url(data:text"));
     }
-    is_safe_url(value, n.ends_with("src") || n == "poster")
+    is_safe_url(value, (n.ends_with("src") && !media_src) || n == "poster")
 }
 
 /// Decodes a JSON string literal (`"..."`), if `value` is one.
@@ -1696,12 +1720,22 @@ pub fn is_safe_url(url: &str, image: bool) -> bool {
         b"data" => {
             image && {
                 let rest = url[i..].trim_start().to_ascii_lowercase();
-                ["image/png", "image/gif", "image/jpeg", "image/webp"]
-                    .iter()
-                    .any(|t| {
-                        rest.starts_with(t)
-                            && matches!(rest.as_bytes().get(t.len()), Some(b';' | b','))
-                    })
+                // Comark's raster types: SVG can run script.
+                [
+                    "image/png",
+                    "image/jpeg",
+                    "image/jpg",
+                    "image/gif",
+                    "image/webp",
+                    "image/avif",
+                    "image/bmp",
+                    "image/x-icon",
+                    "image/vnd.microsoft.icon",
+                ]
+                .iter()
+                .any(|t| {
+                    rest.starts_with(t) && matches!(rest.as_bytes().get(t.len()), Some(b';' | b','))
+                })
             }
         }
         _ => true,
@@ -1760,6 +1794,27 @@ fn is_js_space(c: char) -> bool {
                 | '\u{3000}'
                 | '\u{feff}'
     )
+}
+
+/// Whether Comark drops the `<p>` of a tight list item's leading paragraph
+/// (`isTightLeadParagraph`): the paragraph must open the item, carry no
+/// attributes and be followed only by lists, code blocks, block quotes or
+/// tables. One item that does not qualify keeps every `<p>` of its list.
+fn comark_tight_item(item: &ListItem<'_>) -> bool {
+    let mut lead_attrs = false;
+    item.children
+        .iter()
+        .enumerate()
+        .all(|(i, block)| match block {
+            Block::Paragraph(p) => {
+                lead_attrs = !p.attrs.is_empty();
+                i == 0
+            }
+            Block::List(_) | Block::CodeBlock(_) | Block::BlockQuote(_) | Block::Table(_) => {
+                !lead_attrs
+            }
+            _ => false,
+        })
 }
 
 #[cfg(test)]

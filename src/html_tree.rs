@@ -284,18 +284,27 @@ impl<'a> Walk<'a> {
     }
 
     /// The blocks of a container, with their own stack so that tags opened
-    /// inside cannot capture the container's siblings. In a component, the
-    /// blocks are not delivered to the open frames (Comark's slot walk).
+    /// inside cannot capture the container's siblings. A component or slot
+    /// walks its blocks like the document does (Comark's slot walk): frames
+    /// still open after a block span blocks, and the next block goes into
+    /// them unless it was closed beside them.
     fn scoped_blocks(&mut self, blocks: Vec<Block<'a>>, deliver: bool) -> Vec<Block<'a>> {
         let outer = mem::take(&mut self.stack);
         self.outer_depth += outer.len();
         let mut items = Vec::with_capacity(blocks.len());
         for block in blocks {
-            let (out, _) = self.block(block);
+            let (out, sibling) = self.block(block);
             let out = if deliver {
                 self.deliver_inline(out)
             } else {
-                out
+                for frame in &mut self.stack {
+                    frame.block = true;
+                }
+                if sibling {
+                    out
+                } else {
+                    self.deliver_block(out)
+                }
             };
             push_out(&mut items, out);
         }
@@ -346,9 +355,12 @@ impl<'a> Walk<'a> {
     fn html(&mut self, raw: Cow<'a, str>) -> Out<'a> {
         match parse_tag(&raw) {
             Tag::Comment(range) => Out::One(Item::Comment(sub(&raw, range))),
+            // A processing instruction, CDATA section or declaration stays
+            // text, escaped when rendered, like Comark 0.10.1 does: as a
+            // comment, its payload could end the comment.
             Tag::Other => match self.comment_tag(&raw, true) {
                 Some(out) => out,
-                None => Out::One(Item::Comment(raw)),
+                None => Out::One(Item::Inline(Inline::Text(raw))),
             },
             Tag::Close(name) => {
                 let Some(index) = self.stack.iter().rposition(|f| {

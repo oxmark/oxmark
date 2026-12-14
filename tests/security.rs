@@ -161,10 +161,41 @@ fn html_comments_cannot_end_early() {
         html("<!-- a --!> <img src=x onerror=alert(1)> -->"),
         "<!-- a --!&gt; <img src=x onerror=alert(1)&gt; -->\n"
     );
+}
+
+#[test]
+fn data_images_only_load_where_an_image_is_expected() {
+    for (md, expected) in [
+        (
+            "<video src=\"data:image/png;base64,AA\" poster=\"data:image/png;base64,AA\"></video>",
+            "<video poster=\"data:image/png;base64,AA\"></video>\n",
+        ),
+        (
+            "::video{src=\"data:image/png;base64,AA\"}\n::",
+            "<video></video>\n",
+        ),
+        ("<a href=\"data:image/png;base64,AA\">x</a>", "<a>x</a>\n"),
+        ("<img src=\"data:image/svg+xml;base64,AA\">", "<img>\n"),
+        (
+            "<img src=\"data:image/avif;base64,AA\">",
+            "<img src=\"data:image/avif;base64,AA\">\n",
+        ),
+    ] {
+        assert_eq!(html(md), expected, "{md}");
+    }
+}
+
+#[test]
+fn processing_instructions_and_declarations_are_text() {
     assert_eq!(
         html("<![CDATA[ x ]]> <?php x ?>"),
-        "<p><!--<![CDATA[ x ]]&gt;--> <!--<?php x ?&gt;--></p>\n"
+        "<p>&lt;![CDATA[ x ]]&gt; &lt;?php x ?&gt;</p>\n"
     );
+    assert_eq!(
+        html("a <?x --><script>alert(1)</script> ?> b"),
+        "<p>a &lt;?x --&gt;&lt;script&gt;alert(1)&lt;/script&gt; ?&gt; b</p>\n"
+    );
+    assert_eq!(html("<!DOCTYPE html>"), "<p>&lt;!DOCTYPE html&gt;</p>\n");
 }
 
 #[test]

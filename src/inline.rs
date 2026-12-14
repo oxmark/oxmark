@@ -1054,12 +1054,7 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
     fn inline_component(&mut self) -> bool {
         let start = self.pos;
         let b = self.b;
-        if start > 0
-            && !matches!(
-                b[start - 1],
-                b' ' | b'\t' | b'\n' | b'*' | b'_' | b'[' | b']' | b'}' | b')' | b'>'
-            )
-        {
+        if !inline_component_boundary(&self.subject[..start]) {
             return false;
         }
         let name_start = start + 1;
@@ -1664,6 +1659,125 @@ fn has_bracket_or_backslash(word: u64) -> bool {
         x.wrapping_sub(LO) & !x & HI
     };
     (has(b'[') | has(b']') | has(b'\\')) != 0
+}
+
+/// Whether an inline component may start after `before` (Comark's
+/// `isInlineComponentBoundary`): at the start, or after whitespace, an
+/// opening bracket, a quotation mark or one of `*_]}>)`. `{` is left out,
+/// as it opens attributes.
+fn inline_component_boundary(before: &str) -> bool {
+    let Some(c) = before.chars().next_back() else {
+        return true;
+    };
+    if c.is_ascii() {
+        return matches!(
+            c,
+            ' ' | '\t'
+                | '\n'
+                | '\x0b'
+                | '\x0c'
+                | '\r'
+                | '('
+                | '['
+                | '"'
+                | '\''
+                | '*'
+                | '_'
+                | ']'
+                | '}'
+                | ')'
+                | '>'
+        );
+    }
+    // JavaScript's `[\s\p{Ps}\p{Quotation_Mark}]`, which only holds BMP
+    // characters, generated with Node 22.
+    matches!(
+        c,
+        '\u{a0}'
+            | '\u{ab}'
+            | '\u{bb}'
+            | '\u{f3a}'
+            | '\u{f3c}'
+            | '\u{1680}'
+            | '\u{169b}'
+            | '\u{2000}'..='\u{200a}'
+            | '\u{2018}'..='\u{201f}'
+            | '\u{2028}'..='\u{2029}'
+            | '\u{202f}'
+            | '\u{2039}'..='\u{203a}'
+            | '\u{2045}'
+            | '\u{205f}'
+            | '\u{207d}'
+            | '\u{208d}'
+            | '\u{2308}'
+            | '\u{230a}'
+            | '\u{2329}'
+            | '\u{2768}'
+            | '\u{276a}'
+            | '\u{276c}'
+            | '\u{276e}'
+            | '\u{2770}'
+            | '\u{2772}'
+            | '\u{2774}'
+            | '\u{27c5}'
+            | '\u{27e6}'
+            | '\u{27e8}'
+            | '\u{27ea}'
+            | '\u{27ec}'
+            | '\u{27ee}'
+            | '\u{2983}'
+            | '\u{2985}'
+            | '\u{2987}'
+            | '\u{2989}'
+            | '\u{298b}'
+            | '\u{298d}'
+            | '\u{298f}'
+            | '\u{2991}'
+            | '\u{2993}'
+            | '\u{2995}'
+            | '\u{2997}'
+            | '\u{29d8}'
+            | '\u{29da}'
+            | '\u{29fc}'
+            | '\u{2e22}'
+            | '\u{2e24}'
+            | '\u{2e26}'
+            | '\u{2e28}'
+            | '\u{2e42}'
+            | '\u{2e55}'
+            | '\u{2e57}'
+            | '\u{2e59}'
+            | '\u{2e5b}'
+            | '\u{3000}'
+            | '\u{3008}'
+            | '\u{300a}'
+            | '\u{300c}'..='\u{3010}'
+            | '\u{3014}'
+            | '\u{3016}'
+            | '\u{3018}'
+            | '\u{301a}'
+            | '\u{301d}'..='\u{301f}'
+            | '\u{fd3f}'
+            | '\u{fe17}'
+            | '\u{fe35}'
+            | '\u{fe37}'
+            | '\u{fe39}'
+            | '\u{fe3b}'
+            | '\u{fe3d}'
+            | '\u{fe3f}'
+            | '\u{fe41}'..='\u{fe44}'
+            | '\u{fe47}'
+            | '\u{fe59}'
+            | '\u{fe5b}'
+            | '\u{fe5d}'
+            | '\u{feff}'
+            | '\u{ff02}'
+            | '\u{ff07}'..='\u{ff08}'
+            | '\u{ff3b}'
+            | '\u{ff5b}'
+            | '\u{ff5f}'
+            | '\u{ff62}'..='\u{ff63}'
+    )
 }
 
 #[cfg(test)]
