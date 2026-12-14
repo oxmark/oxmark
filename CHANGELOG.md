@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/oxmark/oxmark/compare/v0.5.1...v0.6.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* render Mermaid diagrams with oxmaid 0.6 ([#46](https://github.com/oxmark/oxmark/issues/46))
+
+### Features
+
+* render Mermaid diagrams with oxmaid 0.6 ([#46](https://github.com/oxmark/oxmark/issues/46)) ([eb62bcd](https://github.com/oxmark/oxmark/commit/eb62bcd951a5b1a3353ae5ae5c3913a59f506aed))
+
 ## [0.5.1](https://github.com/oxmark/oxmark/compare/v0.5.0...v0.5.1) (2026-12-14)
 
 
