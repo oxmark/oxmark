@@ -75,6 +75,8 @@ fn keeps_other_code_blocks() {
 
 /// Checks the tags of `html` (not its text) for what could run code or
 /// load content: blocked elements, event handlers, unsafe URLs and styles.
+/// Like Mermaid (DOMPurify), labels may keep an `<img>`, as Markdown images
+/// can, but never with a script or `data:` source.
 fn assert_safe(html: &str) {
     let lower = html.to_ascii_lowercase();
     if lower.starts_with("<pre") {
@@ -109,7 +111,7 @@ fn assert_safe(html: &str) {
         let mut parts = inner.split_whitespace();
         let name = parts.next().unwrap_or("");
         assert!(
-            !["img", "image", "use", "animate", "set", "style"].contains(&name)
+            !["image", "use", "animate", "set", "style"].contains(&name)
                 || (name == "style" && inner == "style"),
             "<{inner}> in {html}"
         );
@@ -120,9 +122,11 @@ fn assert_safe(html: &str) {
                 !["srcdoc", "formaction", "xlink:href"].contains(&attr_name),
                 "{attr}"
             );
-            if attr_name == "href" {
-                let value = attr.trim_start_matches("href=").trim_matches('"').trim();
+            if ["href", "src", "srcset"].contains(&attr_name) {
+                let value = attr.split_once('=').map_or("", |(_, v)| v);
+                let value = value.trim_matches('"').trim();
                 assert!(!value.contains("script:"), "{attr}");
+                assert!(!value.starts_with("data:"), "{attr}");
             }
         }
     }
@@ -133,6 +137,7 @@ fn diagrams_are_safe() {
     let payloads = [
         "flowchart LR\n  A[\"<img src=x onerror=alert(1)>\"] --> B[\"<script>alert(1)</script>\"]",
         "flowchart LR\n  A[\"<b onclick=alert(1)>x</b>\"] --> B",
+        "flowchart LR\n  A[\"<img src=javascript:alert(1)>\"] --> B[\"<img src='data:text/html,x'>\"]",
         "flowchart LR\n  A[\"`**<img src=x onerror=alert(1)>**`\"] --> B",
         "flowchart LR\n  A --> B\n  click A \"javascript:alert(1)\"\n  click B href \" JaVaScRiPt:alert(1)\" _blank",
         "flowchart LR\n  A --> B\n  click A callback \"tooltip\"\n  click B call alert(1)",
