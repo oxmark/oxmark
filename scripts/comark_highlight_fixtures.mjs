@@ -1,4 +1,4 @@
-// Renders code blocks with Comark 0.10 and `@comark/plugin-shiki`, to build
+// Renders code blocks with Comark 0.10.1 and `@comark/plugin-shiki`, to build
 // tests/fixtures/comark-highlight.json. (Mermaid fences: see
 // scripts/comark_mermaid_fixtures.mjs.)
 //

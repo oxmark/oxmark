@@ -12,8 +12,8 @@ A fast Rust implementation of Comark (Markdown with components).
 > **Status:** early development. The parser passes the whole
 > [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) test suite
 > (652/652 examples), the [GFM](https://github.github.com/gfm/) extension
-> examples, and 259 of Comark's 260 runnable SPEC examples (the last one is a
-> deliberate difference, see below).
+> examples, and 270 of the 271 runnable SPEC examples of Comark 0.10.1 (the
+> last one is a deliberate difference, see below).
 
 ## Features
 
@@ -248,8 +248,8 @@ Props can follow it: ```` ```mermaid {.wide #flow title="Flow"} ````.
   `<div class="mermaid" style="display: flex; ..."><svg>...</svg></div>`.
   Each SVG gets the id `{id_prefix}-0`, `{id_prefix}-1`... and its styles are
   scoped to it; give each document of a page its own `id_prefix`. A diagram
-  oxmaid cannot draw (a syntax error, or a type that is not ported yet, such
-  as sequence diagrams) is rendered as a code block.
+  oxmaid cannot draw (a syntax error, or a diagram type it does not know) is
+  rendered as a code block.
 
 ```rust,ignore
 let svg = oxmark::oxmaid::RenderOptions::default();

@@ -27,6 +27,19 @@ const cases = [
     markdown: 'One[^note-1] two[^x_y] three[^é].\n\n[^note-1]: A\n[^x_y]: B\n[^é]: C\n',
   },
   { name: 'no footnotes', footnotes: true, markdown: 'Plain text.\n' },
+  { name: 'tight list with nested blocks', markdown: '- a\n  - b\n- c\n  > q\n- d\n  | x |\n  |---|\n  | y |\n' },
+  { name: 'tight list item opening with a block', markdown: '- ```\n  x\n  ```\n- a\n  - b\n' },
+  { name: 'tight list with a paragraph after a block', markdown: '- a\n  - b\n- ```\n  x\n  ```\n  c\n' },
+  { name: 'tight list with a heading', markdown: '- a\n  - b\n- c\n  # d\n' },
+  { name: 'tight list with a component', markdown: '- a\n  - b\n- c\n  ::note\n  x\n  ::\n' },
+  { name: 'tight list lead paragraph with attributes', markdown: '- a{.x}\n  - b\n- c\n' },
+  { name: 'tight task list with a nested list', markdown: '- [ ] a\n  - b\n- [x] c\n' },
+  { name: 'loose list with a nested list', markdown: '- a\n\n  - b\n- c\n' },
+  {
+    name: 'inline component boundaries',
+    markdown: '(:badge[x]) "x":icon{name="a"} «:badge[x]» a\u00a0:badge[x] 「:badge[x]」\n\né:badge[x] x:badge[x] 😀:badge[x] {:badge[x]\n',
+  },
+  { name: 'html div blocks in a component', markdown: '::foo\n<div>\n\npara\n\n## Title\n\n- item\n\n</div>\nafter\n::\n' },
 ]
 
 const out = []
