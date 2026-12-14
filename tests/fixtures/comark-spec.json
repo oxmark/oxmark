@@ -666,6 +666,56 @@
   "html": "<pre data-language=\"go\" data-highlights=\"[1,3,5,6,7,10]\"><code class=\"language-go\">package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"Line 6\")\n    fmt.Println(\"Line 7\")\n    fmt.Println(\"Line 8\")\n    fmt.Println(\"Line 9\")\n    fmt.Println(\"Line 10\")\n}</code></pre>"
  },
  {
+  "name": "COMARK/codeblock-highlight-invalid",
+  "options": {},
+  "markdown": "```{x}\ncode\n```",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "pre",
+     {
+      "meta": "{x}"
+     },
+     [
+      "code",
+      {},
+      "code"
+     ]
+    ]
+   ]
+  },
+  "html": "<pre data-meta=\"{x}\"><code>code</code></pre>"
+ },
+ {
+  "name": "COMARK/codeblock-highlight-no-language",
+  "options": {},
+  "markdown": "```{1,3-4}\ncode\n```",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "pre",
+     {
+      "highlights": [
+       1,
+       3,
+       4
+      ]
+     },
+     [
+      "code",
+      {},
+      "code"
+     ]
+    ]
+   ]
+  },
+  "html": "<pre data-highlights=\"[1,3,4]\"><code>code</code></pre>"
+ },
+ {
   "name": "COMARK/codeblock-indented-content",
   "options": {},
   "markdown": "::card\n```mdc\n  ::accordion\n  ::\n```\n::",
@@ -1564,11 +1614,7 @@
       [
        "li",
        {},
-       [
-        "p",
-        {},
-        "a"
-       ],
+       "a",
        [
         "ul",
         {},
@@ -1605,7 +1651,7 @@
     ]
    ]
   },
-  "html": "<box>\n  <ul>\n    <li>\n      <p>item</p>\n      <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n    </li>\n  </ul>\n</box>\n<box>\n  <ul>\n    <li>\n      <p>a</p>\n      <ul>\n        <li>\n          <p>b</p>\n          <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<p>After</p>"
+  "html": "<box>\n  <ul>\n    <li>\n      <p>item</p>\n      <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n    </li>\n  </ul>\n</box>\n<box>\n  <ul>\n    <li>\n      a\n      <ul>\n        <li>\n          <p>b</p>\n          <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<p>After</p>"
  },
  {
   "name": "COMARK/component-list-marker-indent",
@@ -1690,11 +1736,7 @@
         [
          "li",
          {},
-         [
-          "p",
-          {},
-          "item"
-         ],
+         "item",
          [
           "pre",
           {},
@@ -1737,11 +1779,7 @@
         [
          "li",
          {},
-         [
-          "p",
-          {},
-          "item"
-         ],
+         "item",
          [
           "pre",
           {},
@@ -1763,7 +1801,7 @@
     ]
    ]
   },
-  "html": "<box>\n  <pre><code>- item\n    ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <p>item</p>\n      <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n    </li>\n  </ul>\n</box>\n<box>\n  <hr>\n  <pre><code>~~~\n    ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <ul>\n        <li>\n          <p>item</p>\n          <pre><code>x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<box>\n  <pre><code>:::inner\n    ~~~\n        ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <ul>\n        <li>\n          <p>item</p>\n          <pre><code>x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<p>After</p>"
+  "html": "<box>\n  <pre><code>- item\n    ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <p>item</p>\n      <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n    </li>\n  </ul>\n</box>\n<box>\n  <hr>\n  <pre><code>~~~\n    ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <ul>\n        <li>\n          item<pre><code>x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<box>\n  <pre><code>:::inner\n    ~~~\n        ~~~</code></pre>\n</box>\n<box>\n  <ul>\n    <li>\n      <ul>\n        <li>\n          item<pre><code>x</code></pre>\n        </li>\n      </ul>\n    </li>\n  </ul>\n</box>\n<p>After</p>"
  },
  {
   "name": "COMARK/component-multiple-colons",
@@ -4166,6 +4204,64 @@
   "html": "<p><img src=\"https://example.com/image.jpg\" title=\"title\" alt=\"alt\" attr=\"value\"></p>\n<p><img src=\"img.png\" title=\"A title\" alt=\"alt\" class=\"rounded-asymmetric\" width=\"200\"></p>"
  },
  {
+  "name": "COMARK/inline-component-adjacent-siblings",
+  "options": {},
+  "markdown": "[a]{.x}[b]{.y}\n\n**bold**:badge[x]\n\n:badge[a]:badge[b]",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "p",
+     {},
+     [
+      "span",
+      {
+       "class": "x"
+      },
+      "a"
+     ],
+     [
+      "span",
+      {
+       "class": "y"
+      },
+      "b"
+     ]
+    ],
+    [
+     "p",
+     {},
+     [
+      "strong",
+      {},
+      "bold"
+     ],
+     [
+      "badge",
+      {},
+      "x"
+     ]
+    ],
+    [
+     "p",
+     {},
+     [
+      "badge",
+      {},
+      "a"
+     ],
+     [
+      "badge",
+      {},
+      "b"
+     ]
+    ]
+   ]
+  },
+  "html": "<p><span class=\"x\">a</span><span class=\"y\">b</span></p>\n<p>\n  <strong>bold</strong>\n  <badge>x</badge>\n</p>\n<p>\n  <badge>a</badge>\n  <badge>b</badge>\n</p>"
+ },
+ {
   "name": "COMARK/inline-component-br",
   "options": {},
   "markdown": "::warning\nBeware that using only `$fetch` will not provide network calls de-duplication. :br\nIt is recommended to use `$fetch` for client-side interactions.\n::\n\nPublished modules cannot leverage auto-imports.\n:br :br\nAuto-imports are not enabled for files within `node_modules`.",
@@ -4267,6 +4363,52 @@
   "html": "<alert>\n  Hello <badge>\n    x\n  </badge> world\n</alert>"
  },
  {
+  "name": "COMARK/inline-component-in-heading",
+  "options": {},
+  "markdown": "# [Draft]{.tag}\n\n## :badge[new]\n\n### :icon{name=\"a\"}",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "h1",
+     {
+      "id": "draft"
+     },
+     [
+      "span",
+      {
+       "class": "tag"
+      },
+      "Draft"
+     ]
+    ],
+    [
+     "h2",
+     {
+      "id": "new"
+     },
+     [
+      "badge",
+      {},
+      "new"
+     ]
+    ],
+    [
+     "h3",
+     {},
+     [
+      "icon",
+      {
+       "name": "a"
+      }
+     ]
+    ]
+   ]
+  },
+  "html": "<h1 id=\"draft\"><span class=\"tag\">Draft</span></h1>\n<h2 id=\"new\">\n  <badge>\n    new\n  </badge>\n</h2>\n<h3>\n  <icon name=\"a\"></icon>\n</h3>"
+ },
+ {
   "name": "COMARK/inline-component-in-list-item",
   "options": {},
   "markdown": "- Press :kbd{value=\"meta\"} then :badge[New]{color=\"green\"} appears",
@@ -4301,6 +4443,62 @@
    ]
   },
   "html": "<ul>\n  <li>\n    Press <kbd value=\"meta\"></kbd> then <badge color=\"green\">\n      New\n    </badge> appears\n  </li>\n</ul>"
+ },
+ {
+  "name": "COMARK/inline-component-in-table-cell",
+  "options": {},
+  "markdown": "| :badge[x] | b |\n| - | - |\n| 1 | 2 |",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "table",
+     {},
+     [
+      "thead",
+      {},
+      [
+       "tr",
+       {},
+       [
+        "th",
+        {},
+        [
+         "badge",
+         {},
+         "x"
+        ]
+       ],
+       [
+        "th",
+        {},
+        "b"
+       ]
+      ]
+     ],
+     [
+      "tbody",
+      {},
+      [
+       "tr",
+       {},
+       [
+        "td",
+        {},
+        "1"
+       ],
+       [
+        "td",
+        {},
+        "2"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "html": "<table>\n  <thead>\n    <tr>\n      <th>\n        <badge>\n          x\n        </badge>\n      </th>\n      <th>b</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>1</td>\n      <td>2</td>\n    </tr>\n  </tbody>\n</table>"
  },
  {
   "name": "COMARK/inline-component-mixed",
@@ -4690,8 +4888,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -4748,14 +4945,13 @@
          "style": "color:#22863A;--shiki-dark:#ECEFF4"
         },
         "\""
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -4804,7 +5000,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"typescript\" class=\"shiki shiki-themes min-light nord dark:nord\" style=\"background-color:#ffffff;color:#212121;--shiki-dark-bg:#2e3440;--shiki-dark:#d8dee9\"><code class=\"language-typescript\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">const</span><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\"> greeting</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">:</span><span style=\"color:#1976D2;--shiki-dark:#8FBCBB\"> string</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\"> =</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\"> \"</span><span style=\"color:#22863A;--shiki-dark:#A3BE8C\">Hello, World!</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\">\"</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\">console</span><span style=\"color:#6F42C1;--shiki-dark:#ECEFF4\">.</span><span style=\"color:#6F42C1;--shiki-dark:#88C0D0\">log</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9FF\">(</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9\">greeting</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9FF\">)</span></span></code></pre>"
+  "html": "<pre data-language=\"typescript\" class=\"shiki shiki-themes min-light nord dark:nord\" style=\"background-color:#ffffff;color:#212121;--shiki-dark-bg:#2e3440;--shiki-dark:#d8dee9\"><code class=\"language-typescript\"><span class=\"line\"><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">const</span><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\"> greeting</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">:</span><span style=\"color:#1976D2;--shiki-dark:#8FBCBB\"> string</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\"> =</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\"> \"</span><span style=\"color:#22863A;--shiki-dark:#A3BE8C\">Hello, World!</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\">\"</span>\n</span><span class=\"line\"><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\">console</span><span style=\"color:#6F42C1;--shiki-dark:#ECEFF4\">.</span><span style=\"color:#6F42C1;--shiki-dark:#88C0D0\">log</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9FF\">(</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9\">greeting</span><span style=\"color:#24292EFF;--shiki-dark:#D8DEE9FF\">)</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-highlight-complex",
@@ -4844,8 +5040,7 @@
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -4860,22 +5055,20 @@
          "style": "color:#B392F0"
         },
         " main"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
-       }
+        "class": "line"
+       },
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -4904,22 +5097,20 @@
          "style": "color:#9ECBFF"
         },
         "\""
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
-       }
+        "class": "line"
+       },
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -4941,14 +5132,13 @@
          "style": "color:#E1E4E8"
         },
         "() {"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -4984,14 +5174,13 @@
          "style": "color:#E1E4E8"
         },
         ")"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5027,14 +5216,13 @@
          "style": "color:#E1E4E8"
         },
         ")"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5070,14 +5258,13 @@
          "style": "color:#E1E4E8"
         },
         ")"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5113,14 +5300,13 @@
          "style": "color:#E1E4E8"
         },
         ")"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5156,14 +5342,13 @@
          "style": "color:#E1E4E8"
         },
         ")"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5177,7 +5362,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"go\" data-highlights=\"[1,3,5,6,7,10]\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-go\"><span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">package</span><span style=\"color:#B392F0\"> main</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">import</span><span style=\"color:#9ECBFF\"> \"</span><span style=\"color:#B392F0\">fmt</span><span style=\"color:#9ECBFF\">\"</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">func</span><span style=\"color:#B392F0\"> main</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 6\"</span><span style=\"color:#E1E4E8\">)</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 7\"</span><span style=\"color:#E1E4E8\">)</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 8\"</span><span style=\"color:#E1E4E8\">)</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 9\"</span><span style=\"color:#E1E4E8\">)</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 10\"</span><span style=\"color:#E1E4E8\">)</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">}</span></span></code></pre>"
+  "html": "<pre data-language=\"go\" data-highlights=\"[1,3,5,6,7,10]\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-go\"><span class=\"line highlight\"><span style=\"color:#F97583\">package</span><span style=\"color:#B392F0\"> main</span>\n</span><span class=\"line\">\n</span><span class=\"line highlight\"><span style=\"color:#F97583\">import</span><span style=\"color:#9ECBFF\"> \"</span><span style=\"color:#B392F0\">fmt</span><span style=\"color:#9ECBFF\">\"</span>\n</span><span class=\"line\">\n</span><span class=\"line highlight\"><span style=\"color:#F97583\">func</span><span style=\"color:#B392F0\"> main</span><span style=\"color:#E1E4E8\">() {</span>\n</span><span class=\"line highlight\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 6\"</span><span style=\"color:#E1E4E8\">)</span>\n</span><span class=\"line highlight\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 7\"</span><span style=\"color:#E1E4E8\">)</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 8\"</span><span style=\"color:#E1E4E8\">)</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 9\"</span><span style=\"color:#E1E4E8\">)</span>\n</span><span class=\"line highlight\"><span style=\"color:#E1E4E8\">    fmt.</span><span style=\"color:#B392F0\">Println</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Line 10\"</span><span style=\"color:#E1E4E8\">)</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-language-meta",
@@ -5215,8 +5400,7 @@
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5259,14 +5443,13 @@
          "style": "color:#9ECBFF"
         },
         " \"Hello, World!\""
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5294,7 +5477,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"typescript\" data-filename=\"filename\" data-highlights=\"[1,2]\" data-meta=\"some meta\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-typescript\"><span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> greeting</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> \"Hello, World!\"</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#E1E4E8\">console.</span><span style=\"color:#B392F0\">log</span><span style=\"color:#E1E4E8\">(greeting)</span></span></code></pre>"
+  "html": "<pre data-language=\"typescript\" data-filename=\"filename\" data-highlights=\"[1,2]\" data-meta=\"some meta\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-typescript\"><span class=\"line highlight\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> greeting</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> \"Hello, World!\"</span>\n</span><span class=\"line highlight\"><span style=\"color:#E1E4E8\">console.</span><span style=\"color:#B392F0\">log</span><span style=\"color:#E1E4E8\">(greeting)</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-language-only",
@@ -5324,8 +5507,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5368,14 +5550,13 @@
          "style": "color:#9ECBFF"
         },
         " \"Hello, World!\""
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5403,7 +5584,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"typescript\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-typescript\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> greeting</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> \"Hello, World!\"</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">console.</span><span style=\"color:#B392F0\">log</span><span style=\"color:#E1E4E8\">(greeting)</span></span></code></pre>"
+  "html": "<pre data-language=\"typescript\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-typescript\"><span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> greeting</span><span style=\"color:#F97583\">:</span><span style=\"color:#79B8FF\"> string</span><span style=\"color:#F97583\"> =</span><span style=\"color:#9ECBFF\"> \"Hello, World!\"</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">console.</span><span style=\"color:#B392F0\">log</span><span style=\"color:#E1E4E8\">(greeting)</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-no-language",
@@ -5432,21 +5613,19 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
         {},
         "Plain text code block"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5458,7 +5637,7 @@
     ]
    ]
   },
-  "html": "<pre class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code><span class=\"line\" style=\"display: inline\"><span>Plain text code block</span></span>\n<span class=\"line\" style=\"display: inline\"><span>No language specified</span></span></code></pre>"
+  "html": "<pre class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code><span class=\"line\"><span>Plain text code block</span>\n</span><span class=\"line\"><span>No language specified</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-rust-example",
@@ -5497,8 +5676,7 @@
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5520,14 +5698,13 @@
          "style": "color:#E1E4E8"
         },
         "() {"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5563,14 +5740,13 @@
          "style": "color:#E1E4E8"
         },
         ";"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5606,14 +5782,13 @@
          "style": "color:#E1E4E8"
         },
         ";"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line highlight",
-        "style": "display: inline-block"
+        "class": "line highlight"
        },
        [
         "span",
@@ -5656,14 +5831,13 @@
          "style": "color:#E1E4E8"
         },
         " y);"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5677,7 +5851,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"rust\" data-filename=\"main.rs\" data-highlights=\"[1,2,3,4]\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-rust\"><span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">fn</span><span style=\"color:#B392F0\"> main</span><span style=\"color:#E1E4E8\">() {</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">    let</span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 5</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">    let</span><span style=\"color:#E1E4E8\"> y </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 10</span><span style=\"color:#E1E4E8\">;</span></span>\n<span class=\"line highlight\" style=\"display: inline-block\"><span style=\"color:#B392F0\">    println!</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Sum: {}\"</span><span style=\"color:#E1E4E8\">, x </span><span style=\"color:#F97583\">+</span><span style=\"color:#E1E4E8\"> y);</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">}</span></span></code></pre>"
+  "html": "<pre data-language=\"rust\" data-filename=\"main.rs\" data-highlights=\"[1,2,3,4]\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-rust\"><span class=\"line highlight\"><span style=\"color:#F97583\">fn</span><span style=\"color:#B392F0\"> main</span><span style=\"color:#E1E4E8\">() {</span>\n</span><span class=\"line highlight\"><span style=\"color:#F97583\">    let</span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 5</span><span style=\"color:#E1E4E8\">;</span>\n</span><span class=\"line highlight\"><span style=\"color:#F97583\">    let</span><span style=\"color:#E1E4E8\"> y </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 10</span><span style=\"color:#E1E4E8\">;</span>\n</span><span class=\"line highlight\"><span style=\"color:#B392F0\">    println!</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">\"Sum: {}\"</span><span style=\"color:#E1E4E8\">, x </span><span style=\"color:#F97583\">+</span><span style=\"color:#E1E4E8\"> y);</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">}</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-special-chars",
@@ -5710,8 +5884,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5754,14 +5927,13 @@
          "style": "color:#E1E4E8"
         },
         ">"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5797,14 +5969,13 @@
          "style": "color:#E1E4E8"
         },
         ">"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5840,14 +6011,13 @@
          "style": "color:#E1E4E8"
         },
         ">"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5911,14 +6081,13 @@
          "style": "color:#E1E4E8"
         },
         ">"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -5946,7 +6115,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"html\" data-filename=\"template.html\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-html\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">&lt;</span><span style=\"color:#85E89D\">div</span><span style=\"color:#B392F0\"> class</span><span style=\"color:#E1E4E8\">=</span><span style=\"color:#9ECBFF\">\"container\"</span><span style=\"color:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">h1</span><span style=\"color:#E1E4E8\">&gt;Title & Subtitle&lt;/</span><span style=\"color:#85E89D\">h1</span><span style=\"color:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">p</span><span style=\"color:#E1E4E8\">&gt;Text with \"quotes\" and 'apostrophes'&lt;/</span><span style=\"color:#85E89D\">p</span><span style=\"color:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">script</span><span style=\"color:#E1E4E8\">&gt;</span><span style=\"color:#B392F0\">alert</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">'XSS &lt; &gt; test'</span><span style=\"color:#E1E4E8\">);&lt;/</span><span style=\"color:#85E89D\">script</span><span style=\"color:#E1E4E8\">&gt;</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">&lt;/</span><span style=\"color:#85E89D\">div</span><span style=\"color:#E1E4E8\">&gt;</span></span></code></pre>"
+  "html": "<pre data-language=\"html\" data-filename=\"template.html\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-html\"><span class=\"line\"><span style=\"color:#E1E4E8\">&lt;</span><span style=\"color:#85E89D\">div</span><span style=\"color:#B392F0\"> class</span><span style=\"color:#E1E4E8\">=</span><span style=\"color:#9ECBFF\">\"container\"</span><span style=\"color:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">h1</span><span style=\"color:#E1E4E8\">&gt;Title & Subtitle&lt;/</span><span style=\"color:#85E89D\">h1</span><span style=\"color:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">p</span><span style=\"color:#E1E4E8\">&gt;Text with \"quotes\" and 'apostrophes'&lt;/</span><span style=\"color:#85E89D\">p</span><span style=\"color:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">  &lt;</span><span style=\"color:#85E89D\">script</span><span style=\"color:#E1E4E8\">&gt;</span><span style=\"color:#B392F0\">alert</span><span style=\"color:#E1E4E8\">(</span><span style=\"color:#9ECBFF\">'XSS &lt; &gt; test'</span><span style=\"color:#E1E4E8\">);&lt;/</span><span style=\"color:#85E89D\">script</span><span style=\"color:#E1E4E8\">&gt;</span>\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">&lt;/</span><span style=\"color:#85E89D\">div</span><span style=\"color:#E1E4E8\">&gt;</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-transformer-line-class-highlight",
@@ -5982,8 +6151,7 @@
       [
        "span",
        {
-        "class": "line added highlight",
-        "style": "display: inline-block"
+        "class": "line added highlight"
        },
        [
         "span",
@@ -6012,14 +6180,13 @@
          "style": "color:#79B8FF"
         },
         " 1"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6054,7 +6221,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"ts\" data-highlights=\"[1]\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line added highlight\" style=\"display: inline-block\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> a</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> b</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 2</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" data-highlights=\"[1]\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line added highlight\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> a</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span>\n</span><span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> b</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 2</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-transformer-line-class",
@@ -6087,8 +6254,7 @@
       [
        "span",
        {
-        "class": "line added",
-        "style": "display: inline"
+        "class": "line added"
        },
        [
         "span",
@@ -6117,14 +6283,13 @@
          "style": "color:#79B8FF"
         },
         " 1"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6159,7 +6324,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line added\" style=\"display: inline\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> a</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> b</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 2</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-ts\"><span class=\"line added\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> a</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 1</span>\n</span><span class=\"line\"><span style=\"color:#F97583\">const</span><span style=\"color:#79B8FF\"> b</span><span style=\"color:#F97583\"> =</span><span style=\"color:#79B8FF\"> 2</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-twoslash",
@@ -6193,8 +6358,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6282,21 +6446,20 @@
          "style": "color:#22863A"
         },
         " \"Hello from twoslash\""
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        }
       ]
      ]
     ]
    ]
   },
-  "html": "<pre data-language=\"ts\" data-meta=\"twoslash\" class=\"shiki shiki-themes min-light twoslash lsp dark:min-light\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D32F2F\">const</span><span style=\"color:#1976D2\"> </span><span style=\"color:#1976D2\"><span class=\"twoslash-hover twoslash-query-persisted\"><span class=\"twoslash-popup-container\"><div class=\"twoslash-popup-arrow\"></div>\n<code class=\"twoslash-popup-code\"><span style=\"color:#D32F2F\">const</span><span style=\"color:#1976D2\"> message</span><span style=\"color:#D32F2F\">:</span><span style=\"color:#22863A\"> \"Hello from twoslash\"</span></code></span>message</span></span><span style=\"color:#D32F2F\"> =</span><span style=\"color:#22863A\"> \"Hello from twoslash\"</span></span>\n<span class=\"line\" style=\"display: inline\"></span></code></pre>"
+  "html": "<pre data-language=\"ts\" data-meta=\"twoslash\" class=\"shiki shiki-themes min-light twoslash lsp dark:min-light\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D32F2F\">const</span><span style=\"color:#1976D2\"> </span><span style=\"color:#1976D2\"><span class=\"twoslash-hover twoslash-query-persisted\"><span class=\"twoslash-popup-container\"><div class=\"twoslash-popup-arrow\"></div>\n<code class=\"twoslash-popup-code\"><span style=\"color:#D32F2F\">const</span><span style=\"color:#1976D2\"> message</span><span style=\"color:#D32F2F\">:</span><span style=\"color:#22863A\"> \"Hello from twoslash\"</span></code></span>message</span></span><span style=\"color:#D32F2F\"> =</span><span style=\"color:#22863A\"> \"Hello from twoslash\"</span>\n</span><span class=\"line\"></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-codeblock-with-empty-lines",
@@ -6329,8 +6492,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6338,22 +6500,20 @@
          "style": "color:#79B8FF;--shiki-light-font-weight:bold"
         },
         "# My Page Title"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
-       }
+        "class": "line"
+       },
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6361,22 +6521,20 @@
          "style": "color:#E1E4E8"
         },
         "This is the opening paragraph used as the description."
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
-       }
+        "class": "line"
+       },
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6384,22 +6542,20 @@
          "style": "color:#79B8FF;--shiki-light-font-weight:bold"
         },
         "## Section One"
-       ]
+       ],
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
-       }
+        "class": "line"
+       },
+       "\n"
       ],
-      "\n",
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -6413,7 +6569,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"markdown\" data-filename=\"content.md\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-markdown\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#79B8FF;--shiki-light-font-weight:bold\"># My Page Title</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">This is the opening paragraph used as the description.</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#79B8FF;--shiki-light-font-weight:bold\">## Section One</span></span>\n<span class=\"line\" style=\"display: inline\"></span>\n<span class=\"line\" style=\"display: inline\"><span style=\"color:#E1E4E8\">More content here.</span></span></code></pre>"
+  "html": "<pre data-language=\"markdown\" data-filename=\"content.md\" class=\"shiki shiki-themes github-dark dark:github-dark\" style=\"background-color:#24292e;color:#e1e4e8\"><code class=\"language-markdown\"><span class=\"line\"><span style=\"color:#79B8FF;--shiki-light-font-weight:bold\"># My Page Title</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">This is the opening paragraph used as the description.</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#79B8FF;--shiki-light-font-weight:bold\">## Section One</span>\n</span><span class=\"line\">\n</span><span class=\"line\"><span style=\"color:#E1E4E8\">More content here.</span></span></code></pre>"
  },
  {
   "name": "COMARK/shiki-inline-code-lang",
@@ -6513,8 +6669,7 @@
         [
          "span",
          {
-          "class": "line",
-          "style": "display: inline"
+          "class": "line"
          },
          [
           "span",
@@ -6558,7 +6713,7 @@
     ]
    ]
   },
-  "html": "<ol>\n  <li>\n    <p>Setup:</p>\n    <pre data-language=\"rust\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-rust\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#F97583\">let</span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span></code></pre>\n  </li>\n</ol>"
+  "html": "<ol>\n  <li>\n    <p>Setup:</p>\n    <pre data-language=\"rust\" class=\"shiki shiki-themes github-dark dark:github-dark\"><code class=\"language-rust\"><span class=\"line\"><span style=\"color:#F97583\">let</span><span style=\"color:#E1E4E8\"> x </span><span style=\"color:#F97583\">=</span><span style=\"color:#79B8FF\"> 1</span><span style=\"color:#E1E4E8\">;</span></span></code></pre>\n  </li>\n</ol>"
  },
  {
   "name": "COMARK/span",
@@ -7447,8 +7602,7 @@
       [
        "span",
        {
-        "class": "line",
-        "style": "display: inline"
+        "class": "line"
        },
        [
         "span",
@@ -7497,7 +7651,7 @@
     ]
    ]
   },
-  "html": "<pre data-language=\"ts\" attr=\"value\" class=\"shiki shiki-themes min-light nord dark:nord . class\" style=\"background-color:#ffffff;color:#212121;--shiki-dark-bg:#2e3440;--shiki-dark:#d8dee9\"><code class=\"language-ts\"><span class=\"line\" style=\"display: inline\"><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">const</span><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\"> variable</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\"> =</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\"> \"</span><span style=\"color:#22863A;--shiki-dark:#A3BE8C\">value</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\">\"</span></span></code></pre>"
+  "html": "<pre data-language=\"ts\" attr=\"value\" class=\"shiki shiki-themes min-light nord dark:nord . class\" style=\"background-color:#ffffff;color:#212121;--shiki-dark-bg:#2e3440;--shiki-dark:#d8dee9\"><code class=\"language-ts\"><span class=\"line\"><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\">const</span><span style=\"color:#1976D2;--shiki-dark:#D8DEE9\"> variable</span><span style=\"color:#D32F2F;--shiki-dark:#81A1C1\"> =</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\"> \"</span><span style=\"color:#22863A;--shiki-dark:#A3BE8C\">value</span><span style=\"color:#22863A;--shiki-dark:#ECEFF4\">\"</span></span></code></pre>"
  },
  {
   "name": "COMARK/attributes/wrapped-pre",
@@ -8397,18 +8551,14 @@
        "class": "task-list-item"
       },
       [
-       "p",
-       {},
-       [
-        "input",
-        {
-         "class": "task-list-item-checkbox",
-         "type": "checkbox",
-         ":disabled": "true"
-        }
-       ],
-       " Option one"
+       "input",
+       {
+        "class": "task-list-item-checkbox",
+        "type": "checkbox",
+        ":disabled": "true"
+       }
       ],
+      " Option one",
       [
        "blockquote",
        {},
@@ -8421,19 +8571,15 @@
        "class": "task-list-item"
       },
       [
-       "p",
-       {},
-       [
-        "input",
-        {
-         "class": "task-list-item-checkbox",
-         "type": "checkbox",
-         ":disabled": "true",
-         ":checked": "true"
-        }
-       ],
-       " Option two"
+       "input",
+       {
+        "class": "task-list-item-checkbox",
+        "type": "checkbox",
+        ":disabled": "true",
+        ":checked": "true"
+       }
       ],
+      " Option two",
       [
        "pre",
        {
@@ -8451,7 +8597,7 @@
     ]
    ]
   },
-  "html": "<ul class=\"contains-task-list\">\n  <li class=\"task-list-item\">\n    <p>\n      <input class=\"task-list-item-checkbox\" type=\"checkbox\" disabled> Option one\n    </p>\n    <blockquote>\n      Why this is wrong.\n    </blockquote>\n  </li>\n  <li class=\"task-list-item\">\n    <p>\n      <input class=\"task-list-item-checkbox\" type=\"checkbox\" disabled checked> Option two\n    </p>\n    <pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n  </li>\n</ul>"
+  "html": "<ul class=\"contains-task-list\">\n  <li class=\"task-list-item\">\n    <input class=\"task-list-item-checkbox\" type=\"checkbox\" disabled> Option one\n    <blockquote>\n      Why this is wrong.\n    </blockquote>\n  </li>\n  <li class=\"task-list-item\">\n    <input class=\"task-list-item-checkbox\" type=\"checkbox\" disabled checked> Option two<pre data-language=\"js\"><code class=\"language-js\">x</code></pre>\n  </li>\n</ul>"
  },
  {
   "name": "GFM/task-list",
@@ -8575,6 +8721,48 @@
    ]
   },
   "html": "<blockquote as=\"caution\">\n  <p>Advises about risks or negative outcomes of certain actions.</p>\n</blockquote>\n<blockquote as=\"important\">\n  <p>Key information users need to know to achieve their goal.</p>\n</blockquote>\n<blockquote as=\"note\">\n  <p>Useful information that users should know, even when skimming content.</p>\n</blockquote>\n<blockquote as=\"tip\">\n  <p>Helpful advice for doing things better or more easily.</p>\n</blockquote>\n<blockquote as=\"warning\">\n  <p>Urgent info that needs immediate user attention to avoid problems.</p>\n  <p>Stay sheltered. Don't leave your home. It's very dangerous outside. Bombs will be dropping everywhere.</p>\n</blockquote>"
+ },
+ {
+  "name": "HTML/block+component-ordered-blocks",
+  "options": {},
+  "markdown": "::foo\n<div>\n\npara\n\n# Title\n\nmore\n\n</div>\n::",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "foo",
+     {},
+     [
+      "div",
+      {
+       "$": {
+        "html": 1,
+        "block": 1
+       }
+      },
+      [
+       "p",
+       {},
+       "para"
+      ],
+      [
+       "h1",
+       {
+        "id": "title"
+       },
+       "Title"
+      ],
+      [
+       "p",
+       {},
+       "more"
+      ]
+     ]
+    ]
+   ]
+  },
+  "html": "<foo>\n  <div>\n    <p>para</p>\n    <h1 id=\"title\">Title</h1>\n    <p>more</p>\n  </div>\n</foo>"
  },
  {
   "name": "HTML/block+component",
@@ -8931,6 +9119,39 @@
    ]
   },
   "html": "<details>\n  <summary>\n    Hello\n  </summary>\n  <p>Explain</p>\n</details>"
+ },
+ {
+  "name": "HTML/incomplete-before-slot",
+  "options": {},
+  "markdown": "::foo\n<div>\n\ndefault\n\n#one\nnamed\n::",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "foo",
+     {},
+     [
+      "div",
+      {
+       "$": {
+        "html": 1,
+        "block": 1
+       }
+      },
+      "default"
+     ],
+     [
+      "template",
+      {
+       "name": "one"
+      },
+      "named"
+     ]
+    ]
+   ]
+  },
+  "html": "<foo>\n  <div>\n    default\n  </div>\n  <template name=\"one\">\n    named\n  </template>\n</foo>"
  },
  {
   "name": "HTML/incomplete-block-two-new-line",
@@ -10125,6 +10346,44 @@
   "html": "<ol start=\"2\">\n  <li>\n    <p>Override the new default in your <code>nuxt.config.ts</code>:</p>\n    <!-- @case-police-ignore tsConfig -->\n\n    <pre data-language=\"ts\"><code class=\"language-ts\">export default defineNuxtConfig({})</code></pre>\n  </li>\n</ol>"
  },
  {
+  "name": "common-mark/ordered-list-leading-codeblock",
+  "options": {},
+  "markdown": "1. ```bash\n   npm install\n   npm test\n   ```\n2. next",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "ol",
+     {},
+     [
+      "li",
+      {},
+      [
+       "pre",
+       {
+        "language": "bash"
+       },
+       [
+        "code",
+        {
+         "class": "language-bash"
+        },
+        "npm install\nnpm test"
+       ]
+      ]
+     ],
+     [
+      "li",
+      {},
+      "next"
+     ]
+    ]
+   ]
+  },
+  "html": "<ol>\n  <li>\n    <pre data-language=\"bash\"><code class=\"language-bash\">npm install\n    npm test</code></pre>\n  </li>\n  <li>next</li>\n</ol>"
+ },
+ {
   "name": "common-mark/ordered-list-mixed-blocks-nested",
   "options": {},
   "markdown": "1. Complex item:\n\n    ```js\n    code()\n    ```\n\n   > A note\n\n   - Nested with table:\n\n     | X   | Y   |\n     |-----|-----|\n     | 1   | 2   |",
@@ -10282,11 +10541,7 @@
      [
       "li",
       {},
-      [
-       "p",
-       {},
-       "First level"
-      ],
+      "First level",
       [
        "ol",
        {},
@@ -10317,7 +10572,7 @@
     ]
    ]
   },
-  "html": "<ol>\n  <li>\n    <p>First level</p>\n    <ol>\n      <li>\n        <p>Second level with code:</p>\n        <pre data-language=\"rust\"><code class=\"language-rust\">let x = 42;</code></pre>\n      </li>\n    </ol>\n  </li>\n</ol>"
+  "html": "<ol>\n  <li>\n    First level\n    <ol>\n      <li>\n        <p>Second level with code:</p>\n        <pre data-language=\"rust\"><code class=\"language-rust\">let x = 42;</code></pre>\n      </li>\n    </ol>\n  </li>\n</ol>"
  },
  {
   "name": "common-mark/ordered-list-nested",
@@ -10343,11 +10598,7 @@
      [
       "li",
       {},
-      [
-       "p",
-       {},
-       "Third item"
-      ],
+      "Third item",
       [
        "ol",
        {},
@@ -10371,7 +10622,7 @@
     ]
    ]
   },
-  "html": "<ol>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>\n    <p>Third item</p>\n    <ol>\n      <li>Indented item</li>\n      <li>Indented item</li>\n    </ol>\n  </li>\n  <li>Fourth item</li>\n</ol>"
+  "html": "<ol>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>\n    Third item\n    <ol>\n      <li>Indented item</li>\n      <li>Indented item</li>\n    </ol>\n  </li>\n  <li>Fourth item</li>\n</ol>"
  },
  {
   "name": "common-mark/ordered-list-numbering",
@@ -11095,6 +11346,25 @@
   "html": "<p><strong>This is a simple paragraph</strong></p>"
  },
  {
+  "name": "common-mark/setext-heading-multiline",
+  "options": {},
+  "markdown": "Hello this is\nHeader\n===",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "h1",
+     {
+      "id": "hello-this-is-header"
+     },
+     "Hello this is\nHeader"
+    ]
+   ]
+  },
+  "html": "<h1 id=\"hello-this-is-header\">Hello this is\nHeader</h1>"
+ },
+ {
   "name": "common-mark/unordered-list-blockquote",
   "options": {},
   "markdown": "- Item with quote:\n\n  > This is a blockquote",
@@ -11159,6 +11429,101 @@
    ]
   },
   "html": "<ul>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>Third item</li>\n  <li>Fourth item</li>\n</ul>"
+ },
+ {
+  "name": "common-mark/unordered-list-leading-blockquote",
+  "options": {},
+  "markdown": "- > a\n  > b\n- next",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "ul",
+     {},
+     [
+      "li",
+      {},
+      [
+       "blockquote",
+       {},
+       "a\nb"
+      ]
+     ],
+     [
+      "li",
+      {},
+      "next"
+     ]
+    ]
+   ]
+  },
+  "html": "<ul>\n  <li>\n    <blockquote>\n      a\n      b\n    </blockquote>\n  </li>\n  <li>next</li>\n</ul>"
+ },
+ {
+  "name": "common-mark/unordered-list-leading-table",
+  "options": {},
+  "markdown": "- | Name | Value |\n  | ---- | ----- |\n  | foo  | bar   |\n- next",
+  "ast": {
+   "frontmatter": {},
+   "meta": {},
+   "nodes": [
+    [
+     "ul",
+     {},
+     [
+      "li",
+      {},
+      [
+       "table",
+       {},
+       [
+        "thead",
+        {},
+        [
+         "tr",
+         {},
+         [
+          "th",
+          {},
+          "Name"
+         ],
+         [
+          "th",
+          {},
+          "Value"
+         ]
+        ]
+       ],
+       [
+        "tbody",
+        {},
+        [
+         "tr",
+         {},
+         [
+          "td",
+          {},
+          "foo"
+         ],
+         [
+          "td",
+          {},
+          "bar"
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      "li",
+      {},
+      "next"
+     ]
+    ]
+   ]
+  },
+  "html": "<ul>\n  <li>\n    <table>\n      <thead>\n        <tr>\n          <th>Name</th>\n          <th>Value</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr>\n          <td>foo</td>\n          <td>bar</td>\n        </tr>\n      </tbody>\n    </table>\n  </li>\n  <li>next</li>\n</ul>"
  },
  {
   "name": "common-mark/unordered-list-multi-paragraph",
@@ -11252,22 +11617,14 @@
      [
       "li",
       {},
-      [
-       "p",
-       {},
-       "Level 1"
-      ],
+      "Level 1",
       [
        "ul",
        {},
        [
         "li",
         {},
-        [
-         "p",
-         {},
-         "Level 2"
-        ],
+        "Level 2",
         [
          "ul",
          {},
@@ -11300,7 +11657,7 @@
     ]
    ]
   },
-  "html": "<ul>\n  <li>\n    <p>Level 1</p>\n    <ul>\n      <li>\n        <p>Level 2</p>\n        <ul>\n          <li>\n            <p>Level 3 with code:</p>\n            <pre data-language=\"py\"><code class=\"language-py\">print(\"deep\")</code></pre>\n          </li>\n        </ul>\n      </li>\n    </ul>\n  </li>\n</ul>"
+  "html": "<ul>\n  <li>\n    Level 1\n    <ul>\n      <li>\n        Level 2\n        <ul>\n          <li>\n            <p>Level 3 with code:</p>\n            <pre data-language=\"py\"><code class=\"language-py\">print(\"deep\")</code></pre>\n          </li>\n        </ul>\n      </li>\n    </ul>\n  </li>\n</ul>"
  },
  {
   "name": "common-mark/unordered-list-nested",
@@ -11326,11 +11683,7 @@
      [
       "li",
       {},
-      [
-       "p",
-       {},
-       "Third item"
-      ],
+      "Third item",
       [
        "ul",
        {},
@@ -11354,7 +11707,7 @@
     ]
    ]
   },
-  "html": "<ul>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>\n    <p>Third item</p>\n    <ul>\n      <li>Indented item</li>\n      <li>Indented item</li>\n    </ul>\n  </li>\n  <li>Fourth item</li>\n</ul>"
+  "html": "<ul>\n  <li>First item</li>\n  <li>Second item</li>\n  <li>\n    Third item\n    <ul>\n      <li>Indented item</li>\n      <li>Indented item</li>\n    </ul>\n  </li>\n  <li>Fourth item</li>\n</ul>"
  },
  {
   "name": "common-mark/unordered-list-no-unwrap",
@@ -11699,17 +12052,13 @@
      [
       "li",
       {},
+      "Third item with ",
       [
-       "p",
-       {},
-       "Third item with ",
-       [
-        "a",
-        {
-         "href": "https://example.com"
-        },
-        "a link"
-       ]
+       "a",
+       {
+        "href": "https://example.com"
+       },
+       "a link"
       ],
       [
        "ul",
@@ -11748,11 +12097,7 @@
      [
       "li",
       {},
-      [
-       "p",
-       {},
-       "Third numbered item"
-      ],
+      "Third numbered item",
       [
        "ul",
        {},
@@ -11800,7 +12145,7 @@
     ]
    ]
   },
-  "html": "<h1 id=\"main-title\">Main Title</h1>\n<p>This is a comprehensive markdown document with <strong>multiple features</strong> and <em>various</em> formatting options.</p>\n<h2 id=\"section-one\">Section One</h2>\n<p>Here's a paragraph with a <a href=\"https://nuxt.com\">link to Nuxt</a> and some <code>inline code</code>. You can also find <strong>bold text</strong> and <em>italic text</em> together.</p>\n<h3 id=\"subsection\">Subsection</h3>\n<blockquote>\n  <p>This is a blockquote with important information.</p>\n  <p>It can span multiple lines and contain <strong>formatted text</strong>.</p>\n</blockquote>\n<h4 id=\"nested-heading\">Nested Heading</h4>\n<p>Here's an unordered list:</p>\n<ul>\n  <li>First item</li>\n  <li>Second item with <strong>bold</strong></li>\n  <li>\n    <p>Third item with <a href=\"https://example.com\">a link</a></p>\n    <ul>\n      <li>Nested item one</li>\n      <li>Nested item two</li>\n    </ul>\n  </li>\n</ul>\n<p>And here's an ordered list:</p>\n<ol>\n  <li>First numbered item</li>\n  <li>Second numbered item</li>\n  <li>\n    <p>Third numbered item</p>\n    <ul>\n      <li>Nested unordered item</li>\n      <li>Another nested item</li>\n    </ul>\n  </li>\n</ol>\n<h2 id=\"section-two\">Section Two</h2>\n<p>Here's an image:</p>\n<p><img src=\"/path/to/image.jpg\" title=\"Image title\" alt=\"Alt text\"></p>\n<p>And here's a code block:</p>"
+  "html": "<h1 id=\"main-title\">Main Title</h1>\n<p>This is a comprehensive markdown document with <strong>multiple features</strong> and <em>various</em> formatting options.</p>\n<h2 id=\"section-one\">Section One</h2>\n<p>Here's a paragraph with a <a href=\"https://nuxt.com\">link to Nuxt</a> and some <code>inline code</code>. You can also find <strong>bold text</strong> and <em>italic text</em> together.</p>\n<h3 id=\"subsection\">Subsection</h3>\n<blockquote>\n  <p>This is a blockquote with important information.</p>\n  <p>It can span multiple lines and contain <strong>formatted text</strong>.</p>\n</blockquote>\n<h4 id=\"nested-heading\">Nested Heading</h4>\n<p>Here's an unordered list:</p>\n<ul>\n  <li>First item</li>\n  <li>Second item with <strong>bold</strong></li>\n  <li>\n    Third item with <a href=\"https://example.com\">a link</a>\n    <ul>\n      <li>Nested item one</li>\n      <li>Nested item two</li>\n    </ul>\n  </li>\n</ul>\n<p>And here's an ordered list:</p>\n<ol>\n  <li>First numbered item</li>\n  <li>Second numbered item</li>\n  <li>\n    Third numbered item\n    <ul>\n      <li>Nested unordered item</li>\n      <li>Another nested item</li>\n    </ul>\n  </li>\n</ol>\n<h2 id=\"section-two\">Section Two</h2>\n<p>Here's an image:</p>\n<p><img src=\"/path/to/image.jpg\" title=\"Image title\" alt=\"Alt text\"></p>\n<p>And here's a code block:</p>"
  },
  {
   "name": "markdown-directive/container-block-directive",
