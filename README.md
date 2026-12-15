@@ -140,8 +140,13 @@ one call with the same options.
 Replace the previous HTML when rendering a preview. Later text can change
 earlier output, for example when a link reference definition arrives. Oxmark
 retains parsed block state and caches eligible inline results in closed blocks.
-Each preview still builds a document and runs any document-wide processing
-needed for heading IDs, footnotes, and HTML.
+Each preview still builds a whole document and runs any document-wide
+processing needed for heading IDs, footnotes, and HTML, so it costs about as
+much as parsing the text received so far, and rendering it costs the same
+again. A preview after every token makes a long answer quadratic: streamed in
+6-byte chunks with a preview each, an 80 KB list took a minute of CPU time.
+Call `preview()` at a fixed pace instead, for example once per animation frame
+or every 50 to 100 ms, and only when text arrived since the last one.
 
 ## Code highlighting and Mermaid diagrams
 
