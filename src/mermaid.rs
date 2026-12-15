@@ -176,3 +176,13 @@ fn css_size(v: Option<&str>) -> Option<&str> {
 fn render_as_code(r: &mut Renderer<'_, '_>, code: &CodeBlock<'_>, lists: &[&Attributes<'_>]) {
     r.plain_code_block(code, &lists[1..]);
 }
+
+/// Whether oxmaid parses the diagram of a Mermaid fence, so that it is drawn
+/// rather than rendered as a code block.
+#[cfg(feature = "mermaid")]
+pub(crate) fn parses(code: &CodeBlock<'_>, options: &oxmaid::RenderOptions) -> bool {
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        oxmaid::parse_with(&code.literal, options).is_ok()
+    }))
+    .unwrap_or(false)
+}

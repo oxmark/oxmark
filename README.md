@@ -185,6 +185,12 @@ options: `light` and `dark` themes (Comark's defaults,
 `inline_code` and `pre_styles`. A block whose language is not loaded keeps
 its plain text with a `shiki` class, as in Comark.
 
+To load only the grammars a document needs, walk it with `for_each_code`
+before rendering: it reports each code block and inline code that the
+renderer hands to the highlighter with the same `HtmlOptions` (it skips
+blocked components and the Mermaid fences drawn as diagrams), and lets you
+write a detected language into a block's info string.
+
 The highlighted HTML is written by oxmark: code is escaped like any other
 text, and the attributes of `::pre` components and inline code go through the
 usual security rules. Theme colors are written as they are in the theme
