@@ -339,4 +339,12 @@ fn parallel_matches_serial(transformers: &[oxlight::Transformer]) {
         .map(|b| to_html_with(b, &Options::default(), &html))
         .collect();
     assert_eq!(whole, separate);
+    let serial = HtmlOptions {
+        highlight: html.highlight.map(|h| h.parallel(false)),
+        ..html
+    };
+    assert_eq!(
+        to_html_with(&blocks.join("\n"), &Options::default(), &serial),
+        whole
+    );
 }

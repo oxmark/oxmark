@@ -191,6 +191,11 @@ renderer hands to the highlighter with the same `HtmlOptions` (it skips
 blocked components and the Mermaid fences drawn as diagrams), and lets you
 write a detected language into a block's info string.
 
+When a document holds 8 KB of highlighted code or more, its code blocks are
+highlighted on several threads (up to 8). A server that already renders
+documents in parallel can turn this off with `.parallel(false)`, so that
+requests do not compete for the same cores.
+
 The highlighted HTML is written by oxmark: code is escaped like any other
 text, and the attributes of `::pre` components and inline code go through the
 usual security rules. Theme colors are written as they are in the theme
