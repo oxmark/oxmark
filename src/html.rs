@@ -183,7 +183,7 @@ const BLOCKED_TAGS: &[&str] = &[
     "xmp",
 ];
 
-fn is_void(tag: &str) -> bool {
+pub(crate) fn is_void(tag: &str) -> bool {
     VOID_TAGS.iter().any(|t| t.eq_ignore_ascii_case(tag))
 }
 

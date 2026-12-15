@@ -311,8 +311,8 @@ highlighted document drops from 144 ms with oxlight 0.1.3 to 45 ms with
 oxlight 0.2.0 (**×3.2**), with byte-for-byte identical HTML. Markdown
 without code does not change.
 
-oxmark 0.4.0 on crates.io still depends on oxlight 0.1, so the highlighting
-gain reaches it with the next oxmark release that moves to oxlight 0.2. The
+oxmark depends on oxlight 0.3 since 0.6.0, so these gains are part of the
+`highlight` feature. The
 [whole-stack comparison](docs/performance.md#whole-stack-comparison-2026-12-12)
 gives the method, the commands to rerun these numbers, the oxlight and oxmaid
 rows, and the [2026-12-08 round](docs/performance.md#whole-stack-comparison-2026-12-08)

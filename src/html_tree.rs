@@ -24,12 +24,6 @@ const INLINE_TAGS: &[&str] = &[
 /// Tags whose body is kept verbatim.
 const RAW_TAGS: &[&str] = &["style", "pre", "script", "textarea"];
 
-/// Tags without content.
-const VOID_TAGS: &[&str] = &[
-    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
-    "track", "wbr",
-];
-
 /// Open tags beyond this many open frames, counting the enclosing scopes,
 /// are ignored, which bounds the depth of the tree.
 const MAX_DEPTH: usize = 64;
@@ -796,7 +790,7 @@ fn parse_tag(raw: &str) -> Tag<'_> {
         return Tag::Other;
     }
     let name = &t[name_start..name_end];
-    let void = VOID_TAGS.iter().any(|v| v.eq_ignore_ascii_case(name));
+    let void = crate::html::is_void(name);
     Tag::Open {
         name: start + name_start..start + name_end,
         attrs: start + name_end..start + attrs_end.max(name_end),
