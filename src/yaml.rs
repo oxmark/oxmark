@@ -1,9 +1,11 @@
 //! A small YAML reader for component props and frontmatter.
 //!
 //! It covers what Markdown documents use: block mappings and sequences,
-//! flow collections, plain, quoted and block scalars, and comments. Scalars
-//! resolve like js-yaml's JSON schema, which Comark uses. Anything else is
-//! an error, and the caller keeps the text as it is.
+//! flow collections (also over several lines), plain, quoted and block
+//! scalars, comments, anchors and aliases, and the tags of the JSON schema
+//! (`!!str`, `!!int`...). Scalars resolve like js-yaml's JSON schema, which
+//! Comark uses. Anything else is an error, and the caller keeps the text as
+//! it is.
 
 use std::collections::HashSet;
 use std::fmt::Write;
@@ -88,6 +90,200 @@ pub(crate) struct Error;
 
 type Result<T> = std::result::Result<T, Error>;
 
+/// The values of `&anchor`s, for `*alias`es.
+struct Anchors {
+    /// Documents hold few anchors: a list beats a map, and costs nothing
+    /// when there are none.
+    values: Vec<(String, Value)>,
+    /// What aliases may still copy, in nodes and string bytes: a few nested
+    /// aliases would otherwise expand to gigabytes ("billion laughs").
+    budget: usize,
+}
+
+impl Anchors {
+    fn new(src_len: usize) -> Self {
+        Anchors {
+            values: Vec::new(),
+            budget: src_len.saturating_mul(64).saturating_add(64 * 1024),
+        }
+    }
+
+    fn alias(&mut self, name: &str) -> Result<Value> {
+        // The latest anchor of a name wins.
+        let (_, value) = self
+            .values
+            .iter()
+            .rev()
+            .find(|(n, _)| n == name)
+            .ok_or(Error)?;
+        self.budget = self.budget.checked_sub(weight(value)).ok_or(Error)?;
+        Ok(value.clone())
+    }
+
+    /// Applies the tag and anchor written before a node.
+    #[inline(always)]
+    fn finish(&mut self, props: Props<'_>, value: Value) -> Result<Value> {
+        if props.anchor.is_none() && props.tag.is_none() {
+            return Ok(value);
+        }
+        self.apply(props, value)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn apply(&mut self, props: Props<'_>, value: Value) -> Result<Value> {
+        // `key: !!str` with nothing after it is an empty string.
+        let value = match value {
+            Value::Null if props.tag == Some(Tag::Str) => Value::String(String::new()),
+            v => v,
+        };
+        let fits = match props.tag {
+            None => true,
+            Some(Tag::Str) => matches!(value, Value::String(_)),
+            Some(Tag::Int) => matches!(&value, Value::Number(n) if !n.contains(['.', 'e'])),
+            Some(Tag::Float) => matches!(value, Value::Number(_)),
+            Some(Tag::Bool) => matches!(value, Value::Bool(_)),
+            Some(Tag::Null) => matches!(value, Value::Null),
+            Some(Tag::Seq) => matches!(value, Value::Array(_)),
+            Some(Tag::Map) => matches!(value, Value::Object(_)),
+        };
+        if !fits {
+            return Err(Error);
+        }
+        if let Some(name) = props.anchor {
+            self.values.push((name.to_owned(), value.clone()));
+        }
+        Ok(value)
+    }
+}
+
+/// Nodes and string bytes of a value.
+fn weight(value: &Value) -> usize {
+    match value {
+        Value::Null | Value::Bool(_) => 1,
+        Value::Number(s) | Value::String(s) => 1 + s.len(),
+        Value::Array(items) => 1 + items.iter().map(weight).sum::<usize>(),
+        Value::Object(entries) => {
+            1 + entries
+                .iter()
+                .map(|(k, v)| k.len() + weight(v))
+                .sum::<usize>()
+        }
+    }
+}
+
+/// The tags of js-yaml's JSON schema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tag {
+    Str,
+    Int,
+    Float,
+    Bool,
+    Null,
+    Seq,
+    Map,
+}
+
+/// The `&anchor` and `!!tag` written before a node.
+#[derive(Debug, Default, Clone, Copy)]
+struct Props<'s> {
+    anchor: Option<&'s str>,
+    tag: Option<Tag>,
+}
+
+/// Reads the properties at the start of `s`. Returns them and the length
+/// they take, spaces after them included.
+#[inline(always)]
+fn read_props(s: &str) -> Result<(Props<'_>, usize)> {
+    if !s.starts_with(['&', '!']) {
+        return Ok((Props::default(), 0));
+    }
+    read_props_slow(s)
+}
+
+fn read_props_slow(s: &str) -> Result<(Props<'_>, usize)> {
+    let b = s.as_bytes();
+    let mut props = Props::default();
+    let mut i = 0;
+    while let Some(&c @ (b'&' | b'!')) = b.get(i) {
+        let start = i + 1;
+        let mut end = start;
+        while end < b.len()
+            && !matches!(
+                b[end],
+                b' ' | b'\t' | b'\n' | b',' | b'[' | b']' | b'{' | b'}'
+            )
+        {
+            end += 1;
+        }
+        let name = &s[start..end];
+        if c == b'&' {
+            if name.is_empty() || props.anchor.is_some() {
+                return Err(Error);
+            }
+            props.anchor = Some(name);
+        } else {
+            if props.tag.is_some() {
+                return Err(Error);
+            }
+            props.tag = Some(match name {
+                "!str" => Tag::Str,
+                "!int" => Tag::Int,
+                "!float" => Tag::Float,
+                "!bool" => Tag::Bool,
+                "!null" => Tag::Null,
+                "!seq" => Tag::Seq,
+                "!map" => Tag::Map,
+                _ => return Err(Error),
+            });
+        }
+        i = end;
+        while i < b.len() && matches!(b[i], b' ' | b'\t' | b'\n') {
+            i += 1;
+        }
+    }
+    Ok((props, i))
+}
+
+/// The `[` and `{` left open by the first line of a value.
+fn open_flow(first: &str) -> usize {
+    let start = match read_props(first) {
+        Ok((_, used)) => &first[used..],
+        Err(_) => return 0,
+    };
+    // A line that ends where it closes is the common case: no scan.
+    if !start.starts_with(['[', '{']) || start.ends_with([']', '}']) {
+        return 0;
+    }
+    flow_depth(start, 0)
+}
+
+/// The open `[` and `{` left after `s`, starting from `depth`; quoted text
+/// is skipped.
+fn flow_depth(s: &str, mut depth: usize) -> usize {
+    let mut quote = 0u8;
+    let mut escaped = false;
+    for &c in s.as_bytes() {
+        if quote != 0 {
+            if escaped {
+                escaped = false;
+            } else if c == b'\\' && quote == b'"' {
+                escaped = true;
+            } else if c == quote {
+                quote = 0;
+            }
+            continue;
+        }
+        match c {
+            b'"' | b'\'' => quote = c,
+            b'[' | b'{' => depth += 1,
+            b']' | b'}' => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    depth
+}
+
 struct Line<'s> {
     indent: usize,
     /// The text after the indentation, without a trailing comment.
@@ -118,7 +314,11 @@ pub(crate) fn parse(src: &str) -> Result<Option<Value>> {
             raw: content,
         });
     }
-    let mut p = Parser { lines, i: 0 };
+    let mut p = Parser {
+        lines,
+        i: 0,
+        anchors: Anchors::new(src.len()),
+    };
     p.skip_blank();
     if p.i >= p.lines.len() {
         return Ok(None);
@@ -160,6 +360,7 @@ fn strip_comment(s: &str) -> &str {
 struct Parser<'s> {
     lines: Vec<Line<'s>>,
     i: usize,
+    anchors: Anchors,
 }
 
 impl<'s> Parser<'s> {
@@ -196,7 +397,7 @@ impl<'s> Parser<'s> {
                 text.push_str(next.text);
                 self.i += 1;
             }
-            scalar(&text, depth)
+            scalar(&text, depth, &mut self.anchors)
         }
     }
 
@@ -211,9 +412,12 @@ impl<'s> Parser<'s> {
             }
             let rest = line.text[1..].trim_start_matches(' ');
             let offset = line.text.len() - rest.len();
-            if rest.is_empty() {
+            let (props, used) = read_props(rest)?;
+            if used == rest.len() {
+                // `-` or `- &anchor` alone: the item is the block below.
                 self.i += 1;
-                items.push(self.nested(indent, depth)?);
+                let value = self.nested(indent, depth)?;
+                items.push(self.anchors.finish(props, value)?);
             } else {
                 // The item content starts a new block at its own column.
                 let raw_offset = line.raw.len() - line.raw[offset..].len();
@@ -241,7 +445,7 @@ impl<'s> Parser<'s> {
             let Some((key, rest)) = split_key(line.text) else {
                 return Err(Error);
             };
-            let key = match scalar(key, depth)? {
+            let key = match scalar(key, depth, &mut self.anchors)? {
                 Value::String(s) => s,
                 Value::Null => "null".to_owned(),
                 Value::Bool(b) => b.to_string(),
@@ -252,16 +456,20 @@ impl<'s> Parser<'s> {
                 return Err(Error);
             }
             self.i += 1;
-            let value = if rest.is_empty() {
+            let (props, used) = read_props(rest)?;
+            let after = &rest[used..];
+            let value = if after.is_empty() {
                 // A sequence may sit at the same indentation as its key.
-                match self.peek() {
+                let value = match self.peek() {
                     Some(l) if l.indent == indent && is_seq_item(l.text) => {
                         self.sequence(indent, depth + 1)?
                     }
                     _ => self.nested(indent, depth)?,
-                }
-            } else if let Some(style) = block_scalar_header(rest) {
-                self.block_scalar(indent, style)?
+                };
+                self.anchors.finish(props, value)?
+            } else if let Some(style) = block_scalar_header(after) {
+                let value = self.block_scalar(indent, style)?;
+                self.anchors.finish(props, value)?
             } else {
                 self.inline_value(rest, indent, depth)?
             };
@@ -270,18 +478,28 @@ impl<'s> Parser<'s> {
         Ok(Value::Object(entries))
     }
 
-    /// A value that may continue on more indented lines.
+    /// A value that may continue on more indented lines. A flow collection
+    /// continues until it is closed, whatever the indentation of its lines.
     fn inline_value(&mut self, first: &str, indent: usize, depth: usize) -> Result<Value> {
         let mut text = String::from(first);
+        // The brackets left open by a flow collection, which goes on until
+        // it is closed, whatever the indentation of its lines.
+        let mut open = match first.as_bytes().first() {
+            Some(b'[' | b'{' | b'&' | b'!') => open_flow(first),
+            _ => 0,
+        };
         while let Some(next) = self.peek() {
-            if next.indent <= indent {
+            if next.indent <= indent && open == 0 {
                 break;
+            }
+            if open > 0 {
+                open = flow_depth(next.text, open);
             }
             text.push(' ');
             text.push_str(next.text);
             self.i += 1;
         }
-        scalar(&text, depth)
+        scalar(&text, depth, &mut self.anchors)
     }
 
     /// The content of a sequence item or mapping value on its own line.
@@ -290,9 +508,11 @@ impl<'s> Parser<'s> {
         if is_seq_item(text) || split_key(text).is_some() {
             return self.block(indent, depth + 1);
         }
-        if let Some(style) = block_scalar_header(text) {
+        let (props, used) = read_props(text)?;
+        if let Some(style) = block_scalar_header(&text[used..]) {
             self.i += 1;
-            return self.block_scalar(indent.saturating_sub(1), style);
+            let value = self.block_scalar(indent.saturating_sub(1), style)?;
+            return self.anchors.finish(props, value);
         }
         self.i += 1;
         self.inline_value(text, indent.saturating_sub(1), depth)
@@ -418,12 +638,14 @@ fn split_key(text: &str) -> Option<(&str, &str)> {
 }
 
 /// Parses an inline scalar or flow collection.
-fn scalar(text: &str, depth: usize) -> Result<Value> {
+#[inline]
+fn scalar(text: &str, depth: usize, anchors: &mut Anchors) -> Result<Value> {
     let text = text.trim();
     let mut p = Flow {
         b: text.as_bytes(),
         s: text,
         i: 0,
+        anchors,
     };
     let v = p.value(depth, false)?;
     p.ws();
@@ -433,13 +655,14 @@ fn scalar(text: &str, depth: usize) -> Result<Value> {
     Ok(v)
 }
 
-struct Flow<'s> {
+struct Flow<'s, 'a> {
     s: &'s str,
     b: &'s [u8],
     i: usize,
+    anchors: &'a mut Anchors,
 }
 
-impl Flow<'_> {
+impl<'s> Flow<'s, '_> {
     fn ws(&mut self) {
         while self.i < self.b.len() && matches!(self.b[self.i], b' ' | b'\t' | b'\n') {
             self.i += 1;
@@ -451,7 +674,32 @@ impl Flow<'_> {
             return Err(Error);
         }
         self.ws();
+        self.node(depth, in_flow)
+    }
+
+    /// A node after its `&anchor` or `!!tag`.
+    #[cold]
+    #[inline(never)]
+    fn with_props(&mut self, depth: usize, in_flow: bool) -> Result<Value> {
+        let (props, used) = read_props(&self.s[self.i..])?;
+        self.i += used;
+        let value = match self.b.get(self.i) {
+            // `!!str 1.50` keeps the text as written.
+            Some(c) if props.tag == Some(Tag::Str) && !matches!(c, b'[' | b'{' | b'"' | b'\'') => {
+                Value::String(self.plain(in_flow)?.to_owned())
+            }
+            None if props.tag == Some(Tag::Str) => Value::String(String::new()),
+            Some(b'&' | b'!') => return Err(Error),
+            _ => self.node(depth, in_flow)?,
+        };
+        self.anchors.finish(props, value)
+    }
+
+    /// A node, from its first character.
+    #[inline]
+    fn node(&mut self, depth: usize, in_flow: bool) -> Result<Value> {
         match self.b.get(self.i) {
+            Some(b'&' | b'!') => self.with_props(depth, in_flow),
             Some(b'[') => {
                 self.i += 1;
                 let mut items = Vec::new();
@@ -504,6 +752,7 @@ impl Flow<'_> {
             }
             Some(b'"') => self.double_quoted().map(Value::String),
             Some(b'\'') => self.single_quoted().map(Value::String),
+            Some(b'*') => self.alias(in_flow),
             _ => {
                 let start = self.i;
                 while self.i < self.b.len() {
@@ -526,6 +775,37 @@ impl Flow<'_> {
                 Ok(resolve(plain))
             }
         }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn alias(&mut self, in_flow: bool) -> Result<Value> {
+        let plain = self.plain(in_flow)?;
+        self.anchors.alias(&plain[1..])
+    }
+
+    /// A plain scalar, as written.
+    fn plain(&mut self, in_flow: bool) -> Result<&'s str> {
+        let src = self.s;
+        let start = self.i;
+        while self.i < self.b.len() {
+            let c = self.b[self.i];
+            if in_flow && matches!(c, b',' | b']' | b'}') {
+                break;
+            }
+            if c == b':'
+                && (self.i + 1 == self.b.len()
+                    || matches!(self.b[self.i + 1], b' ' | b',' | b']' | b'}') && in_flow)
+            {
+                break;
+            }
+            self.i += 1;
+        }
+        let plain = src[start..self.i].trim();
+        if !in_flow && plain.contains(": ") {
+            return Err(Error);
+        }
+        Ok(plain)
     }
 
     fn single_quoted(&mut self) -> Result<String> {
@@ -606,11 +886,29 @@ fn resolve(s: &str) -> Value {
         _ => {}
     }
     let b = s.as_bytes();
+    // Most scalars are words: no number starts like them.
+    if !matches!(b.first(), Some(b'0'..=b'9' | b'-' | b'+' | b'.')) {
+        return Value::String(s.to_owned());
+    }
     let (sign, digits) = match b.first() {
         Some(b'-') => ("-", &s[1..]),
         Some(b'+') => ("", &s[1..]),
         _ => ("", s),
     };
+    let db = digits.as_bytes();
+    // A short decimal integer is written back as it is, without leading
+    // `+` or zeros: no float formatting needed.
+    if !db.is_empty()
+        && db.len() <= 15
+        && (db[0] != b'0' || db.len() == 1)
+        && db.iter().all(u8::is_ascii_digit)
+    {
+        return Value::Number(if sign == "-" && digits != "0" {
+            s.to_owned()
+        } else {
+            digits.to_owned()
+        });
+    }
     let radix = |prefix: &str, radix: u32| -> Option<Value> {
         let body = digits.strip_prefix(prefix)?;
         let n = i128::from_str_radix(body, radix).ok()?;
@@ -618,13 +916,14 @@ fn resolve(s: &str) -> Value {
             if sign == "-" { -n } else { n } as f64,
         )))
     };
-    if let Some(v) = radix("0x", 16)
-        .or_else(|| radix("0o", 8))
-        .or_else(|| radix("0b", 2))
-    {
-        return v;
+    if db.first() == Some(&b'0') {
+        if let Some(v) = radix("0x", 16)
+            .or_else(|| radix("0o", 8))
+            .or_else(|| radix("0b", 2))
+        {
+            return v;
+        }
     }
-    let db = digits.as_bytes();
     if !db.is_empty() && db.iter().all(u8::is_ascii_digit) {
         let n: f64 = s.parse().unwrap_or(f64::NAN);
         return Value::Number(format_number(n));
@@ -733,5 +1032,56 @@ mod tests {
         assert_eq!(json(""), "undefined");
         assert!(parse("a: b: c").is_err());
         assert!(parse("a: 1\na: 2").is_err());
+    }
+
+    /// Expected values from js-yaml 4 with its JSON schema.
+    #[test]
+    fn reads_anchors_aliases_and_tags() {
+        assert_eq!(json("a: &x 1\nb: *x"), r#"{"a":1,"b":1}"#);
+        assert_eq!(
+            json("base: &b\n  k: v\n  n: [1, 2]\nother: *b"),
+            r#"{"base":{"k":"v","n":[1,2]},"other":{"k":"v","n":[1,2]}}"#
+        );
+        assert_eq!(
+            json("list:\n- &i one\n- *i\n- &m\n  x: 1\n- *m"),
+            r#"{"list":["one","one",{"x":1},{"x":1}]}"#
+        );
+        assert_eq!(json("a: [&q 3, *q]"), r#"{"a":[3,3]}"#);
+        assert_eq!(
+            json("a: &x |\n  text\nb: *x"),
+            r#"{"a":"text\n","b":"text\n"}"#
+        );
+        assert_eq!(json("a: &amp"), r#"{"a":null}"#);
+        assert_eq!(json("a: !!str 1.50\nb: !!str"), r#"{"a":"1.50","b":""}"#);
+        assert_eq!(
+            json("a: !!int 3\nb: !!float 2\nc: !!bool true\nd: !!null ~\ne: !!seq [1]\nf: !!map {x: 1}"),
+            r#"{"a":3,"b":2,"c":true,"d":null,"e":[1],"f":{"x":1}}"#
+        );
+        assert!(parse("a: *bold*").is_err());
+        assert!(parse("a: !!int 1.5").is_err());
+        assert!(parse("a: !foo x").is_err());
+    }
+
+    #[test]
+    fn reads_flow_collections_over_several_lines() {
+        assert_eq!(
+            json("tags: [\n  a, \"x]\",\n  b\n]\nt: Hi"),
+            r#"{"tags":["a","x]","b"],"t":"Hi"}"#
+        );
+        assert_eq!(
+            json("k: {\n  a: 1,\n  b: [x,\n    y]\n}\nz: 1"),
+            r#"{"k":{"a":1,"b":["x","y"]},"z":1}"#
+        );
+        assert!(parse("a: [1, 2\nb: 3").is_err());
+    }
+
+    #[test]
+    fn aliases_cannot_expand_without_bound() {
+        let mut src = String::from("a: &a [x, x, x, x, x, x, x, x, x, x]\n");
+        for (name, prev) in [("b", "a"), ("c", "b"), ("d", "c"), ("e", "d"), ("f", "e")] {
+            let items = vec![format!("*{prev}"); 10].join(", ");
+            src.push_str(&format!("{name}: &{name} [{items}]\n"));
+        }
+        assert!(parse(&src).is_err());
     }
 }

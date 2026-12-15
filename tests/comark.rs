@@ -334,3 +334,16 @@ fn comment_markup_requires_a_literal_opening_delimiter() {
         "<p>Before\n</p>\n<!--\n\n first\n\nsecond \n\n-->\n",
     );
 }
+
+#[test]
+fn yaml_anchors_and_multi_line_flow_lists_reach_props_and_frontmatter() {
+    let doc = oxmark::parse("---\ntitle: &t Hello\ntags: [\n  a,\n  b\n]\nalt: *t\n---\nx");
+    assert_eq!(
+        doc.frontmatter_json().as_deref(),
+        Some(r#"{"title":"Hello","tags":["a","b"],"alt":"Hello"}"#)
+    );
+    assert_eq!(
+        oxmark::to_html("::card\n---\ntags: [\n  a,\n  b\n]\ntitle: Hi\n---\nbody\n::"),
+        "<card tags=\"[&quot;a&quot;,&quot;b&quot;]\" title=\"Hi\">body</card>\n"
+    );
+}

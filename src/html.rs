@@ -183,7 +183,7 @@ const BLOCKED_TAGS: &[&str] = &[
     "xmp",
 ];
 
-fn is_void(tag: &str) -> bool {
+pub(crate) fn is_void(tag: &str) -> bool {
     VOID_TAGS.iter().any(|t| t.eq_ignore_ascii_case(tag))
 }
 
@@ -849,13 +849,7 @@ impl<'w> Renderer<'_, 'w> {
 
     /// Whether a component must not be rendered at all.
     fn blocked(&self, name: &str, attrs: &Attributes<'_>) -> bool {
-        self.opts.sanitize
-            && (!is_safe_tag_name(name)
-                || is_blocked_tag(name)
-                || ["as", "is", ":as", ":is"]
-                    .iter()
-                    .filter_map(|k| attrs.get(k))
-                    .any(|v| is_blocked_tag(v.trim_matches('"'))))
+        is_blocked(self.opts, name, attrs)
     }
 
     /// An element parsed from raw HTML, with the security rules of
@@ -1135,6 +1129,17 @@ fn is_safe_tag_name(name: &str) -> bool {
             .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b':' | b'$'))
 }
 
+/// Whether a component or HTML element must not be rendered at all.
+pub(crate) fn is_blocked(opts: &HtmlOptions<'_>, name: &str, attrs: &Attributes<'_>) -> bool {
+    opts.sanitize
+        && (!is_safe_tag_name(name)
+            || is_blocked_tag(name)
+            || ["as", "is", ":as", ":is"]
+                .iter()
+                .filter_map(|k| attrs.get(k))
+                .any(|v| is_blocked_tag(v.trim_matches('"'))))
+}
+
 fn is_blocked_tag(tag: &str) -> bool {
     BLOCKED_TAGS.iter().any(|t| t.eq_ignore_ascii_case(tag))
 }
@@ -1301,6 +1306,17 @@ pub(crate) struct CodeInfo<'s> {
     order: Vec<InfoPart>,
 }
 
+/// The language of a code block's info string: its first word, which ends
+/// at a space or at the start of a filename, highlights or attributes.
+/// Empty when there is none.
+pub(crate) fn info_language(info: &str) -> &str {
+    let info = info.trim_start();
+    let end = info
+        .find(|c: char| c.is_whitespace() || "[{}\"'<>`".contains(c))
+        .unwrap_or(info.len());
+    &info[..end]
+}
+
 impl<'s> CodeInfo<'s> {
     pub(crate) fn parse(info: &'s str) -> Self {
         let mut ci = CodeInfo {
@@ -1311,9 +1327,7 @@ impl<'s> CodeInfo<'s> {
             order: Vec::new(),
         };
         let mut rest = info.trim();
-        let lang_len = rest
-            .find(|c: char| c.is_whitespace() || "[{}\"'<>`".contains(c))
-            .unwrap_or(rest.len());
+        let lang_len = info_language(rest).len();
         if lang_len > 0 {
             ci.language = &rest[..lang_len];
             ci.order.push(InfoPart::Language);
