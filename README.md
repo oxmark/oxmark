@@ -185,6 +185,11 @@ options: `light` and `dark` themes (Comark's defaults,
 `inline_code` and `pre_styles`. A block whose language is not loaded keeps
 its plain text with a `shiki` class, as in Comark.
 
+When a document holds 8 KB of highlighted code or more, its code blocks are
+highlighted on several threads (up to 8). A server that already renders
+documents in parallel can turn this off with `.parallel(false)`, so that
+requests do not compete for the same cores.
+
 The highlighted HTML is written by oxmark: code is escaped like any other
 text, and the attributes of `::pre` components and inline code go through the
 usual security rules. Theme colors are written as they are in the theme

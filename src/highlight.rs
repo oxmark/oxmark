@@ -69,6 +69,11 @@ pub struct Highlight<'a> {
     /// [`Transformer::NotationDiff`] for `// [!code ++]` comments. Empty by
     /// default, as in Comark. Inline code is not transformed.
     pub transformers: &'a [Transformer],
+    /// Highlight the code blocks of a document on several threads (up to
+    /// 8) when they hold at least 8 KB of code. Defaults to `true`. Turn it
+    /// off when documents are already rendered in parallel, as in a web
+    /// server, where extra threads only compete for the same cores.
+    pub parallel: bool,
 }
 
 impl PartialEq for Highlight<'_> {
@@ -79,6 +84,7 @@ impl PartialEq for Highlight<'_> {
             && self.inline_code == other.inline_code
             && self.pre_styles == other.pre_styles
             && self.transformers == other.transformers
+            && self.parallel == other.parallel
     }
 }
 
@@ -92,7 +98,15 @@ impl<'a> Highlight<'a> {
             inline_code: true,
             pre_styles: false,
             transformers: &[],
+            parallel: true,
         }
+    }
+
+    /// Sets whether code blocks may be highlighted on several threads (see
+    /// [`parallel`](Self::parallel)).
+    pub fn parallel(mut self, parallel: bool) -> Self {
+        self.parallel = parallel;
+        self
     }
 
     /// Sets the line transformers of code blocks.
@@ -206,6 +220,9 @@ impl<'a> State<'a> {
         blocks: &'d [Block<'d>],
         skip: &dyn Fn(&CodeBlock<'_>) -> bool,
     ) {
+        if !self.config.parallel {
+            return;
+        }
         // `available_parallelism` reads cgroup files on Linux: ask once.
         static CPUS: OnceLock<usize> = OnceLock::new();
         let cpus = *CPUS.get_or_init(|| {
