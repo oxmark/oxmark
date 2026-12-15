@@ -37,6 +37,8 @@ pub mod ast;
 mod autolink;
 mod block;
 #[cfg(feature = "highlight")]
+mod code;
+#[cfg(feature = "highlight")]
 mod highlight;
 mod html;
 mod html_tree;
@@ -51,6 +53,8 @@ mod text;
 mod yaml;
 
 pub use ast::Document;
+#[cfg(feature = "highlight")]
+pub use code::{for_each_code, CodeRef};
 #[cfg(feature = "highlight")]
 pub use highlight::{Highlight, DEFAULT_DARK_THEME, DEFAULT_LIGHT_THEME};
 pub use html::{

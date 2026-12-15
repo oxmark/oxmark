@@ -185,6 +185,12 @@ options: `light` and `dark` themes (Comark's defaults,
 `inline_code` and `pre_styles`. A block whose language is not loaded keeps
 its plain text with a `shiki` class, as in Comark.
 
+To load only the grammars a document needs, walk it with `for_each_code`
+before rendering: it reports each code block and inline code that the
+renderer hands to the highlighter with the same `HtmlOptions` (it skips
+blocked components and the Mermaid fences drawn as diagrams), and lets you
+write a detected language into a block's info string.
+
 When a document holds 8 KB of highlighted code or more, its code blocks are
 highlighted on several threads (up to 8). A server that already renders
 documents in parallel can turn this off with `.parallel(false)`, so that
@@ -316,8 +322,8 @@ highlighted document drops from 144 ms with oxlight 0.1.3 to 45 ms with
 oxlight 0.2.0 (**×3.2**), with byte-for-byte identical HTML. Markdown
 without code does not change.
 
-oxmark 0.4.0 on crates.io still depends on oxlight 0.1, so the highlighting
-gain reaches it with the next oxmark release that moves to oxlight 0.2. The
+oxmark depends on oxlight 0.3 since 0.6.0, so these gains are part of the
+`highlight` feature. The
 [whole-stack comparison](docs/performance.md#whole-stack-comparison-2026-12-12)
 gives the method, the commands to rerun these numbers, the oxlight and oxmaid
 rows, and the [2026-12-08 round](docs/performance.md#whole-stack-comparison-2026-12-08)
