@@ -45,9 +45,9 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "oxlight"
-version = "0.3.1"
+version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9158a0ffef2dc7cfaeb39790ca6f672a08791cd236a02adc4741fbd7bd0dec40"
+checksum = "d0410c9b269314bf3576d5afe4dee81e0b944a0d874efb991ffe26fa79599a82"
 dependencies = [
  "ferroni",
  "serde",
