@@ -322,6 +322,30 @@ thread_local! {
     static SPARE_NODES: std::cell::Cell<Vec<Node>> = const { std::cell::Cell::new(Vec::new()) };
 }
 
+/// Hashes arena indexes. They are distinct small integers, so one multiply
+/// spreads them well, where SipHash showed up in streaming profiles.
+#[derive(Default)]
+struct IndexHasher(u64);
+
+impl std::hash::Hasher for IndexHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        for &b in bytes {
+            self.0 = (self.0 ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+
+    fn write_usize(&mut self, n: usize) {
+        self.0 = (n as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+}
+
+/// A map keyed by arena index.
+type IndexMap<V> = HashMap<usize, V, std::hash::BuildHasherDefault<IndexHasher>>;
+
 #[derive(Default)]
 struct Arena {
     entries: Vec<Node>,
@@ -330,7 +354,7 @@ struct Arena {
 
 struct ArenaUndo {
     len: usize,
-    edited: HashMap<usize, Node>,
+    edited: IndexMap<Node>,
 }
 
 impl Arena {
@@ -338,7 +362,7 @@ impl Arena {
         debug_assert!(self.undo.is_none());
         self.undo = Some(ArenaUndo {
             len: self.entries.len(),
-            edited: HashMap::new(),
+            edited: IndexMap::default(),
         });
     }
 
@@ -454,7 +478,7 @@ type Inlines<'a> = (Vec<Inline<'a>>, ast::Attributes<'a>);
 
 #[derive(Default)]
 struct InlineCache {
-    entries: HashMap<usize, Inlines<'static>>,
+    entries: IndexMap<Inlines<'static>>,
     refs: usize,
 }
 

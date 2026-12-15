@@ -54,6 +54,10 @@ impl StreamParser {
     ///
     /// Later chunks may change earlier output, for example by defining a link
     /// reference. Render each snapshot as a replacement for the previous one.
+    ///
+    /// A preview costs about as much as parsing the text received so far.
+    /// Call it at a fixed pace (once per frame, or every 50 to 100 ms) rather
+    /// than after every chunk, so that a long stream stays linear.
     pub fn preview(&mut self) -> Document<'_> {
         BlockParser::new_stream(&self.source, &self.options).stream_preview(
             &mut self.state,
