@@ -22,7 +22,7 @@ pub(crate) fn extend<'a>(_src: &'a str, inlines: &mut Vec<Inline<'a>>) {
     }
 }
 
-fn has_candidate(t: &str) -> bool {
+pub(crate) fn has_candidate(t: &str) -> bool {
     let b = t.as_bytes();
     b.iter().enumerate().any(|(i, &c)| match c {
         b'@' => true,
@@ -44,13 +44,7 @@ fn split<'a>(text: Cow<'a, str>, out: &mut Vec<Inline<'a>>) {
     let mut done = 0;
     let mut i = 0;
     while i < b.len() {
-        let found = match b[i] {
-            b'w' => www(b, i).map(|end| (i, end, "http://", LinkKind::Autolink)),
-            b'h' | b'f' => url(b, i).map(|end| (i, end, "", LinkKind::Autolink)),
-            b'@' => email(b, i, done).map(|(start, end)| (start, end, "mailto:", LinkKind::Email)),
-            _ => None,
-        };
-        let Some((start, end, prefix, kind)) = found else {
+        let Some((start, end, prefix, kind)) = at(b, i, done) else {
             i += 1;
             continue;
         };
@@ -80,6 +74,21 @@ fn split<'a>(text: Cow<'a, str>, out: &mut Vec<Inline<'a>>) {
         out.push(Inline::Text(text));
     } else if done < b.len() {
         out.push(Inline::Text(sub(&text, done, b.len())));
+    }
+}
+
+/// The autolink found at `i`, if any, in a text whose autolinks end at
+/// `done`: its start and end, and the prefix its URL gets.
+pub(crate) fn at(
+    b: &[u8],
+    i: usize,
+    done: usize,
+) -> Option<(usize, usize, &'static str, LinkKind)> {
+    match b[i] {
+        b'w' => www(b, i).map(|end| (i, end, "http://", LinkKind::Autolink)),
+        b'h' | b'f' => url(b, i).map(|end| (i, end, "", LinkKind::Autolink)),
+        b'@' => email(b, i, done).map(|(start, end)| (start, end, "mailto:", LinkKind::Email)),
+        _ => None,
     }
 }
 

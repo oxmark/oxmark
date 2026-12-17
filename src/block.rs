@@ -605,6 +605,58 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         doc
     }
 
+    /// Renders the document straight to HTML: paragraphs, lists, block
+    /// quotes and thematic breaks are written from the block tree, the
+    /// other blocks are converted one at a time and rendered like
+    /// [`crate::render_html_to`] renders them. For documents without
+    /// frontmatter or footnotes, which need the whole document (see
+    /// `lib.rs`).
+    pub(crate) fn render_html(mut self, html: &crate::HtmlOptions<'_>, out: &mut String) {
+        self.incorporate_lines(0, self.src.len());
+        while self.tip != 0 {
+            self.finalize(self.tip, self.line_number);
+        }
+        self.scratch.get_mut().footnotes.defs = std::mem::take(&mut self.footnote_defs);
+        self.reserve_heading_ids();
+        let comark = html.style == crate::HtmlStyle::Comark;
+        let mut r = Direct {
+            p: &self,
+            html,
+            comark,
+        };
+        if self.opts.html {
+            // Raw HTML becomes elements that can span top-level blocks: the
+            // blocks with HTML, and the ones inside elements left open, go
+            // through the walk of `html_tree::transform`.
+            let mut segments = crate::html_tree::Segments::default();
+            for &c in self.nodes[0].children.iter() {
+                if segments.idle() && !r.has_html(c) {
+                    r.block(c, false, false, out);
+                } else if let Some(blocks) = segments.feed(self.convert(c)) {
+                    for block in &blocks {
+                        crate::html::render_block_to(block, false, html, out);
+                    }
+                }
+            }
+            for block in &segments.finish() {
+                crate::html::render_block_to(block, false, html, out);
+            }
+        } else {
+            r.children(0, false, false, out);
+        }
+        self.recycle();
+    }
+
+    /// Keeps the buffers of this parser for the next document on the thread.
+    fn recycle(&mut self) {
+        self.scratch.get_mut().recycle();
+        let mut nodes = std::mem::take(&mut self.nodes.entries);
+        if nodes.capacity() * std::mem::size_of::<Node>() <= 64 * 1024 {
+            nodes.clear();
+            SPARE_NODES.with(|s| s.set(nodes));
+        }
+    }
+
     pub(crate) fn stream_preview(
         mut self,
         state: &mut StreamState,
@@ -2553,7 +2605,7 @@ fn kebab_case(name: &str) -> Cow<'_, str> {
 /// Finds leading YAML frontmatter like Comark: the document starts with
 /// `---` and a later line is `---`. Returns the YAML and where the Markdown
 /// starts.
-fn frontmatter_start(src: &str) -> Option<usize> {
+pub(crate) fn frontmatter_start(src: &str) -> Option<usize> {
     let opener = src
         .strip_prefix('\u{FEFF}')
         .unwrap_or(src)
@@ -2680,5 +2732,341 @@ mod scan_tests {
                 assert_eq!(memchr2(b'\n', b'\r', &hay[1..]), naive(&hay[1..]));
             }
         }
+    }
+}
+
+/// The direct HTML renderer of [`BlockParser::render_html`].
+struct Direct<'p, 'a, 'o, 'h> {
+    p: &'p BlockParser<'a, 'o>,
+    html: &'p crate::HtmlOptions<'h>,
+    comark: bool,
+}
+
+impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
+    fn doc(&self) -> inline::InlineDoc<'_, 'a, 'h> {
+        inline::InlineDoc {
+            src: self.p.src,
+            refs: &self.p.refs,
+            opts: self.p.opts,
+            html: self.html,
+        }
+    }
+
+    /// Renders the children of a block. `checked`: they are known to be
+    /// direct or leaves, which saves checking nested lists again.
+    fn children(&mut self, idx: usize, tight: bool, checked: bool, out: &mut String) {
+        for &c in self.p.nodes[idx].children.iter() {
+            self.block(c, tight, checked, out);
+        }
+    }
+
+    fn cr(out: &mut String) {
+        if !out.is_empty() && !out.ends_with('\n') {
+            out.push('\n');
+        }
+    }
+
+    fn inlines(&mut self, idx: usize, out: &mut String) {
+        let p = self.p;
+        let text = p.nodes[idx]
+            .content
+            .text(p.src)
+            .trim_matches(is_ascii_ws_char);
+        inline::render_block_inlines(&self.doc(), text, &mut p.scratch.borrow_mut(), out, None);
+    }
+
+    /// Whether a block has raw HTML: an HTML block, or `<` in inline content.
+    fn has_html(&self, idx: usize) -> bool {
+        let p = self.p;
+        let node = &p.nodes[idx];
+        match &node.kind {
+            Kind::HtmlBlock(_) => true,
+            Kind::Paragraph | Kind::Heading(_) => node.content.text(p.src).contains('<'),
+            Kind::Table(head) => {
+                node.content.text(p.src).contains('<') || head.header.text(p.src).contains('<')
+            }
+            _ => node.children.iter().any(|&c| self.has_html(c)),
+        }
+    }
+
+    /// Whether a paragraph may end with an attribute list, which changes
+    /// how its container renders.
+    fn braces(&self, idx: usize) -> bool {
+        self.p.opts.attributes && self.p.nodes[idx].content.text(self.p.src).contains('{')
+    }
+
+    /// Whether a block is rendered from the block tree.
+    fn direct(&self, idx: usize) -> bool {
+        let node = &self.p.nodes[idx];
+        match &node.kind {
+            Kind::Paragraph => !self.braces(idx),
+            Kind::ThematicBreak => true,
+            Kind::BlockQuote => {
+                !self.alert(idx) && node.children.iter().all(|&c| self.direct_or_leaf(c))
+            }
+            Kind::List(_) => node.children.iter().all(|&item| {
+                !self.task(item)
+                    && self.p.nodes[item]
+                        .children
+                        .iter()
+                        .all(|&c| self.direct_or_leaf(c))
+            }),
+            _ => false,
+        }
+    }
+
+    /// Blocks inside a directly rendered container: direct ones, and leaves
+    /// that are converted on their own.
+    fn direct_or_leaf(&self, idx: usize) -> bool {
+        matches!(
+            self.p.nodes[idx].kind,
+            Kind::Heading(_) | Kind::CodeBlock(_) | Kind::HtmlBlock(_) | Kind::Table(_)
+        ) || self.direct(idx)
+    }
+
+    /// Whether a block quote may be a GFM alert, which the conversion
+    /// recognizes from its inline content.
+    fn alert(&self, idx: usize) -> bool {
+        self.p.opts.alerts
+            && self.p.nodes[idx].children.iter().next().is_some_and(|&c| {
+                matches!(self.p.nodes[c].kind, Kind::Paragraph)
+                    && self.p.nodes[c]
+                        .content
+                        .text(self.p.src)
+                        .trim_start()
+                        .starts_with('[')
+            })
+    }
+
+    /// Whether a list item is a task list item, as `convert_item` decides.
+    fn task(&self, item: usize) -> bool {
+        let p = self.p;
+        p.opts.tasklists
+            && p.nodes[item].children.iter().next().is_some_and(|&c| {
+                matches!(p.nodes[c].kind, Kind::Paragraph) && {
+                    let b = p.nodes[c].content.text(p.src).as_bytes();
+                    b.len() >= 4
+                        && b[0] == b'['
+                        && matches!(b[1], b' ' | b'x' | b'X')
+                        && b[2] == b']'
+                        && matches!(b[3], b' ' | b'\t' | b'\n')
+                }
+            })
+    }
+
+    fn block(&mut self, idx: usize, tight: bool, checked: bool, out: &mut String) {
+        let direct = match self.p.nodes[idx].kind {
+            Kind::Paragraph | Kind::Heading(_) => !self.braces(idx),
+            Kind::ThematicBreak | Kind::Table(_) => true,
+            Kind::BlockQuote | Kind::List(_) => checked || self.direct(idx),
+            _ => false,
+        };
+        if !direct {
+            let block = self.p.convert(idx);
+            crate::html::render_block_to(&block, tight, self.html, out);
+            return;
+        }
+        let node = &self.p.nodes[idx];
+        match &node.kind {
+            Kind::Paragraph => {
+                if tight {
+                    self.inlines(idx, out);
+                } else {
+                    Self::cr(out);
+                    out.push_str("<p>");
+                    self.inlines(idx, out);
+                    out.push_str("</p>\n");
+                }
+            }
+            Kind::ThematicBreak => {
+                Self::cr(out);
+                out.push_str(if self.comark { "<hr>\n" } else { "<hr />\n" });
+            }
+            Kind::BlockQuote => {
+                Self::cr(out);
+                out.push_str("<blockquote>");
+                if !self.comark {
+                    out.push('\n');
+                }
+                self.container(idx, out);
+                Self::cr(out);
+                out.push_str("</blockquote>\n");
+            }
+            Kind::List(d) => {
+                let d = *d;
+                Self::cr(out);
+                let tag = if d.bullet != 0 { "ul" } else { "ol" };
+                out.push('<');
+                out.push_str(tag);
+                if d.bullet == 0 && d.start != 1 {
+                    out.push_str(" start=\"");
+                    out.push_str(&d.start.to_string());
+                    out.push('"');
+                }
+                out.push_str(">\n");
+                let tight = if self.comark {
+                    self.html.unwrap
+                        && d.tight
+                        && node
+                            .children
+                            .iter()
+                            .all(|&item| self.comark_tight_item(item))
+                } else {
+                    d.tight
+                };
+                for &item in node.children.iter() {
+                    Self::cr(out);
+                    out.push_str("<li>");
+                    let children = &self.p.nodes[item].children;
+                    let unwrap = self.comark
+                        && self.html.unwrap
+                        && children.len() == 1
+                        && matches!(
+                            self.p.nodes[*children.iter().next().unwrap()].kind,
+                            Kind::Paragraph
+                        );
+                    if unwrap {
+                        self.container(item, out);
+                    } else {
+                        self.children(item, tight, true, out);
+                    }
+                    out.push_str("</li>\n");
+                }
+                Self::cr(out);
+                out.push_str("</");
+                out.push_str(tag);
+                out.push_str(">\n");
+            }
+            Kind::Table(head) => self.table(node, head, out),
+            Kind::Heading(level) => self.heading(idx, *level, out),
+            _ => unreachable!("checked by `direct`"),
+        }
+    }
+
+    /// A heading without attribute list, its id from its text like
+    /// `convert` gives it.
+    fn heading(&mut self, idx: usize, level: u8, out: &mut String) {
+        let p = self.p;
+        let tag = ["h1", "h2", "h3", "h4", "h5", "h6"][usize::from(level.clamp(1, 6)) - 1];
+        let text = p.nodes[idx]
+            .content
+            .text(p.src)
+            .trim_matches(is_ascii_ws_char);
+        let html = self.html;
+        let opts = p.opts;
+        let ids = &p.heading_ids;
+        let mut open = |plain: &str, out: &mut String| {
+            Self::cr(out);
+            out.push('<');
+            out.push_str(tag);
+            if opts.heading_ids {
+                let id = ids.borrow_mut().next_with(
+                    |t| t.push_str(plain),
+                    level,
+                    opts.nested_heading_ids,
+                    false,
+                );
+                if let Some(id) = id {
+                    crate::html::write_attr(html, out, "id", &id);
+                }
+            }
+            out.push('>');
+        };
+        inline::render_block_inlines(
+            &self.doc(),
+            text,
+            &mut p.scratch.borrow_mut(),
+            out,
+            Some(&mut open),
+        );
+        out.push_str("</");
+        out.push_str(tag);
+        out.push_str(">\n");
+    }
+
+    /// The renderer's `table`, from the rows of the block.
+    fn table(&mut self, node: &Node, head: &TableHead, out: &mut String) {
+        let p = self.p;
+        Self::cr(out);
+        out.push_str("<table>\n<thead>\n<tr>\n");
+        let header = head.header.text(p.src);
+        self.row(header.trim_end_matches('\n'), "th", &head.alignments, out);
+        out.push_str("</tr>\n</thead>\n");
+        let text = node.content.text(p.src);
+        let mut rows = text.split_terminator('\n').peekable();
+        if rows.peek().is_some() {
+            out.push_str("<tbody>\n");
+            for line in rows {
+                out.push_str("<tr>\n");
+                self.row(line, "td", &head.alignments, out);
+                out.push_str("</tr>\n");
+            }
+            out.push_str("</tbody>\n");
+        }
+        out.push_str("</table>\n");
+    }
+
+    /// The cells of a row: as many as the table has columns, the missing
+    /// ones empty.
+    fn row(&mut self, line: &str, tag: &str, alignments: &[ast::Alignment], out: &mut String) {
+        let mut cells = split_row(line);
+        for &align in alignments {
+            out.push('<');
+            out.push_str(tag);
+            let (css, html) = match align {
+                ast::Alignment::None => ("", ""),
+                ast::Alignment::Left => (" style=\"text-align:left\"", " align=\"left\""),
+                ast::Alignment::Center => (" style=\"text-align:center\"", " align=\"center\""),
+                ast::Alignment::Right => (" style=\"text-align:right\"", " align=\"right\""),
+            };
+            out.push_str(if self.comark { css } else { html });
+            out.push('>');
+            if let Some(cell) = cells.next() {
+                self.cell(cell, out);
+            }
+            out.push_str("</");
+            out.push_str(tag);
+            out.push_str(">\n");
+        }
+    }
+
+    /// A cell's content, like `cell_inlines`.
+    fn cell(&mut self, cell: &str, out: &mut String) {
+        let p = self.p;
+        let unescaped;
+        let text = if cell.contains("\\|") {
+            unescaped = cell.replace("\\|", "|");
+            &unescaped[..]
+        } else {
+            cell
+        };
+        inline::render_block_inlines(&self.doc(), text, &mut p.scratch.borrow_mut(), out, None);
+    }
+
+    /// The renderer's `container`: a single paragraph is unwrapped in
+    /// Comark style.
+    fn container(&mut self, idx: usize, out: &mut String) {
+        let children = &self.p.nodes[idx].children;
+        if self.comark && self.html.unwrap && children.len() == 1 {
+            let c = *children.iter().next().unwrap();
+            if matches!(self.p.nodes[c].kind, Kind::Paragraph) {
+                self.inlines(c, out);
+                return;
+            }
+        }
+        self.children(idx, false, true, out);
+    }
+
+    /// The renderer's `comark_tight_item`, for items without attributes.
+    fn comark_tight_item(&self, item: usize) -> bool {
+        self.p.nodes[item]
+            .children
+            .iter()
+            .enumerate()
+            .all(|(i, &c)| match self.p.nodes[c].kind {
+                Kind::Paragraph => i == 0,
+                Kind::List(_) | Kind::CodeBlock(_) | Kind::BlockQuote | Kind::Table(_) => true,
+                _ => false,
+            })
     }
 }

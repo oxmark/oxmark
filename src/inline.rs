@@ -285,6 +285,390 @@ pub(crate) fn parse_block_with_preview<'a>(
     (out, p.block_attrs)
 }
 
+/// Renders the inline content of a block straight to HTML, without building
+/// [`Inline`] values when every node has a direct rendering; otherwise
+/// builds them and renders them like [`crate::render_html_to`]. Only for
+/// content without attribute lists, footnotes or highlighting.
+pub(crate) fn render_block_inlines<'a>(
+    cx: &InlineDoc<'_, 'a, '_>,
+    subject: &str,
+    scratch: &mut Scratch<'a>,
+    out: &mut String,
+    mut before: Option<Before<'_>>,
+) {
+    let (src, refs, opts, html) = (cx.src, cx.refs, cx.opts, cx.html);
+    if subject.is_empty() {
+        if let Some(before) = before {
+            before("", out);
+        }
+        return;
+    }
+    let comark = html.style == crate::HtmlStyle::Comark;
+    let autolink_candidates = opts.autolinks && has_autolink_candidate(subject);
+    let plain_end = subject
+        .bytes()
+        .position(|b| SPECIAL[b as usize])
+        .unwrap_or(subject.len());
+    if !autolink_candidates && plain_end == subject.len() {
+        if let Some(before) = before {
+            before(subject, out);
+        }
+        direct_text(out, subject, comark);
+        return;
+    }
+    scratch.nodes.clear();
+    scratch.nodes.reserve(subject.len() / 4 + 4);
+    scratch.delims.clear();
+    scratch.brackets.clear();
+    let mut p = Parser {
+        src,
+        subject,
+        b: subject.as_bytes(),
+        pos: 0,
+        refs,
+        footnotes: &mut scratch.footnotes,
+        opts,
+        preview: false,
+        nodes: &mut scratch.nodes,
+        delims: &mut scratch.delims,
+        delim_top: NONE,
+        brackets: &mut scratch.brackets,
+        html_memo: scan::HtmlMemo::default(),
+        tick_runs: None,
+        no_title_end: 0,
+        autolink_candidates,
+        bracket_pairs: None,
+        block_attrs: Attributes::default(),
+        rejected_until: 0,
+        unclosed_from: NONE,
+    };
+    p.nodes.push(Node {
+        kind: Kind::Root,
+        depth: 0,
+        parent: NONE,
+        prev: NONE,
+        next: NONE,
+        first: NONE,
+        last: NONE,
+    });
+    if plain_end > 0 {
+        p.add_text(0, plain_end);
+        p.pos = plain_end;
+    }
+    p.run();
+    if p.direct(0) {
+        if let Some(before) = before.as_mut() {
+            let mut text = String::new();
+            plain_text(p.nodes, 0, &mut text);
+            before(&text, out);
+        }
+        let mut w = Direct {
+            out,
+            html,
+            comark,
+            autolinks: autolink_candidates,
+            run: String::new(),
+            src,
+        };
+        w.children(p.nodes, 0, false);
+    } else {
+        let inlines = p.build(0, false);
+        if let Some(before) = before.as_mut() {
+            let mut text = String::new();
+            crate::slug::plain_text(&inlines, &mut text);
+            before(&text, out);
+        }
+        crate::html::render_inlines_to(&inlines, html, out);
+    }
+}
+
+/// The text of an inline tree as `slug::plain_text` gives it for the
+/// [`Inline`] values that `build` makes of it.
+fn plain_text(nodes: &[Node<'_>], parent: usize, out: &mut String) {
+    let mut stack = vec![nodes[parent].first];
+    while let Some(c) = stack.pop() {
+        if c == NONE {
+            continue;
+        }
+        stack.push(nodes[c].next);
+        match &nodes[c].kind {
+            Kind::Text(t) | Kind::Code(t) => out.push_str(t),
+            Kind::SoftBreak | Kind::HardBreak => out.push(' '),
+            Kind::Image(_) => {}
+            _ => stack.push(nodes[c].first),
+        }
+    }
+}
+
+/// What [`render_block_inlines`] needs of the document.
+pub(crate) struct InlineDoc<'c, 'a, 'h> {
+    pub(crate) src: &'a str,
+    pub(crate) refs: &'c RefMap<'a>,
+    pub(crate) opts: &'c Options,
+    pub(crate) html: &'c crate::HtmlOptions<'h>,
+}
+
+/// Called with the plain text of the content before it is rendered: a
+/// heading writes its tag, with the id from that text.
+pub(crate) type Before<'f> = &'f mut dyn FnMut(&str, &mut String);
+
+/// Text as the renderer writes it.
+fn direct_text(out: &mut String, s: &str, comark: bool) {
+    if comark {
+        crate::html::escape_text(out, s);
+    } else {
+        crate::html::escape_html(out, s);
+    }
+}
+
+impl Parser<'_, '_, '_> {
+    /// Whether the subtree under `parent` renders without building it.
+    /// Iterative: groups nest without limit.
+    fn direct(&self, parent: usize) -> bool {
+        let mut stack = vec![self.nodes[parent].first];
+        while let Some(mut c) = stack.pop() {
+            while c != NONE {
+                match &self.nodes[c].kind {
+                    Kind::Text(_) | Kind::SoftBreak | Kind::HardBreak | Kind::Code(_) => {}
+                    Kind::Emphasis
+                    | Kind::Strong
+                    | Kind::Strikethrough
+                    | Kind::Span
+                    | Kind::Group
+                    | Kind::Link(_)
+                    | Kind::Image(_) => stack.push(self.nodes[c].first),
+                    _ => return false,
+                }
+                c = self.nodes[c].next;
+            }
+        }
+        true
+    }
+}
+
+/// Writes an inline tree like [`crate::html`]'s renderer writes the
+/// [`Inline`] values that `build` makes of it.
+struct Direct<'o, 'h, 'a> {
+    out: &'o mut String,
+    html: &'o crate::HtmlOptions<'h>,
+    comark: bool,
+    /// Whether text outside links may hold extended autolinks.
+    autolinks: bool,
+    /// Adjacent text nodes, merged before escaping: Comark's escaping looks
+    /// at the byte after `&`.
+    run: String,
+    src: &'a str,
+}
+
+impl Direct<'_, '_, '_> {
+    fn children(&mut self, nodes: &[Node<'_>], parent: usize, in_link: bool) {
+        // A run of text: a range of the source while it is one slice of it.
+        let mut run = Run::None;
+        let mut c = nodes[parent].first;
+        // Groups being flattened: where to continue after each.
+        let mut groups: Vec<usize> = Vec::new();
+        loop {
+            if c == NONE {
+                match groups.pop() {
+                    Some(next) => {
+                        c = next;
+                        continue;
+                    }
+                    None => break,
+                }
+            }
+            let node = &nodes[c];
+            if let Kind::Group = node.kind {
+                groups.push(node.next);
+                c = node.first;
+                continue;
+            }
+            if let Kind::Text(t) = &node.kind {
+                if !t.is_empty() {
+                    run = self.add_text(run, t);
+                }
+                c = node.next;
+                continue;
+            }
+            run = self.flush(run, in_link);
+            match &node.kind {
+                Kind::SoftBreak => self.out.push('\n'),
+                Kind::HardBreak => {
+                    self.out.push_str("<br");
+                    self.out.push_str(if self.comark { ">" } else { " />" });
+                    self.out.push('\n');
+                }
+                Kind::Code(t) => {
+                    self.out.push_str("<code>");
+                    direct_text(self.out, t, self.comark);
+                    self.out.push_str("</code>");
+                }
+                Kind::Emphasis => self.element(nodes, c, "em", in_link),
+                Kind::Strong => self.element(nodes, c, "strong", in_link),
+                Kind::Strikethrough => self.element(nodes, c, "del", in_link),
+                Kind::Span => self.element(nodes, c, "span", in_link),
+                Kind::Link(link) => {
+                    self.out.push_str("<a href=\"");
+                    self.url(&link.0, false);
+                    self.out.push('"');
+                    self.title(&link.1);
+                    self.out.push('>');
+                    self.children(nodes, c, true);
+                    self.out.push_str("</a>");
+                }
+                Kind::Image(image) => {
+                    self.out.push_str("<img src=\"");
+                    self.url(&image.0, true);
+                    self.out.push('"');
+                    if self.comark {
+                        self.title(&image.1);
+                        self.out.push_str(" alt=\"");
+                        alt(self.out, nodes, c);
+                        self.out.push_str("\">");
+                    } else {
+                        self.out.push_str(" alt=\"");
+                        alt(self.out, nodes, c);
+                        self.out.push('"');
+                        self.title(&image.1);
+                        self.out.push_str(" />");
+                    }
+                }
+                _ => unreachable!("checked by `Parser::direct`"),
+            }
+            c = node.next;
+        }
+        self.flush(run, in_link);
+    }
+
+    fn add_text(&mut self, run: Run, t: &str) -> Run {
+        let base = self.src.as_ptr() as usize;
+        let p = t.as_ptr() as usize;
+        let in_src = p >= base && p + t.len() <= base + self.src.len();
+        let (s, e) = (p.wrapping_sub(base), p.wrapping_sub(base) + t.len());
+        match run {
+            Run::None if in_src => Run::Src(s, e),
+            Run::Src(a, b) if in_src && s == b => Run::Src(a, e),
+            Run::None => {
+                self.run.clear();
+                self.run.push_str(t);
+                Run::Owned
+            }
+            Run::Src(a, b) => {
+                self.run.clear();
+                self.run.push_str(&self.src[a..b]);
+                self.run.push_str(t);
+                Run::Owned
+            }
+            Run::Owned => {
+                self.run.push_str(t);
+                Run::Owned
+            }
+        }
+    }
+
+    fn flush(&mut self, run: Run, in_link: bool) -> Run {
+        match run {
+            Run::None => {}
+            Run::Src(a, b) => {
+                let src = self.src;
+                self.write_text(&src[a..b], in_link);
+            }
+            Run::Owned => {
+                let text = std::mem::take(&mut self.run);
+                self.write_text(&text, in_link);
+                self.run = text;
+            }
+        }
+        Run::None
+    }
+
+    fn write_text(&mut self, text: &str, in_link: bool) {
+        if self.autolinks && !in_link && crate::autolink::has_candidate(text) {
+            self.autolinked(text);
+        } else {
+            direct_text(self.out, text, self.comark);
+        }
+    }
+
+    /// Text with its extended autolinks, as `autolink::extend` splits it.
+    fn autolinked(&mut self, text: &str) {
+        let b = text.as_bytes();
+        let (mut done, mut i) = (0, 0);
+        while i < b.len() {
+            let Some((start, end, prefix, _)) = crate::autolink::at(b, i, done) else {
+                i += 1;
+                continue;
+            };
+            if start > done {
+                direct_text(self.out, &text[done..start], self.comark);
+            }
+            let label = &text[start..end];
+            self.out.push_str("<a href=\"");
+            if prefix.is_empty() {
+                self.url(label, false);
+            } else {
+                self.url(&format!("{prefix}{label}"), false);
+            }
+            self.out.push_str("\">");
+            direct_text(self.out, label, self.comark);
+            self.out.push_str("</a>");
+            done = end;
+            i = end;
+        }
+        if done < b.len() {
+            direct_text(self.out, &text[done..], self.comark);
+        }
+    }
+
+    fn element(&mut self, nodes: &[Node<'_>], c: usize, tag: &str, in_link: bool) {
+        self.out.push('<');
+        self.out.push_str(tag);
+        self.out.push('>');
+        self.children(nodes, c, in_link);
+        self.out.push_str("</");
+        self.out.push_str(tag);
+        self.out.push('>');
+    }
+
+    fn url(&mut self, url: &str, image: bool) {
+        if self.html.dangerous_urls || crate::html::is_safe_url(url, image) {
+            crate::html::escape_href(self.out, url);
+        }
+    }
+
+    fn title(&mut self, title: &str) {
+        if !title.is_empty() {
+            self.out.push_str(" title=\"");
+            crate::html::escape_html(self.out, title);
+            self.out.push('"');
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Run {
+    None,
+    Src(usize, usize),
+    Owned,
+}
+
+/// An image's alt text, like the renderer's `alt_text`. Iterative: groups
+/// nest without limit.
+fn alt(out: &mut String, nodes: &[Node<'_>], parent: usize) {
+    let mut stack = vec![nodes[parent].first];
+    while let Some(c) = stack.pop() {
+        if c == NONE {
+            continue;
+        }
+        stack.push(nodes[c].next);
+        match &nodes[c].kind {
+            Kind::Text(t) | Kind::Code(t) => crate::html::escape_html(out, t),
+            Kind::SoftBreak | Kind::HardBreak => out.push('\n'),
+            _ => stack.push(nodes[c].first),
+        }
+    }
+}
+
 /// Whether `s` contains `@`, `://` or `www.`, the only places where an
 /// extended autolink can start. Below 20 bytes the standard library's
 /// vectorized substring search does not apply, and the setup of its generic
