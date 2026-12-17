@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/oxmark/oxmark/compare/v0.7.0...v0.7.1) (2026-12-17)
+
+
+### Performance Improvements
+
+* **html:** render to_html directly from the block and inline trees ([#58](https://github.com/oxmark/oxmark/issues/58)) ([f7d14b1](https://github.com/oxmark/oxmark/commit/f7d14b157ef9aa760d5930398e815fdc5cb9b4d2))
+
 ## [0.7.0](https://github.com/oxmark/oxmark/compare/v0.6.0...v0.7.0) (2026-12-15)
 
 
