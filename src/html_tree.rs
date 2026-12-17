@@ -90,6 +90,49 @@ pub(crate) fn transform(doc: &mut Document<'_>) {
     }
 }
 
+/// The walk of [`transform`] fed one top-level block at a time, for a
+/// document rendered as it is parsed. Between blocks that leave no frame
+/// open the walk starts over, so the blocks gathered so far can be rendered
+/// and the next blocks without HTML need no walk at all.
+#[derive(Default)]
+pub(crate) struct Segments<'a> {
+    walk: Walk<'a>,
+    nodes: Vec<Item<'a>>,
+}
+
+impl<'a> Segments<'a> {
+    /// Whether no frame is open: the next block may skip the walk if it
+    /// has no HTML.
+    pub(crate) fn idle(&self) -> bool {
+        self.walk.stack.is_empty()
+    }
+
+    /// Walks a top-level block, like one step of [`transform`]. Returns the
+    /// blocks to render once no frame is open.
+    pub(crate) fn feed(&mut self, block: Block<'a>) -> Option<Vec<Block<'a>>> {
+        let w = &mut self.walk;
+        let (out, sibling) = w.block(block);
+        for frame in &mut w.stack {
+            frame.block = true;
+        }
+        if sibling {
+            push_out(&mut self.nodes, out);
+        } else {
+            let free = w.deliver_block(out);
+            push_out(&mut self.nodes, free);
+        }
+        w.stack
+            .is_empty()
+            .then(|| into_blocks(mem::take(&mut self.nodes)))
+    }
+
+    /// The blocks left at the end of the document, its open frames closed.
+    pub(crate) fn finish(mut self) -> Vec<Block<'a>> {
+        self.walk.close_frames(&mut self.nodes, 0, true);
+        into_blocks(self.nodes)
+    }
+}
+
 fn block_has_html(block: &Block<'_>) -> bool {
     match block {
         Block::HtmlBlock(_) => true,

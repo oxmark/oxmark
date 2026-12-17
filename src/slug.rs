@@ -107,11 +107,27 @@ impl HeadingIds {
         nested: bool,
         has_custom_id: bool,
     ) -> Option<String> {
+        self.next_with(
+            |text| plain_text(inlines, text),
+            level,
+            nested,
+            has_custom_id,
+        )
+    }
+
+    /// [`next`](Self::next) for a heading whose text `fill` writes.
+    pub(crate) fn next_with(
+        &mut self,
+        fill: impl FnOnce(&mut String),
+        level: u8,
+        nested: bool,
+        has_custom_id: bool,
+    ) -> Option<String> {
         if has_custom_id && !nested {
             return None;
         }
         self.text.clear();
-        plain_text(inlines, &mut self.text);
+        fill(&mut self.text);
         let mut slug = slugify(&self.text);
         if nested {
             while self.stack.last().is_some_and(|(l, _)| *l >= level) {

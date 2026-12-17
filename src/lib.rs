@@ -195,12 +195,35 @@ pub fn to_html(input: &str) -> String {
 
 /// Converts Markdown to HTML.
 pub fn to_html_with(input: &str, options: &Options, html: &HtmlOptions<'_>) -> String {
-    let doc = parse_with(input, options);
     // HTML is 1.2 to 2.2 times as long as its Markdown in the corpus of
     // `docs/performance.md`; tags make short documents grow the most.
     let mut out = String::with_capacity(input.len() + input.len() / 2 + 128);
+    if direct_html(input, options, html) {
+        block::BlockParser::new(input, options).render_html(html, &mut out);
+        return out;
+    }
+    let doc = parse_with(input, options);
     render_html_to(&doc, html, &mut out);
     out
+}
+
+/// Whether [`to_html_with`] can render blocks as it goes instead of building
+/// the whole [`Document`]: nothing in the input needs the whole document at
+/// rendering time (frontmatter, footnotes, highlighting and diagrams). Raw
+/// HTML and attribute lists are checked once the blocks are known.
+fn direct_html(input: &str, options: &Options, html: &HtmlOptions<'_>) -> bool {
+    #[cfg(feature = "highlight")]
+    if html.highlight.is_some() {
+        return false;
+    }
+    let b = input.as_bytes();
+    !input.is_empty()
+        && matches!(html.mermaid, Mermaid::Off)
+        && !(options.footnotes && input.contains("[^"))
+        && !(options.frontmatter && block::frontmatter_start(input).is_some())
+        && !b.contains(&0)
+        // Short single-line documents have their own fast path.
+        && !(input.len() <= 128 && !b.contains(&b'\n'))
 }
 
 #[doc = include_str!("../README.md")]

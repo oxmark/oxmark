@@ -128,19 +128,7 @@ pub fn render_html(doc: &Document<'_>, options: &HtmlOptions<'_>) -> String {
 
 /// Renders a document to HTML, appending to `out`.
 pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut String) {
-    let mut r = Renderer {
-        out,
-        opts: options,
-        comark: options.style == HtmlStyle::Comark,
-        frontmatter_src: doc.frontmatter.as_deref(),
-        frontmatter: None,
-        scopes: Vec::new(),
-        footnote_ids: FootnoteIds::new(&doc.footnotes),
-        diagrams: 0,
-        #[cfg(feature = "highlight")]
-        highlight: options.highlight.as_ref().map(crate::highlight::State::new),
-        media_src: false,
-    };
+    let mut r = Renderer::new(out, options, doc.frontmatter.as_deref(), &doc.footnotes);
     #[cfg(feature = "highlight")]
     if let Some(state) = r.highlight.as_mut() {
         let mermaid = !matches!(options.mermaid, Mermaid::Off);
@@ -152,6 +140,31 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
     if !doc.footnotes.is_empty() {
         r.footnotes(&doc.footnotes);
     }
+}
+
+/// Renders one block of a document without frontmatter, footnotes or
+/// highlighting, for the direct path of [`crate::to_html_with`].
+pub(crate) fn render_block_to(
+    block: &Block<'_>,
+    tight: bool,
+    options: &HtmlOptions<'_>,
+    out: &mut String,
+) {
+    Renderer::new(out, options, None, &[]).block(block, tight);
+}
+
+/// Writes an attribute like the renderer does for generated attributes.
+pub(crate) fn write_attr(options: &HtmlOptions<'_>, out: &mut String, name: &str, value: &str) {
+    Renderer::new(out, options, None, &[]).attr(name, value);
+}
+
+/// Renders inline content like [`render_block_to`].
+pub(crate) fn render_inlines_to(
+    inlines: &[Inline<'_>],
+    options: &HtmlOptions<'_>,
+    out: &mut String,
+) {
+    Renderer::new(out, options, None, &[]).inlines(inlines);
 }
 
 /// Tags that render without content or closing tag.
@@ -216,7 +229,28 @@ enum Scope<'a> {
     Resolved(Vec<(&'a str, Value)>),
 }
 
-impl<'w> Renderer<'_, 'w> {
+impl<'o, 'w> Renderer<'o, 'w> {
+    fn new(
+        out: &'w mut String,
+        options: &'o HtmlOptions<'o>,
+        frontmatter: Option<&'w str>,
+        footnotes: &'w [Footnote<'w>],
+    ) -> Self {
+        Renderer {
+            out,
+            opts: options,
+            comark: options.style == HtmlStyle::Comark,
+            frontmatter_src: frontmatter,
+            frontmatter: None,
+            scopes: Vec::new(),
+            footnote_ids: FootnoteIds::new(footnotes),
+            diagrams: 0,
+            #[cfg(feature = "highlight")]
+            highlight: options.highlight.as_ref().map(crate::highlight::State::new),
+            media_src: false,
+        }
+    }
+
     #[inline]
     pub(crate) fn cr(&mut self) {
         if !self.out.is_empty() && !self.out.ends_with('\n') {
