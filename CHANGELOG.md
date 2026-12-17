@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.7.0](https://github.com/oxmark/oxmark/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **highlight:** let callers turn off parallel highlighting ([#52](https://github.com/oxmark/oxmark/issues/52)) ([041f3fc](https://github.com/oxmark/oxmark/commit/041f3fcae05b6e551715586376b267aa8294df91))
+* report the code that the renderer highlights with for_each_code ([#50](https://github.com/oxmark/oxmark/issues/50)) ([fa61b92](https://github.com/oxmark/oxmark/commit/fa61b9252832407066bc41c9f5cfb02c7cafa626))
+
+
+### Bug Fixes
+
+* **deps:** require oxlight 0.3.2 ([#56](https://github.com/oxmark/oxmark/issues/56)) ([43f3c78](https://github.com/oxmark/oxmark/commit/43f3c78f8ade9bf8908ed1273050ea2f54ab64fb))
+* **deps:** require oxmaid 0.6.1 ([#57](https://github.com/oxmark/oxmark/issues/57)) ([1e00338](https://github.com/oxmark/oxmark/commit/1e00338ae0b087d137bbdc96832662bfc3cbf40f))
+* **yaml:** read anchors, aliases, tags and multi-line flow collections ([#51](https://github.com/oxmark/oxmark/issues/51)) ([987da18](https://github.com/oxmark/oxmark/commit/987da18e075357c674cd13319fa4d2811841f5e7))
+
+
+### Performance Improvements
+
+* **stream:** hash arena indexes without SipHash in previews ([#55](https://github.com/oxmark/oxmark/issues/55)) ([70c097e](https://github.com/oxmark/oxmark/commit/70c097ead8306f78df906183fb4da7a8bbd3c8f7))
+
 ## [0.6.0](https://github.com/oxmark/oxmark/compare/v0.5.1...v0.6.0) (2026-12-14)
 
 
