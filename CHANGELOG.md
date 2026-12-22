@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/oxmark/oxmark/compare/v0.7.0...v0.8.0) (2026-12-22)
+
+
+### Features
+
+* **mermaid:** update to oxmaid 0.7 and add the mermaid13 feature ([#61](https://github.com/oxmark/oxmark/issues/61)) ([074e888](https://github.com/oxmark/oxmark/commit/074e8887945d2e5d5491fa99e3b73c7ccfc8d1f0))
+
+
+### Performance Improvements
+
+* **html:** render to_html directly from the block and inline trees ([#58](https://github.com/oxmark/oxmark/issues/58)) ([f7d14b1](https://github.com/oxmark/oxmark/commit/f7d14b157ef9aa760d5930398e815fdc5cb9b4d2))
+
 ## [0.7.0](https://github.com/oxmark/oxmark/compare/v0.6.0...v0.7.0) (2026-12-15)
 
 
