@@ -272,6 +272,10 @@ let svg = oxmark::oxmaid::RenderOptions::default();
 let html = oxmark::HtmlOptions { mermaid: oxmark::Mermaid::Svg(&svg), ..Default::default() };
 ```
 
+Diagrams look like Mermaid 12's. For Mermaid 13's, enable the `mermaid13`
+feature and start from `oxmaid::RenderOptions::mermaid13()`. The feature adds
+several megabytes to a binary.
+
 The SVG is safe to inline: oxmaid escapes text and attributes, keeps only
 plain inline tags (`<b>`, `<em>`...) in labels, turns `javascript:` links
 into `about:blank`, and drops unsafe style values; the props of the fence go

@@ -132,26 +132,27 @@ fn assert_safe(html: &str) {
     }
 }
 
+const PAYLOADS: &[&str] = &[
+    "flowchart LR\n  A[\"<img src=x onerror=alert(1)>\"] --> B[\"<script>alert(1)</script>\"]",
+    "flowchart LR\n  A[\"<b onclick=alert(1)>x</b>\"] --> B",
+    "flowchart LR\n  A[\"<img src=javascript:alert(1)>\"] --> B[\"<img src='data:text/html,x'>\"]",
+    "flowchart LR\n  A[\"`**<img src=x onerror=alert(1)>**`\"] --> B",
+    "flowchart LR\n  A --> B\n  click A \"javascript:alert(1)\"\n  click B href \" JaVaScRiPt:alert(1)\" _blank",
+    "flowchart LR\n  A --> B\n  click A callback \"tooltip\"\n  click B call alert(1)",
+    "flowchart LR\n  A --> B\n  style A fill:url(javascript:alert(1)),stroke:red",
+    "flowchart LR\n  A --> B\n  classDef x fill:red}</style><script>alert(1)</script>\n  class B x",
+    "flowchart LR\n  A --> B\n  classDef x</style><script>alert(1)</script> fill:red\n  linkStyle 0 stroke:expression(alert(1))",
+    "flowchart LR\n  A -->|\"<iframe srcdoc=x>\"| B\n  subgraph s [\"<svg onload=alert(1)>\"]\n  C\n  end",
+    "%%{init: {\"themeCSS\": \"</style><script>alert(1)</script>\", \"fontFamily\": \"</style><script>\"}}%%\nflowchart LR\n  A --> B",
+    "---\nconfig:\n  themeCSS: \"@import url(x)\"\n---\nflowchart LR\n  A --> B",
+    "flowchart LR\n  A[\"fa:fa-car&quot; onclick=&quot;alert(1)\"] --> B",
+    "flowchart LR\n  A --> B@{ shape: rect, label: \"<img src=x onerror=alert(1)>\" }",
+    "flowchart LR\n  accTitle: </title><script>alert(1)</script>\n  accDescr: <img src=x onerror=alert(1)>\n  A --> B",
+];
+
 #[test]
 fn diagrams_are_safe() {
-    let payloads = [
-        "flowchart LR\n  A[\"<img src=x onerror=alert(1)>\"] --> B[\"<script>alert(1)</script>\"]",
-        "flowchart LR\n  A[\"<b onclick=alert(1)>x</b>\"] --> B",
-        "flowchart LR\n  A[\"<img src=javascript:alert(1)>\"] --> B[\"<img src='data:text/html,x'>\"]",
-        "flowchart LR\n  A[\"`**<img src=x onerror=alert(1)>**`\"] --> B",
-        "flowchart LR\n  A --> B\n  click A \"javascript:alert(1)\"\n  click B href \" JaVaScRiPt:alert(1)\" _blank",
-        "flowchart LR\n  A --> B\n  click A callback \"tooltip\"\n  click B call alert(1)",
-        "flowchart LR\n  A --> B\n  style A fill:url(javascript:alert(1)),stroke:red",
-        "flowchart LR\n  A --> B\n  classDef x fill:red}</style><script>alert(1)</script>\n  class B x",
-        "flowchart LR\n  A --> B\n  classDef x</style><script>alert(1)</script> fill:red\n  linkStyle 0 stroke:expression(alert(1))",
-        "flowchart LR\n  A -->|\"<iframe srcdoc=x>\"| B\n  subgraph s [\"<svg onload=alert(1)>\"]\n  C\n  end",
-        "%%{init: {\"themeCSS\": \"</style><script>alert(1)</script>\", \"fontFamily\": \"</style><script>\"}}%%\nflowchart LR\n  A --> B",
-        "---\nconfig:\n  themeCSS: \"@import url(x)\"\n---\nflowchart LR\n  A --> B",
-        "flowchart LR\n  A[\"fa:fa-car&quot; onclick=&quot;alert(1)\"] --> B",
-        "flowchart LR\n  A --> B@{ shape: rect, label: \"<img src=x onerror=alert(1)>\" }",
-        "flowchart LR\n  accTitle: </title><script>alert(1)</script>\n  accDescr: <img src=x onerror=alert(1)>\n  A --> B",
-    ];
-    for p in payloads {
+    for p in PAYLOADS {
         let md = format!("```mermaid {{onclick=\"alert(1)\" :onload=\"x\" style=\"background:url(javascript:alert(1))\"}}\n{p}\n```\n");
         let html = render(&md);
         assert!(
@@ -160,6 +161,28 @@ fn diagrams_are_safe() {
         );
         assert_safe(&html);
     }
+}
+
+#[cfg(feature = "mermaid13")]
+#[test]
+fn mermaid13_diagrams_are_safe() {
+    let svg = RenderOptions::mermaid13();
+    let html = HtmlOptions {
+        mermaid: Mermaid::Svg(&svg),
+        ..HtmlOptions::default()
+    };
+    let mut drawn = 0;
+    for p in PAYLOADS {
+        let out = to_html_with(
+            &format!("```mermaid\n{p}\n```\n"),
+            &Options::default(),
+            &html,
+        );
+        drawn += usize::from(out.contains("<svg"));
+        assert_safe(&out);
+    }
+    // Mermaid 13 rejects some of them: they stay code blocks.
+    assert!(drawn > PAYLOADS.len() / 2, "{drawn} drawn");
 }
 
 #[test]
