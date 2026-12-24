@@ -9,7 +9,7 @@ repository = "https://github.com/oxmark/oxmark"
 homepage = "https://oxmark.cigalis.fr/rust/oxmark"
 documentation = "https://docs.rs/oxmark"
 readme = "README.md"
-exclude = ["/scripts", "/fuzz", "/.github"]
+exclude = ["/.agents", "/scripts", "/fuzz", "/.github"]
 keywords = ["markdown", "commonmark", "gfm", "comark", "parser"]
 categories = ["parser-implementations", "text-processing"]
 
