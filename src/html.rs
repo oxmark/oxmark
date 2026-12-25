@@ -128,7 +128,9 @@ pub fn render_html(doc: &Document<'_>, options: &HtmlOptions<'_>) -> String {
 
 /// Renders a document to HTML, appending to `out`.
 pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut String) {
+    let start = out.len();
     let mut r = Renderer::new(out, options, doc.frontmatter.as_deref(), &doc.footnotes);
+    r.start = start;
     #[cfg(feature = "highlight")]
     if let Some(state) = r.highlight.as_mut() {
         let mermaid = !matches!(options.mermaid, Mermaid::Off);
@@ -143,14 +145,19 @@ pub fn render_html_to(doc: &Document<'_>, options: &HtmlOptions<'_>, out: &mut S
 }
 
 /// Renders one block of a document without frontmatter, footnotes or
-/// highlighting, for the direct path of [`crate::to_html_with`].
+/// highlighting, for the direct path of [`crate::to_html_with`]. `spent` is
+/// the [`Renderer::spent`] of the document so far; `out` starts with it.
 pub(crate) fn render_block_to(
     block: &Block<'_>,
     tight: bool,
     options: &HtmlOptions<'_>,
     out: &mut String,
+    spent: &mut usize,
 ) {
-    Renderer::new(out, options, None, &[]).block(block, tight);
+    let mut r = Renderer::new(out, options, None, &[]);
+    r.spent = *spent;
+    r.block(block, tight);
+    *spent = r.spent;
 }
 
 /// Writes an attribute like the renderer does for generated attributes.
@@ -163,8 +170,21 @@ pub(crate) fn render_inlines_to(
     inlines: &[Inline<'_>],
     options: &HtmlOptions<'_>,
     out: &mut String,
+    spent: &mut usize,
 ) {
-    Renderer::new(out, options, None, &[]).inlines(inlines);
+    let mut r = Renderer::new(out, options, None, &[]);
+    r.spent = *spent;
+    r.inlines(inlines);
+    *spent = r.spent;
+}
+
+/// How many bytes a document may copy from values it writes once and reads
+/// many times (link definitions, frontmatter, props), given the bytes it
+/// has otherwise. Without a limit, a short document could copy a long value
+/// often enough to fill the memory. The fixed part leaves room for any
+/// ordinary short document.
+pub(crate) fn copy_limit(own: usize) -> usize {
+    (1 << 20) + own.saturating_mul(4)
 }
 
 /// Tags that render without content or closing tag.
@@ -222,6 +242,11 @@ pub(crate) struct Renderer<'o, 'w> {
     /// Whether the tag being opened loads a document or media from `src`,
     /// where a `data:` image URL is not safe either.
     media_src: bool,
+    /// Where the document starts in `out`.
+    start: usize,
+    /// What the bindings copied so far, in bytes. `usize::MAX` once it went
+    /// over [`copy_limit`]: the bindings left are then written unresolved.
+    spent: usize,
 }
 
 enum Scope<'a> {
@@ -248,6 +273,8 @@ impl<'o, 'w> Renderer<'o, 'w> {
             #[cfg(feature = "highlight")]
             highlight: options.highlight.as_ref().map(crate::highlight::State::new),
             media_src: false,
+            start: 0,
+            spent: 0,
         }
     }
 
@@ -455,7 +482,24 @@ impl<'o, 'w> Renderer<'o, 'w> {
             Value::String(s) | Value::Number(s) => Some(Cow::Owned(s)),
             v => Some(Cow::Owned(v.to_json())),
         };
+        if let Some(value) = &value {
+            // Escaping writes at most six bytes for one.
+            let escaped = value.bytes().filter(|b| b"&<>\"".contains(b)).count();
+            self.spend(value.len() + 5 * escaped)?;
+        }
         Some((key, value))
+    }
+
+    /// Counts bytes copied by a binding, or returns `None` when the document
+    /// copied too much.
+    fn spend(&mut self, bytes: usize) -> Option<()> {
+        self.spent = self.spent.saturating_add(bytes);
+        let own = (self.out.len() - self.start).saturating_sub(self.spent);
+        if self.spent > copy_limit(own + self.frontmatter_src.map_or(0, str::len)) {
+            self.spent = usize::MAX;
+            return None;
+        }
+        Some(())
     }
 
     pub(crate) fn attr(&mut self, name: &str, value: &str) {
@@ -485,6 +529,19 @@ impl<'o, 'w> Renderer<'o, 'w> {
     /// Resolves a Comark binding (`:title="frontmatter.title"`) against the
     /// frontmatter or the props of the enclosing component.
     fn resolve(&mut self, path: &str) -> Option<Value> {
+        if self.spent == usize::MAX {
+            return None;
+        }
+        let mut searched = 0;
+        let value = self.find(path, &mut searched);
+        // Many bindings to a long list of keys cost time, not output.
+        self.spend(searched)?;
+        value
+    }
+
+    /// Finds the value of a binding, adding the entries it had to search to
+    /// `searched`.
+    fn find(&mut self, path: &str, searched: &mut usize) -> Option<Value> {
         let mut parts = path.split('.');
         let root = parts.next()?;
         let mut current = match root {
@@ -498,17 +555,24 @@ impl<'o, 'w> Renderer<'o, 'w> {
                 let key = parts.next()?;
                 match self.scopes.last()? {
                     Scope::Plain(attrs) if parts.next().is_none() => {
+                        *searched += attrs.0.len();
                         return attrs.get(key).map(|v| Value::String(v.to_owned()));
                     }
                     Scope::Plain(_) => return None,
-                    Scope::Resolved(scope) => &scope.iter().find(|(k, _)| *k == key)?.1,
+                    Scope::Resolved(scope) => {
+                        *searched += scope.len();
+                        &scope.iter().find(|(k, _)| *k == key)?.1
+                    }
                 }
             }
             _ => return None,
         };
         for part in parts {
             current = match current {
-                Value::Object(entries) => &entries.iter().find(|(k, _)| k == part)?.1,
+                Value::Object(entries) => {
+                    *searched += entries.len();
+                    &entries.iter().find(|(k, _)| k == part)?.1
+                }
                 Value::Array(items) => items.get(part.parse::<usize>().ok()?)?,
                 _ => return None,
             };
@@ -527,7 +591,9 @@ impl<'o, 'w> Renderer<'o, 'w> {
             match a.name.strip_prefix(':') {
                 Some(key) => {
                     if let Some(v) = self.resolve(&a.value) {
-                        scope.push((key, v));
+                        if self.spend(crate::yaml::weight(&v)).is_some() {
+                            scope.push((key, v));
+                        }
                     }
                 }
                 None => scope.push((a.name.as_ref(), Value::String(a.value.to_string()))),

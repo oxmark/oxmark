@@ -1,6 +1,0 @@
----
-uqer:
-  age: 30
-  role: admlice {{ frontmat-
-
-- Alice {{ frontmatter.user.aontmatter.u{er.role }}

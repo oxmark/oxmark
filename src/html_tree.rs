@@ -228,7 +228,7 @@ impl<'a> Walk<'a> {
         // An HTML root that started before this paragraph was closed in it.
         if depth_before > 0 && self.stack.is_empty() {
             if children.len() == 1 && is_array(&children[0]) {
-                return (Out::One(children.pop().unwrap()), false);
+                return (own_block(children.pop().unwrap()), false);
             }
             return (paragraph(attrs, children), false);
         }
@@ -262,7 +262,7 @@ impl<'a> Walk<'a> {
             if let Item::Element(e) = &mut item {
                 e.block = true;
             }
-            return (Out::One(item), false);
+            return (own_block(item), false);
         }
         if children.iter().all(|c| matches!(c, Item::Element(_))) {
             return (Out::Fragment(children), false);
@@ -560,6 +560,15 @@ fn paragraph<'a>(attrs: Attributes<'a>, children: Vec<Item<'a>>) -> Out<'a> {
         attrs,
         children: into_inlines(children),
     })))
+}
+
+/// The only node of a source paragraph. An inline one keeps its paragraph, or
+/// [`into_blocks`] would join it to the inline content of the next block.
+fn own_block(item: Item<'_>) -> Out<'_> {
+    match item {
+        Item::Inline(_) => paragraph(Attributes::default(), vec![item]),
+        item => Out::One(item),
+    }
 }
 
 fn fragment(mut items: Vec<Item<'_>>) -> Out<'_> {

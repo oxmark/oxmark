@@ -190,6 +190,7 @@ struct Parser<'a, 's, 'r> {
     b: &'s [u8],
     pos: usize,
     refs: &'r RefMap<'a>,
+    refs_spent: &'r mut usize,
     footnotes: &'r mut Footnotes<'a>,
     opts: &'r Options,
     preview: bool,
@@ -251,6 +252,7 @@ pub(crate) fn parse_block_with_preview<'a>(
         b: subject.as_bytes(),
         pos: 0,
         refs,
+        refs_spent: &mut scratch.refs_spent,
         footnotes: &mut scratch.footnotes,
         opts,
         preview,
@@ -326,6 +328,7 @@ pub(crate) fn render_block_inlines<'a>(
         b: subject.as_bytes(),
         pos: 0,
         refs,
+        refs_spent: &mut scratch.refs_spent,
         footnotes: &mut scratch.footnotes,
         opts,
         preview: false,
@@ -378,7 +381,7 @@ pub(crate) fn render_block_inlines<'a>(
             crate::slug::plain_text(&inlines, &mut text);
             before(&text, out);
         }
-        crate::html::render_inlines_to(&inlines, html, out);
+        crate::html::render_inlines_to(&inlines, html, out, &mut scratch.bindings_spent);
     }
 }
 
@@ -721,6 +724,8 @@ impl Scratch<'_> {
             delims: spare.delims,
             brackets: spare.brackets,
             footnotes: Footnotes::default(),
+            refs_spent: 0,
+            bindings_spent: 0,
         }
     }
 
@@ -754,6 +759,10 @@ pub(crate) struct Scratch<'a> {
     delims: Vec<Delim>,
     brackets: Vec<Bracket>,
     pub(crate) footnotes: Footnotes<'a>,
+    /// The bytes of the link definitions copied by references so far.
+    pub(crate) refs_spent: usize,
+    /// What the bindings rendered directly copied so far (`Renderer::spent`).
+    pub(crate) bindings_spent: usize,
 }
 
 /// Footnote definitions and the order in which they are referenced.
@@ -1730,7 +1739,12 @@ impl<'a, 's, 'r> Parser<'a, 's, 'r> {
             };
             if let Some(label) = label.filter(|l| l.len() <= 4 * 999) {
                 if let Some(def) = self.refs.get(&normalize_label(label)) {
-                    target = Some((def.url.clone(), def.title.clone()));
+                    // Past the limit, a reference stays text, as in cmark.
+                    let spent = *self.refs_spent + def.url.len() + def.title.len();
+                    if spent <= crate::html::copy_limit(self.src.len()) {
+                        *self.refs_spent = spent;
+                        target = Some((def.url.clone(), def.title.clone()));
+                    }
                 }
             }
         }

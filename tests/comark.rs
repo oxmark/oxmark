@@ -36,6 +36,41 @@ fn matches_comark() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
+/// The HTML of [`oxmark::to_html`], after checking that the syntax tree
+/// gives the same.
+fn both_paths(markdown: &str) -> String {
+    let direct = oxmark::to_html(markdown);
+    let tree = oxmark::render_html(&oxmark::parse(markdown), &HtmlOptions::default());
+    assert_eq!(direct, tree, "{markdown:?}");
+    direct
+}
+
+#[test]
+fn escaped_alert_markers_are_text() {
+    for markdown in ["> \\[!NOTE]\n> x", "> &#91;!NOTE]\n> x"] {
+        assert_eq!(
+            both_paths(markdown),
+            "<blockquote>[!NOTE]\nx\n</blockquote>\n"
+        );
+    }
+    assert_eq!(
+        both_paths("> [!NOTE]\n> x"),
+        "<blockquote as=\"note\">x\n</blockquote>\n"
+    );
+}
+
+#[test]
+fn a_stray_closing_tag_does_not_join_paragraphs() {
+    assert_eq!(
+        both_paths("</b>![](u)\n\nx <b>y"),
+        "<p><img src=\"u\" alt=\"\"></p>\n<p>x </p>\n<b>y</b>\n"
+    );
+    assert_eq!(
+        both_paths("<div>\n\n*a</div>b*\n\nx\n</b><!-- y"),
+        "<p><em>a<div></div>b</em></p>\n<p>x\n</p>\n<!--\n\n y\n\n-->\n"
+    );
+}
+
 #[test]
 fn component_scopes_keep_inherited_bindings_and_restore_parent_props() {
     let input = concat!(

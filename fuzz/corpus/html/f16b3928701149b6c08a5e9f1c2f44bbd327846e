@@ -1,8 +1,0 @@
-<pre`<https://foo.bar.`baz>`
->
-import Text.HT:L.TagSoup
-
-main :: IO ()
-main = print $ parseTags tags
-</code></pre>
-okay

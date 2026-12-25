@@ -480,6 +480,8 @@ type Inlines<'a> = (Vec<Inline<'a>>, ast::Attributes<'a>);
 struct InlineCache {
     entries: IndexMap<Inlines<'static>>,
     refs: usize,
+    /// The `Scratch::refs_spent` of the entries.
+    refs_spent: usize,
 }
 
 /// State before the first line whose interpretation can still change.
@@ -634,12 +636,12 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                     r.block(c, false, false, out);
                 } else if let Some(blocks) = segments.feed(self.convert(c)) {
                     for block in &blocks {
-                        crate::html::render_block_to(block, false, html, out);
+                        r.converted(block, false, out);
                     }
                 }
             }
             for block in &segments.finish() {
-                crate::html::render_block_to(block, false, html, out);
+                r.converted(block, false, out);
             }
         } else {
             r.children(0, false, false, out);
@@ -693,7 +695,9 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if cache.refs != self.refs.len() {
             cache.entries.clear();
             cache.refs = self.refs.len();
+            cache.refs_spent = 0;
         }
+        self.scratch.get_mut().refs_spent = cache.refs_spent;
         self.inline_cache = RefCell::new(cache);
 
         let (frontmatter, body_start) = self.frontmatter();
@@ -1980,7 +1984,9 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if let Some(parsed) = cache.entries.get(&index) {
             return parsed.clone();
         }
+        let before = self.scratch.borrow().refs_spent;
         let (children, attrs) = self.block_inlines(text);
+        cache.refs_spent += self.scratch.borrow().refs_spent - before;
         cache.entries.insert(
             index,
             (
@@ -2034,7 +2040,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             Kind::ThematicBreak => Block::ThematicBreak,
             Kind::BlockQuote => {
                 let mut children = self.convert_children(idx);
-                let alert = if self.opts.alerts {
+                let alert = if self.may_be_alert(idx) {
                     take_alert(&mut children)
                 } else {
                     None
@@ -2112,6 +2118,20 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             }
             Kind::Slot(_) | Kind::Props(_) => unreachable!("converted by their parent"),
         }
+    }
+
+    /// Whether a block quote may be a GFM alert, which [`take_alert`]
+    /// recognizes from its inline content: an escaped `\[` is text there.
+    fn may_be_alert(&self, idx: usize) -> bool {
+        self.opts.alerts
+            && self.nodes[idx].children.iter().next().is_some_and(|&c| {
+                matches!(self.nodes[c].kind, Kind::Paragraph)
+                    && self.nodes[c]
+                        .content
+                        .text(self.src)
+                        .trim_start()
+                        .starts_with('[')
+            })
     }
 
     fn convert_item(&self, idx: usize) -> ast::ListItem<'a> {
@@ -2760,6 +2780,12 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
         }
     }
 
+    /// Renders a block converted to the syntax tree.
+    fn converted(&self, block: &Block<'_>, tight: bool, out: &mut String) {
+        let spent = &mut self.p.scratch.borrow_mut().bindings_spent;
+        crate::html::render_block_to(block, tight, self.html, out, spent);
+    }
+
     fn cr(out: &mut String) {
         if !out.is_empty() && !out.ends_with('\n') {
             out.push('\n');
@@ -2802,7 +2828,7 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
             Kind::Paragraph => !self.braces(idx),
             Kind::ThematicBreak => true,
             Kind::BlockQuote => {
-                !self.alert(idx) && node.children.iter().all(|&c| self.direct_or_leaf(c))
+                !self.p.may_be_alert(idx) && node.children.iter().all(|&c| self.direct_or_leaf(c))
             }
             Kind::List(_) => node.children.iter().all(|&item| {
                 !self.task(item)
@@ -2822,20 +2848,6 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
             self.p.nodes[idx].kind,
             Kind::Heading(_) | Kind::CodeBlock(_) | Kind::HtmlBlock(_) | Kind::Table(_)
         ) || self.direct(idx)
-    }
-
-    /// Whether a block quote may be a GFM alert, which the conversion
-    /// recognizes from its inline content.
-    fn alert(&self, idx: usize) -> bool {
-        self.p.opts.alerts
-            && self.p.nodes[idx].children.iter().next().is_some_and(|&c| {
-                matches!(self.p.nodes[c].kind, Kind::Paragraph)
-                    && self.p.nodes[c]
-                        .content
-                        .text(self.p.src)
-                        .trim_start()
-                        .starts_with('[')
-            })
     }
 
     /// Whether a list item is a task list item, as `convert_item` decides.
@@ -2863,7 +2875,7 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
         };
         if !direct {
             let block = self.p.convert(idx);
-            crate::html::render_block_to(&block, tight, self.html, out);
+            self.converted(&block, tight, out);
             return;
         }
         let node = &self.p.nodes[idx];

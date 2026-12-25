@@ -1,4 +1,0 @@
-::component{title="Hello"tml [template.html]
-<div
->alert('XSS < > testent
-6:

@@ -1,5 +1,0 @@
-2. Othe new default in your `nuxt.config.ts`:
-
-   <!-- @case-police-ignore tsColice-ignore  ```ts
-   export default defineNuxtConfig({})
-   ``+`
