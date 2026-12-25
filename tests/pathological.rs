@@ -216,3 +216,84 @@ fn html() {
     );
     check("comment frames", &rep("x <!--\n\n", 20000));
 }
+
+/// A value written once and read many times must not multiply the size of the
+/// document without bound, on either rendering path.
+#[test]
+fn copies_are_bounded() {
+    let value = rep("x", 200_000);
+    for (name, input) in [
+        (
+            "frontmatter bindings",
+            format!(
+                "---\na: {value}\n---\n{}",
+                rep(":b{:x=\"frontmatter.a\"} ", 10_000)
+            ),
+        ),
+        (
+            "escaped frontmatter bindings",
+            format!(
+                "---\na: {}\n---\n{}",
+                rep("<", 200_000),
+                rep(":b{:x=\"frontmatter.a\"} ", 10_000)
+            ),
+        ),
+        (
+            "frontmatter in code block attributes",
+            format!(
+                "---\na: {value}\n---\n{}",
+                rep(
+                    "::pre{:class=\"frontmatter.a\"}\n```js\nx\n```\n::\n",
+                    5_000
+                )
+            ),
+        ),
+        (
+            "props bindings",
+            format!(
+                "::a{{v=\"{value}\"}}\n{}\n::\n",
+                rep(":b{:x=\"props.v\"} ", 10_000)
+            ),
+        ),
+        (
+            "props bindings in many blocks",
+            format!(
+                "::a{{v=\"{}\"}}\n{}\n::\n",
+                rep("x", 5_000),
+                rep(":b{:x=\"props.v\"} ", 200)
+            )
+            .repeat(40),
+        ),
+        (
+            "link references",
+            format!("[a]: {value}\n\n{}", rep("[a][] ", 30_000)),
+        ),
+    ] {
+        let direct = oxmark::to_html(&input);
+        let limit = (1 << 20) + 10 * input.len();
+        assert!(direct.len() <= limit, "{name}: {} bytes", direct.len());
+        let tree = oxmark::render_html(&oxmark::parse(&input), &Default::default());
+        assert!(direct == tree, "{name}: the two paths differ");
+        let mut stream = oxmark::StreamParser::default();
+        for chunk in input.as_bytes().chunks(input.len() / 10 + 1) {
+            stream.push(std::str::from_utf8(chunk).unwrap());
+            let preview = oxmark::render_html(&stream.preview(), &Default::default());
+            assert!(preview.len() <= limit, "{name}: {} bytes", preview.len());
+        }
+        let streamed = oxmark::render_html(&stream.finish(), &Default::default());
+        assert!(streamed == tree, "{name}: the stream differs");
+    }
+}
+
+#[test]
+fn ordinary_copies_are_kept() {
+    let input = format!(
+        "---\ntitle: {}\n---\n{}\n\n{}\n\n[r]: https://example.com/a/long/address/in/the/documentation \"t\"",
+        rep("x", 100),
+        rep(":b{:x=\"frontmatter.title\"} ", 2_000),
+        rep("[r][] ", 5_000),
+    );
+    let html = oxmark::to_html(&input);
+    assert_eq!(html.matches("<b x=\"xxx").count(), 2_000);
+    assert_eq!(html.matches("<a href=").count(), 5_000);
+}

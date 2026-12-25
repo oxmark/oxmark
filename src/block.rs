@@ -480,6 +480,8 @@ type Inlines<'a> = (Vec<Inline<'a>>, ast::Attributes<'a>);
 struct InlineCache {
     entries: IndexMap<Inlines<'static>>,
     refs: usize,
+    /// The `Scratch::refs_spent` of the entries.
+    refs_spent: usize,
 }
 
 /// State before the first line whose interpretation can still change.
@@ -634,12 +636,12 @@ impl<'a, 'o> BlockParser<'a, 'o> {
                     r.block(c, false, false, out);
                 } else if let Some(blocks) = segments.feed(self.convert(c)) {
                     for block in &blocks {
-                        crate::html::render_block_to(block, false, html, out);
+                        r.converted(block, false, out);
                     }
                 }
             }
             for block in &segments.finish() {
-                crate::html::render_block_to(block, false, html, out);
+                r.converted(block, false, out);
             }
         } else {
             r.children(0, false, false, out);
@@ -693,7 +695,9 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if cache.refs != self.refs.len() {
             cache.entries.clear();
             cache.refs = self.refs.len();
+            cache.refs_spent = 0;
         }
+        self.scratch.get_mut().refs_spent = cache.refs_spent;
         self.inline_cache = RefCell::new(cache);
 
         let (frontmatter, body_start) = self.frontmatter();
@@ -1980,7 +1984,9 @@ impl<'a, 'o> BlockParser<'a, 'o> {
         if let Some(parsed) = cache.entries.get(&index) {
             return parsed.clone();
         }
+        let before = self.scratch.borrow().refs_spent;
         let (children, attrs) = self.block_inlines(text);
+        cache.refs_spent += self.scratch.borrow().refs_spent - before;
         cache.entries.insert(
             index,
             (
@@ -2760,6 +2766,12 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
         }
     }
 
+    /// Renders a block converted to the syntax tree.
+    fn converted(&self, block: &Block<'_>, tight: bool, out: &mut String) {
+        let spent = &mut self.p.scratch.borrow_mut().bindings_spent;
+        crate::html::render_block_to(block, tight, self.html, out, spent);
+    }
+
     fn cr(out: &mut String) {
         if !out.is_empty() && !out.ends_with('\n') {
             out.push('\n');
@@ -2863,7 +2875,7 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
         };
         if !direct {
             let block = self.p.convert(idx);
-            crate::html::render_block_to(&block, tight, self.html, out);
+            self.converted(&block, tight, out);
             return;
         }
         let node = &self.p.nodes[idx];

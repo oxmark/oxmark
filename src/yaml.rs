@@ -158,7 +158,7 @@ impl Anchors {
 }
 
 /// Nodes and string bytes of a value.
-fn weight(value: &Value) -> usize {
+pub(crate) fn weight(value: &Value) -> usize {
     match value {
         Value::Null | Value::Bool(_) => 1,
         Value::Number(s) | Value::String(s) => 1 + s.len(),
