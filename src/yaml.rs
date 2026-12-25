@@ -836,28 +836,7 @@ impl<'s> Flow<'s, '_> {
             Some(b'"') => self.double_quoted().map(Value::String),
             Some(b'\'') => self.single_quoted().map(Value::String),
             Some(b'*') => self.alias(in_flow),
-            _ => {
-                let start = self.i;
-                while self.i < self.b.len() {
-                    let c = self.b[self.i];
-                    if in_flow && matches!(c, b',' | b']' | b'}') {
-                        break;
-                    }
-                    if c == b':'
-                        && (self.i + 1 == self.b.len()
-                            || matches!(self.b[self.i + 1], b' ' | b'\n' | b',' | b']' | b'}')
-                                && in_flow)
-                    {
-                        break;
-                    }
-                    self.i += 1;
-                }
-                let plain = self.s[start..self.i].trim();
-                if !in_flow && plain.contains(": ") {
-                    return Err(Error);
-                }
-                Ok(resolve(plain))
-            }
+            _ => Ok(resolve(self.plain(in_flow)?)),
         }
     }
 
