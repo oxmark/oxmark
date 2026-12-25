@@ -245,43 +245,84 @@ fn read_props_slow(s: &str) -> Result<(Props<'_>, usize)> {
     Ok((props, i))
 }
 
-/// The `[` and `{` left open by the first line of a value.
-fn open_flow(first: &str) -> usize {
-    let start = match read_props(first) {
-        Ok((_, used)) => &first[used..],
-        Err(_) => return 0,
-    };
-    // A line that ends where it closes is the common case: no scan.
-    if !start.starts_with(['[', '{']) || start.ends_with([']', '}']) {
-        return 0;
-    }
-    flow_depth(start, 0)
+/// What a flow collection leaves open at the end of a line.
+#[derive(Default)]
+struct OpenFlow {
+    /// The `[` and `{` to close.
+    depth: usize,
+    /// The quote to close, or 0.
+    quote: u8,
 }
 
-/// The open `[` and `{` left after `s`, starting from `depth`; quoted text
-/// is skipped.
-fn flow_depth(s: &str, mut depth: usize) -> usize {
-    let mut quote = 0u8;
-    let mut escaped = false;
-    for &c in s.as_bytes() {
-        if quote != 0 {
-            if escaped {
-                escaped = false;
-            } else if c == b'\\' && quote == b'"' {
-                escaped = true;
-            } else if c == quote {
-                quote = 0;
-            }
-            continue;
+impl OpenFlow {
+    /// Reads the first line of a value.
+    fn new(first: &str) -> Self {
+        let mut open = OpenFlow::default();
+        let start = match read_props(first) {
+            Ok((_, used)) => &first[used..],
+            Err(_) => return open,
+        };
+        if start.starts_with(['[', '{']) {
+            open.line(start);
         }
-        match c {
-            b'"' | b'\'' => quote = c,
-            b'[' | b'{' => depth += 1,
-            b']' | b'}' => depth = depth.saturating_sub(1),
-            _ => {}
+        open
+    }
+
+    /// Reads one more line.
+    fn line(&mut self, s: &str) {
+        let b = s.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            let c = b[i];
+            if self.quote != 0 {
+                if c == b'\\' && self.quote == b'"' {
+                    i += 1;
+                } else if c == self.quote {
+                    self.quote = 0;
+                }
+            } else {
+                match c {
+                    b'"' | b'\'' if opens_quote(b, i) => self.quote = c,
+                    b'[' | b'{' => self.depth += 1,
+                    b']' | b'}' => self.depth = self.depth.saturating_sub(1),
+                    _ => {}
+                }
+            }
+            i += 1;
         }
     }
-    depth
+}
+
+/// Whether the quote at `i` opens a quoted scalar: it starts a value, rather
+/// than being a character of a plain one (`it's`, `say "hi"`).
+fn opens_quote(b: &[u8], i: usize) -> bool {
+    let before = b[..i].trim_ascii_end();
+    match before.last() {
+        None | Some(b'[' | b'{' | b',' | b':') => true,
+        Some(b'-' | b'?') if before.len() < i => true,
+        // After an anchor or a tag.
+        Some(_) => {
+            before.len() < i
+                && before
+                    .rsplit(|c| c.is_ascii_whitespace())
+                    .next()
+                    .is_some_and(|word| matches!(word[0], b'&' | b'!'))
+        }
+    }
+}
+
+/// Joins the next line of a scalar after `blank` empty lines: a line break
+/// reads as a space, and each empty line as a line break.
+fn fold(text: &mut String, blank: usize, next: &str) {
+    let slashes = text.bytes().rev().take_while(|&c| c == b'\\').count();
+    if text.starts_with('"') && slashes % 2 == 1 {
+        // An escaped line break in a double-quoted scalar.
+        text.pop();
+    } else if blank == 0 {
+        text.push(' ');
+    }
+    text.extend(std::iter::repeat_n('\n', blank));
+    text.push_str(next);
 }
 
 struct Line<'s> {
@@ -347,9 +388,7 @@ fn strip_comment(s: &str) -> &str {
             }
         } else if c == b'#' && (i == 0 || b[i - 1] == b' ' || b[i - 1] == b'\t') {
             return &s[..i];
-        } else if (c == b'"' || c == b'\'')
-            && (i == 0 || matches!(b[i - 1], b' ' | b'[' | b'{' | b',' | b':' | b'-'))
-        {
+        } else if (c == b'"' || c == b'\'') && opens_quote(b, i) {
             quote = c;
         }
         i += 1;
@@ -375,6 +414,15 @@ impl<'s> Parser<'s> {
         self.lines.get(self.i)
     }
 
+    /// The next line with content, and how many empty lines come before it.
+    fn next_line(&mut self) -> Option<(usize, &Line<'s>)> {
+        let from = self.i;
+        self.skip_blank();
+        let empty = |l: &&Line<'_>| l.raw.trim_ascii().is_empty();
+        let blank = self.lines[from..self.i].iter().filter(empty).count();
+        self.lines.get(self.i).map(|line| (blank, line))
+    }
+
     /// Parses the block node whose first line is at `indent`.
     fn block(&mut self, indent: usize, depth: usize) -> Result<Value> {
         if depth > MAX_DEPTH {
@@ -389,12 +437,11 @@ impl<'s> Parser<'s> {
             // A multi-line plain or quoted scalar.
             let mut text = String::from(line.text);
             self.i += 1;
-            while let Some(next) = self.peek() {
+            while let Some((blank, next)) = self.next_line() {
                 if next.indent < indent {
                     break;
                 }
-                text.push(' ');
-                text.push_str(next.text);
+                fold(&mut text, blank, next.text);
                 self.i += 1;
             }
             scalar(&text, depth, &mut self.anchors)
@@ -426,7 +473,7 @@ impl<'s> Parser<'s> {
                 l.text = rest;
                 l.raw = &l.raw[raw_offset..];
                 let item_indent = l.indent;
-                items.push(self.block_or_scalar(item_indent, depth)?);
+                items.push(self.block_or_scalar(item_indent, indent, depth)?);
             }
         }
         Ok(Value::Array(items))
@@ -445,13 +492,7 @@ impl<'s> Parser<'s> {
             let Some((key, rest)) = split_key(line.text) else {
                 return Err(Error);
             };
-            let key = match scalar(key, depth, &mut self.anchors)? {
-                Value::String(s) => s,
-                Value::Null => "null".to_owned(),
-                Value::Bool(b) => b.to_string(),
-                Value::Number(n) => n,
-                _ => return Err(Error),
-            };
+            let key = self::key(scalar(key, depth, &mut self.anchors)?)?;
             if !keys.insert(key.clone()) {
                 return Err(Error);
             }
@@ -485,25 +526,23 @@ impl<'s> Parser<'s> {
         // The brackets left open by a flow collection, which goes on until
         // it is closed, whatever the indentation of its lines.
         let mut open = match first.as_bytes().first() {
-            Some(b'[' | b'{' | b'&' | b'!') => open_flow(first),
-            _ => 0,
+            Some(b'[' | b'{' | b'&' | b'!') => OpenFlow::new(first),
+            _ => OpenFlow::default(),
         };
-        while let Some(next) = self.peek() {
-            if next.indent <= indent && open == 0 {
+        while let Some((blank, next)) = self.next_line() {
+            if open.depth > 0 {
+                open.line(next.text);
+            } else if next.indent <= indent {
                 break;
             }
-            if open > 0 {
-                open = flow_depth(next.text, open);
-            }
-            text.push(' ');
-            text.push_str(next.text);
+            fold(&mut text, blank, next.text);
             self.i += 1;
         }
         scalar(&text, depth, &mut self.anchors)
     }
 
-    /// The content of a sequence item or mapping value on its own line.
-    fn block_or_scalar(&mut self, indent: usize, depth: usize) -> Result<Value> {
+    /// The content of an item, at `indent`, of the sequence at `parent`.
+    fn block_or_scalar(&mut self, indent: usize, parent: usize, depth: usize) -> Result<Value> {
         let text = self.lines[self.i].text;
         if is_seq_item(text) || split_key(text).is_some() {
             return self.block(indent, depth + 1);
@@ -511,11 +550,11 @@ impl<'s> Parser<'s> {
         let (props, used) = read_props(text)?;
         if let Some(style) = block_scalar_header(&text[used..]) {
             self.i += 1;
-            let value = self.block_scalar(indent.saturating_sub(1), style)?;
+            let value = self.block_scalar(parent, style)?;
             return self.anchors.finish(props, value);
         }
         self.i += 1;
-        self.inline_value(text, indent.saturating_sub(1), depth)
+        self.inline_value(text, parent, depth)
     }
 
     /// The more indented block after a `key:` or `-` line, or null.
@@ -529,9 +568,15 @@ impl<'s> Parser<'s> {
         }
     }
 
-    fn block_scalar(&mut self, indent: usize, (literal, chomp): (bool, u8)) -> Result<Value> {
+    /// The text of a block scalar inside the node at `indent`.
+    fn block_scalar(&mut self, indent: usize, style: BlockStyle) -> Result<Value> {
+        let BlockStyle {
+            literal,
+            chomp,
+            width,
+        } = style;
         let mut lines: Vec<String> = Vec::new();
-        let mut block_indent = None;
+        let mut block_indent = (width > 0).then_some(indent + width);
         while self.i < self.lines.len() {
             let l = &self.lines[self.i];
             if l.raw.is_empty() {
@@ -557,21 +602,33 @@ impl<'s> Parser<'s> {
             trailing += 1;
         }
         let mut out = String::new();
-        for (i, l) in lines.iter().enumerate() {
-            if i > 0 {
-                let folded =
-                    !literal && !l.is_empty() && !lines[i - 1].is_empty() && !l.starts_with(' ');
-                out.push(if folded { ' ' } else { '\n' });
+        // The last line with text, once there is one, and the empty lines
+        // after it.
+        let mut last: Option<&str> = None;
+        let mut blank = 0;
+        for l in &lines {
+            if l.is_empty() {
+                blank += 1;
+                continue;
             }
+            // Line breaks fold between lines at the indentation of the block.
+            let folds = !literal
+                && last.is_some_and(|last| !last.starts_with([' ', '\t']))
+                && !l.starts_with([' ', '\t']);
+            if folds && blank == 0 {
+                out.push(' ');
+            }
+            let breaks = blank + usize::from(last.is_some() && !folds);
+            out.extend(std::iter::repeat_n('\n', breaks));
             out.push_str(l);
+            last = Some(l);
+            blank = 0;
         }
         match chomp {
             b'-' => {}
             b'+' => {
-                out.push('\n');
-                for _ in 0..trailing {
-                    out.push('\n');
-                }
+                let breaks = trailing + usize::from(!lines.is_empty());
+                out.extend(std::iter::repeat_n('\n', breaks));
             }
             _ => {
                 if !lines.is_empty() {
@@ -583,23 +640,54 @@ impl<'s> Parser<'s> {
     }
 }
 
+/// A mapping key, as JavaScript writes it.
+fn key(value: Value) -> Result<String> {
+    match value {
+        Value::String(s) | Value::Number(s) => Ok(s),
+        Value::Bool(b) => Ok(b.to_string()),
+        Value::Null => Ok("null".to_owned()),
+        Value::Array(_) | Value::Object(_) => Err(Error),
+    }
+}
+
 fn is_seq_item(text: &str) -> bool {
     text == "-" || text.starts_with("- ")
 }
 
-/// Parses `|`, `|-`, `>+`... Returns (literal, chomping).
-fn block_scalar_header(text: &str) -> Option<(bool, u8)> {
+/// The header of a block scalar.
+#[derive(Clone, Copy)]
+struct BlockStyle {
+    /// `|` rather than `>`.
+    literal: bool,
+    /// `-`, `+` or 0.
+    chomp: u8,
+    /// The indentation of the text, relative to the node around it, or 0 to
+    /// take the one of its first line.
+    width: usize,
+}
+
+/// Parses `|`, `|-`, `>+`, `|2-`...
+fn block_scalar_header(text: &str) -> Option<BlockStyle> {
     let b = text.as_bytes();
     let literal = match b.first() {
         Some(b'|') => true,
         Some(b'>') => false,
         _ => return None,
     };
-    match &b[1..] {
-        [] => Some((literal, 0)),
-        [c @ (b'-' | b'+')] => Some((literal, *c)),
-        _ => None,
-    }
+    let (chomp, width) = match b[1..] {
+        [] => (0, 0),
+        [c @ (b'-' | b'+')] => (c, 0),
+        [n @ b'1'..=b'9'] => (0, n - b'0'),
+        [c @ (b'-' | b'+'), n @ b'1'..=b'9'] | [n @ b'1'..=b'9', c @ (b'-' | b'+')] => {
+            (c, n - b'0')
+        }
+        _ => return None,
+    };
+    Some(BlockStyle {
+        literal,
+        chomp,
+        width: width.into(),
+    })
 }
 
 /// Splits `key: value` at the first `: ` (or final `:`) outside quotes and
@@ -625,7 +713,7 @@ fn split_key(text: &str) -> Option<(&str, &str)> {
         return None;
     }
     while i < b.len() {
-        if b[i] == b':' && (i + 1 == b.len() || b[i + 1] == b' ') {
+        if b[i] == b':' && (i + 1 == b.len() || matches!(b[i + 1], b' ' | b'\t')) {
             let key = text[..i].trim_end();
             if key.is_empty() {
                 return None;
@@ -709,8 +797,16 @@ impl<'s> Flow<'s, '_> {
                         self.i += 1;
                         return Ok(Value::Array(items));
                     }
-                    items.push(self.value(depth + 1, true)?);
+                    let mut item = self.value(depth + 1, true)?;
                     self.ws();
+                    if self.b.get(self.i) == Some(&b':') {
+                        // `[key: value]` holds a mapping of one entry.
+                        self.i += 1;
+                        let value = self.value(depth + 1, true)?;
+                        item = Value::Object(vec![(key(item)?, value)]);
+                        self.ws();
+                    }
+                    items.push(item);
                     match self.b.get(self.i) {
                         Some(b',') => self.i += 1,
                         Some(b']') => {}
@@ -727,13 +823,7 @@ impl<'s> Flow<'s, '_> {
                         self.i += 1;
                         return Ok(Value::Object(entries));
                     }
-                    let key = match self.value(depth + 1, true)? {
-                        Value::String(s) => s,
-                        Value::Number(n) => n,
-                        Value::Bool(b) => b.to_string(),
-                        Value::Null => "null".to_owned(),
-                        _ => return Err(Error),
-                    };
+                    let key = key(self.value(depth + 1, true)?)?;
                     self.ws();
                     let value = if self.b.get(self.i) == Some(&b':') {
                         self.i += 1;
@@ -762,7 +852,8 @@ impl<'s> Flow<'s, '_> {
                     }
                     if c == b':'
                         && (self.i + 1 == self.b.len()
-                            || matches!(self.b[self.i + 1], b' ' | b',' | b']' | b'}') && in_flow)
+                            || matches!(self.b[self.i + 1], b' ' | b'\n' | b',' | b']' | b'}')
+                                && in_flow)
                     {
                         break;
                     }
@@ -795,7 +886,7 @@ impl<'s> Flow<'s, '_> {
             }
             if c == b':'
                 && (self.i + 1 == self.b.len()
-                    || matches!(self.b[self.i + 1], b' ' | b',' | b']' | b'}') && in_flow)
+                    || matches!(self.b[self.i + 1], b' ' | b'\n' | b',' | b']' | b'}') && in_flow)
             {
                 break;
             }
@@ -852,6 +943,13 @@ impl<'s> Flow<'s, '_> {
                         b'0' => out.push('\0'),
                         b'b' => out.push('\u{8}'),
                         b'f' => out.push('\u{c}'),
+                        b'a' => out.push('\u{7}'),
+                        b'v' => out.push('\u{b}'),
+                        b'e' => out.push('\u{1b}'),
+                        b'N' => out.push('\u{85}'),
+                        b'_' => out.push('\u{a0}'),
+                        b'L' => out.push('\u{2028}'),
+                        b'P' => out.push('\u{2029}'),
                         b'"' | b'\\' | b'/' | b' ' => out.push(c as char),
                         b'u' | b'x' | b'U' => {
                             let n = match c {
@@ -1073,6 +1171,47 @@ mod tests {
             r#"{"k":{"a":1,"b":["x","y"]},"z":1}"#
         );
         assert!(parse("a: [1, 2\nb: 3").is_err());
+    }
+
+    /// Expected values from js-yaml 4 with its JSON schema.
+    #[test]
+    fn reads_scalars_over_several_lines() {
+        for (yaml, expected) in [
+            (
+                "tags: [\n  it's, b]\nt: 1",
+                r#"{"tags":["it's","b"],"t":1}"#,
+            ),
+            ("a: [[x]\n]\nt: 1", r#"{"a":[["x"]],"t":1}"#),
+            ("a: |+\n\n", r#"{"a":"\n"}"#),
+            ("a: ['x\n  ] y', z]", r#"{"a":["x ] y","z"]}"#),
+            ("a: {b:\n\n  c}", r#"{"a":{"b":"c"}}"#),
+            ("a: 'x\n\n  y'", r#"{"a":"x\ny"}"#),
+            ("a: x\n\n\n  y\nb: 1", r#"{"a":"x\n\ny","b":1}"#),
+            ("a: \"x\\\n  y\"", r#"{"a":"xy"}"#),
+            ("a: >-\n  x\n  y\n\n  z", r#"{"a":"x y\nz"}"#),
+            ("a: >\n  x\n    y\n  z", r#"{"a":"x\n  y\nz\n"}"#),
+            ("a: >\n\n  x\n\n\n  y\n", r#"{"a":"\nx\n\ny\n"}"#),
+            ("a: |2\n    x\n", r#"{"a":"  x\n"}"#),
+            ("a: >1-\n  x", r#"{"a":" x"}"#),
+            ("- |2\n    x\n- |\n x", r#"["  x\n","x\n"]"#),
+        ] {
+            assert_eq!(json(yaml), expected, "{yaml:?}");
+        }
+    }
+
+    /// Expected values from js-yaml 4 with its JSON schema.
+    #[test]
+    fn reads_quotes_tabs_and_single_pairs() {
+        for (yaml, expected) in [
+            ("a: say \"x # y\"", r#"{"a":"say \"x"}"#),
+            ("a: &x \"x # y\"", r#"{"a":"x # y"}"#),
+            ("- 'x # y'", r#"["x # y"]"#),
+            ("a:\tb", r#"{"a":"b"}"#),
+            ("a: [a: 1, b]", r#"{"a":[{"a":1},"b"]}"#),
+            ("a: \"\\e\\_\"", "{\"a\":\"\\u001b\u{a0}\"}"),
+        ] {
+            assert_eq!(json(yaml), expected, "{yaml:?}");
+        }
     }
 
     #[test]
