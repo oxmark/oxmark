@@ -297,3 +297,25 @@ fn ordinary_copies_are_kept() {
     assert_eq!(html.matches("<b x=\"xxx").count(), 2_000);
     assert_eq!(html.matches("<a href=").count(), 5_000);
 }
+
+/// Long lists of keys and anchors, searched many times.
+#[test]
+fn lookups() {
+    let keys = |n: usize| (0..n).map(|i| format!("k{i}: 1\n")).collect::<String>();
+    check(
+        "bindings to many keys",
+        &format!(
+            "---\n{}---\n{}",
+            keys(40_000),
+            rep(
+                ":b{:x=\"frontmatter.k39999\"} :b{:x=\"frontmatter.none\"} ",
+                20_000
+            )
+        ),
+    );
+    let anchors: String = (0..40_000).map(|i| format!("k{i}: &a{i} 1\n")).collect();
+    let aliases = rep("- *a0\n", 40_000);
+    let input = format!("---\n{anchors}l:\n{aliases}---\n:b{{:x=\"frontmatter.l.39999\"}}");
+    check("aliases to many anchors", &input);
+    assert_eq!(oxmark::to_html(&input), "<b x=\"1\"></b>\n");
+}

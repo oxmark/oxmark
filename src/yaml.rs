@@ -7,7 +7,7 @@
 //! Comark uses. Anything else is an error, and the caller keeps the text as
 //! it is.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 
 /// A YAML value.
@@ -92,9 +92,7 @@ type Result<T> = std::result::Result<T, Error>;
 
 /// The values of `&anchor`s, for `*alias`es.
 struct Anchors {
-    /// Documents hold few anchors: a list beats a map, and costs nothing
-    /// when there are none.
-    values: Vec<(String, Value)>,
+    values: HashMap<String, Value>,
     /// What aliases may still copy, in nodes and string bytes: a few nested
     /// aliases would otherwise expand to gigabytes ("billion laughs").
     budget: usize,
@@ -103,19 +101,13 @@ struct Anchors {
 impl Anchors {
     fn new(src_len: usize) -> Self {
         Anchors {
-            values: Vec::new(),
+            values: HashMap::new(),
             budget: src_len.saturating_mul(64).saturating_add(64 * 1024),
         }
     }
 
     fn alias(&mut self, name: &str) -> Result<Value> {
-        // The latest anchor of a name wins.
-        let (_, value) = self
-            .values
-            .iter()
-            .rev()
-            .find(|(n, _)| n == name)
-            .ok_or(Error)?;
+        let value = self.values.get(name).ok_or(Error)?;
         self.budget = self.budget.checked_sub(weight(value)).ok_or(Error)?;
         Ok(value.clone())
     }
@@ -151,7 +143,8 @@ impl Anchors {
             return Err(Error);
         }
         if let Some(name) = props.anchor {
-            self.values.push((name.to_owned(), value.clone()));
+            // The latest anchor of a name wins.
+            self.values.insert(name.to_owned(), value.clone());
         }
         Ok(value)
     }
@@ -1144,6 +1137,7 @@ mod tests {
             json("list:\n- &i one\n- *i\n- &m\n  x: 1\n- *m"),
             r#"{"list":["one","one",{"x":1},{"x":1}]}"#
         );
+        assert_eq!(json("[&q 1, *q, &q 2, *q]"), "[1,1,2,2]");
         assert_eq!(json("a: [&q 3, *q]"), r#"{"a":[3,3]}"#);
         assert_eq!(
             json("a: &x |\n  text\nb: *x"),

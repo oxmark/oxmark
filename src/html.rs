@@ -532,6 +532,16 @@ impl<'o, 'w> Renderer<'o, 'w> {
         if self.spent == usize::MAX {
             return None;
         }
+        let mut searched = 0;
+        let value = self.find(path, &mut searched);
+        // Many bindings to a long list of keys cost time, not output.
+        self.spend(searched)?;
+        value
+    }
+
+    /// Finds the value of a binding, adding the entries it had to search to
+    /// `searched`.
+    fn find(&mut self, path: &str, searched: &mut usize) -> Option<Value> {
         let mut parts = path.split('.');
         let root = parts.next()?;
         let mut current = match root {
@@ -545,17 +555,24 @@ impl<'o, 'w> Renderer<'o, 'w> {
                 let key = parts.next()?;
                 match self.scopes.last()? {
                     Scope::Plain(attrs) if parts.next().is_none() => {
+                        *searched += attrs.0.len();
                         return attrs.get(key).map(|v| Value::String(v.to_owned()));
                     }
                     Scope::Plain(_) => return None,
-                    Scope::Resolved(scope) => &scope.iter().find(|(k, _)| *k == key)?.1,
+                    Scope::Resolved(scope) => {
+                        *searched += scope.len();
+                        &scope.iter().find(|(k, _)| *k == key)?.1
+                    }
                 }
             }
             _ => return None,
         };
         for part in parts {
             current = match current {
-                Value::Object(entries) => &entries.iter().find(|(k, _)| k == part)?.1,
+                Value::Object(entries) => {
+                    *searched += entries.len();
+                    &entries.iter().find(|(k, _)| k == part)?.1
+                }
                 Value::Array(items) => items.get(part.parse::<usize>().ok()?)?,
                 _ => return None,
             };
