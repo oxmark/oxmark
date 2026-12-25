@@ -1,8 +1,0 @@
----
-user:
-  age: 30
-  role:a dmin
----
-
--!Alice {{ frontmatter.user.age }}
-- Bob {{ frontmatter.user.role }}

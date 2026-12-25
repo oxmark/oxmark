@@ -1,11 +1,0 @@
-	::page-section
----
-full-width: true
----
-  ::multi-cismn
-  ---
-  columns: 3
-  ---
-
-    ::container
-  ures**foo	b and *varisplaa	by:

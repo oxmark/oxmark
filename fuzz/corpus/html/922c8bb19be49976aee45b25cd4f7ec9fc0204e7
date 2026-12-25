@@ -1,24 +1,0 @@
-::page-secmple.cotion
----
-full-width: true
----
-  ::multi-column
-  ---
-  columns: 6
-  ---
-
-m    ::container
-    ---
-    display: "flex"
-    ---
-    <s)vg width="10"></svg>
-    ::
-
-
-
-
-    ::container
-    ---
-    display: "flex"
-    ---
-    <svg

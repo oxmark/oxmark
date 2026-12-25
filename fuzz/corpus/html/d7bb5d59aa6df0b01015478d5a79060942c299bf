@@ -1,6 +1,0 @@
----
-user:
-  name:se Ada
----
-
-Hello :badge{:label="ter.user.name"}!

@@ -1,6 +1,0 @@
----
-user:
-  naa
----
-
-Hello :badge{:label="frontmatter.user.nmatt}!

@@ -1,23 +1,0 @@
-::page-section
----
-full-width: true
----
-  ::multi-column
-  ---
-  columns:  ::multi-column
-  ---
-  columns: 6
-  ---
-
-
-
-    ::containerg wid:
-
-
-
-
-    ::container
-  ="10"></svg>
-    ::
-  ::
-::

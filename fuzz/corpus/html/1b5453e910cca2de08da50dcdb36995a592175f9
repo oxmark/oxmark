@@ -1,8 +1,0 @@
----
-user:
-  age: 30
-  role: admin
----
-
-- Alice {{ frontmatter.user.age }}
-- Bob {{ fror.user.role }}

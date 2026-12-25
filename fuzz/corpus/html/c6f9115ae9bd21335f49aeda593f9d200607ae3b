@@ -1,5 +1,0 @@
-```rust [main.rs] {1-4}
-fn main() = 10;
-    println!("Sum: {}", x + y);
-}
-```

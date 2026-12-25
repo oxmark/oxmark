@@ -1,8 +1,0 @@
-]::tabs
-  :::tabs-Item{,abel="Code"}
-```mdc
-  ::accordion
-  ::
-```
- ::
-::
