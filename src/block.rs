@@ -2040,7 +2040,7 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             Kind::ThematicBreak => Block::ThematicBreak,
             Kind::BlockQuote => {
                 let mut children = self.convert_children(idx);
-                let alert = if self.opts.alerts {
+                let alert = if self.may_be_alert(idx) {
                     take_alert(&mut children)
                 } else {
                     None
@@ -2118,6 +2118,20 @@ impl<'a, 'o> BlockParser<'a, 'o> {
             }
             Kind::Slot(_) | Kind::Props(_) => unreachable!("converted by their parent"),
         }
+    }
+
+    /// Whether a block quote may be a GFM alert, which [`take_alert`]
+    /// recognizes from its inline content: an escaped `\[` is text there.
+    fn may_be_alert(&self, idx: usize) -> bool {
+        self.opts.alerts
+            && self.nodes[idx].children.iter().next().is_some_and(|&c| {
+                matches!(self.nodes[c].kind, Kind::Paragraph)
+                    && self.nodes[c]
+                        .content
+                        .text(self.src)
+                        .trim_start()
+                        .starts_with('[')
+            })
     }
 
     fn convert_item(&self, idx: usize) -> ast::ListItem<'a> {
@@ -2814,7 +2828,7 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
             Kind::Paragraph => !self.braces(idx),
             Kind::ThematicBreak => true,
             Kind::BlockQuote => {
-                !self.alert(idx) && node.children.iter().all(|&c| self.direct_or_leaf(c))
+                !self.p.may_be_alert(idx) && node.children.iter().all(|&c| self.direct_or_leaf(c))
             }
             Kind::List(_) => node.children.iter().all(|&item| {
                 !self.task(item)
@@ -2834,20 +2848,6 @@ impl<'a, 'h> Direct<'_, 'a, '_, 'h> {
             self.p.nodes[idx].kind,
             Kind::Heading(_) | Kind::CodeBlock(_) | Kind::HtmlBlock(_) | Kind::Table(_)
         ) || self.direct(idx)
-    }
-
-    /// Whether a block quote may be a GFM alert, which the conversion
-    /// recognizes from its inline content.
-    fn alert(&self, idx: usize) -> bool {
-        self.p.opts.alerts
-            && self.p.nodes[idx].children.iter().next().is_some_and(|&c| {
-                matches!(self.p.nodes[c].kind, Kind::Paragraph)
-                    && self.p.nodes[c]
-                        .content
-                        .text(self.p.src)
-                        .trim_start()
-                        .starts_with('[')
-            })
     }
 
     /// Whether a list item is a task list item, as `convert_item` decides.
