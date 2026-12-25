@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/oxmark/oxmark/compare/v0.8.0...v0.8.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* bound copied output, align both rendering paths and read more YAML ([#63](https://github.com/oxmark/oxmark/issues/63)) ([58b6cda](https://github.com/oxmark/oxmark/commit/58b6cda95eae8425cb67599a10026cb392a8575f)), refs [#49](https://github.com/oxmark/oxmark/issues/49)
+
 ## [0.8.0](https://github.com/oxmark/oxmark/compare/v0.7.0...v0.8.0) (2026-12-22)
 
 
