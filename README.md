@@ -272,9 +272,11 @@ let svg = oxmark::oxmaid::RenderOptions::default();
 let html = oxmark::HtmlOptions { mermaid: oxmark::Mermaid::Svg(&svg), ..Default::default() };
 ```
 
-Diagrams look like Mermaid 12's. For Mermaid 13's, enable the `mermaid13`
-feature and start from `oxmaid::RenderOptions::mermaid13()`. The feature adds
-several megabytes to a binary.
+Diagrams look like Mermaid 13's, whose default theme draws every type in the
+Neo look; a diagram picks another one with `theme` in its configuration. For
+Mermaid 12's output, enable the `mermaid12` feature and start from
+`oxmaid::RenderOptions::mermaid12()`. The feature adds several megabytes to a
+binary.
 
 The SVG is safe to inline: oxmaid escapes text and attributes, keeps only
 plain inline tags (`<b>`, `<em>`...) in labels, turns `javascript:` links

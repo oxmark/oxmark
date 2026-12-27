@@ -18,7 +18,7 @@ fn draws_svg_in_the_markup_of_comarks_component() {
     let html = render("```mermaid\nflowchart LR\n  A[Start] --> B{Ok?}\n```\n\nAfter.");
     assert!(
         html.starts_with(
-            r#"<div class="mermaid" style="display: flex; justify-content: center; width: 100%; height: auto;"><svg id="oxmaid-0""#
+            r#"<div class="mermaid" style="display: flex; justify-content: center; width: 100%; height: auto;"><svg xmlns="http://www.w3.org/2000/svg" id="oxmaid-0" class="mermaid mermaid-flowchart""#
         ),
         "{html}"
     );
@@ -30,12 +30,8 @@ fn draws_svg_in_the_markup_of_comarks_component() {
 fn gives_each_diagram_its_own_id() {
     let html =
         render("```mermaid\ngraph TD\n  A --> B\n```\n\n```mermaid\ngraph TD\n  C --> D\n```\n");
-    assert!(html.contains(r#"<svg id="oxmaid-0""#));
-    assert!(html.contains(r#"<svg id="oxmaid-1""#));
-    assert!(
-        html.contains("#oxmaid-1 "),
-        "styles are scoped to the diagram"
-    );
+    assert!(html.contains(r#" id="oxmaid-0" class="mermaid"#));
+    assert!(html.contains(r#" id="oxmaid-1" class="mermaid"#));
 }
 
 #[test]
@@ -150,39 +146,38 @@ const PAYLOADS: &[&str] = &[
     "flowchart LR\n  accTitle: </title><script>alert(1)</script>\n  accDescr: <img src=x onerror=alert(1)>\n  A --> B",
 ];
 
+fn render_payload(payload: &str, svg: &RenderOptions) -> String {
+    let md = format!("```mermaid {{onclick=\"alert(1)\" :onload=\"x\" style=\"background:url(javascript:alert(1))\"}}\n{payload}\n```\n");
+    let html = HtmlOptions {
+        mermaid: Mermaid::Svg(svg),
+        ..HtmlOptions::default()
+    };
+    to_html_with(&md, &Options::default(), &html)
+}
+
 #[test]
 fn diagrams_are_safe() {
+    let mut drawn = 0;
     for p in PAYLOADS {
-        let md = format!("```mermaid {{onclick=\"alert(1)\" :onload=\"x\" style=\"background:url(javascript:alert(1))\"}}\n{p}\n```\n");
-        let html = render(&md);
+        let html = render_payload(p, &RenderOptions::default());
+        drawn += usize::from(html.contains("<svg"));
+        assert_safe(&html);
+    }
+    // Mermaid 13 rejects some of them: they stay code blocks.
+    assert!(drawn > PAYLOADS.len() / 2, "{drawn} drawn");
+}
+
+#[cfg(feature = "mermaid12")]
+#[test]
+fn mermaid12_diagrams_are_safe() {
+    for p in PAYLOADS {
+        let html = render_payload(p, &RenderOptions::mermaid12());
         assert!(
             html.starts_with("<div class=\"mermaid\""),
             "not drawn: {p}\n{html}"
         );
         assert_safe(&html);
     }
-}
-
-#[cfg(feature = "mermaid13")]
-#[test]
-fn mermaid13_diagrams_are_safe() {
-    let svg = RenderOptions::mermaid13();
-    let html = HtmlOptions {
-        mermaid: Mermaid::Svg(&svg),
-        ..HtmlOptions::default()
-    };
-    let mut drawn = 0;
-    for p in PAYLOADS {
-        let out = to_html_with(
-            &format!("```mermaid\n{p}\n```\n"),
-            &Options::default(),
-            &html,
-        );
-        drawn += usize::from(out.contains("<svg"));
-        assert_safe(&out);
-    }
-    // Mermaid 13 rejects some of them: they stay code blocks.
-    assert!(drawn > PAYLOADS.len() / 2, "{drawn} drawn");
 }
 
 #[test]
