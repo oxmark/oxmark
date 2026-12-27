@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.8.1](https://github.com/oxmark/oxmark/compare/v0.8.0...v0.8.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* bound copied output, align both rendering paths and read more YAML ([#63](https://github.com/oxmark/oxmark/issues/63)) ([58b6cda](https://github.com/oxmark/oxmark/commit/58b6cda95eae8425cb67599a10026cb392a8575f)), refs [#49](https://github.com/oxmark/oxmark/issues/49)
+* **deps:** require oxmaid 0.7.1 and oxlight 0.3.4 ([#65](https://github.com/oxmark/oxmark/issues/65)) ([c02c0da](https://github.com/oxmark/oxmark/commit/c02c0dadeb95745e333c2629fbb3bc25906d2757))
+
 ## [0.8.0](https://github.com/oxmark/oxmark/compare/v0.7.0...v0.8.0) (2026-12-22)
 
 
