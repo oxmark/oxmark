@@ -7,7 +7,7 @@
 
 A fast Rust implementation of Comark (Markdown with components).
 
-**Documentation:** [oxmark.cigalis.fr](https://oxmark.cigalis.fr/rust/oxmark), with [guides](https://oxmark.cigalis.fr/guide/getting-started), the [Comark syntax](https://oxmark.cigalis.fr/rust/comark-syntax) and a [migration guide from Comark](https://oxmark.cigalis.fr/migrate/comark). API reference on [docs.rs](https://docs.rs/oxmark).
+**Documentation:** [oxmark.org](https://oxmark.org/rust/oxmark), with [guides](https://oxmark.org/guide/getting-started), the [Comark syntax](https://oxmark.org/rust/comark-syntax) and a [migration guide from Comark](https://oxmark.org/migrate/comark). API reference on [docs.rs](https://docs.rs/oxmark).
 
 > **Status:** early development. The parser passes the whole
 > [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) test suite
