@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/oxmark/oxmark/compare/v0.8.1...v0.9.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **mermaid:** the `mermaid` feature draws diagrams like Mermaid 13. The `mermaid13` feature is replaced by `mermaid12`, for `oxmaid::RenderOptions::mermaid12()`.
+
+### Features
+
+* **mermaid:** draw diagrams like Mermaid 13 ([#67](https://github.com/oxmark/oxmark/issues/67)) ([f4834bf](https://github.com/oxmark/oxmark/commit/f4834bfcf0a2f10c2a1aed601b1a2f38c5c9218b))
+* **mermaid:** update to oxmaid 0.9 ([#70](https://github.com/oxmark/oxmark/issues/70)) ([ed10434](https://github.com/oxmark/oxmark/commit/ed10434c548e7056e4c6f8e49e80cc81b65cbf24))
+
 ## [0.8.1](https://github.com/oxmark/oxmark/compare/v0.8.0...v0.8.1) (2026-12-26)
 
 
