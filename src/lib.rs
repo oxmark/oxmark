@@ -26,8 +26,8 @@
 //!   plugin (see [`Highlight`]).
 //! - `mermaid`: Mermaid diagrams drawn to SVG with
 //!   [oxmaid](https://github.com/oxmark/oxmaid) (see [`Mermaid`]).
-//! - `mermaid13`: `mermaid` with oxmaid's Mermaid 13 renderer, selected by
-//!   `oxmaid::RenderOptions::mermaid13()`.
+//! - `mermaid12`: `mermaid` with oxmaid's Mermaid 12 renderer too, selected by
+//!   `oxmaid::RenderOptions::mermaid12()`.
 //!
 //! [CommonMark 0.31.2]: https://spec.commonmark.org/0.31.2/
 //! [GitHub Flavored Markdown]: https://github.github.com/gfm/

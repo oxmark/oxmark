@@ -19,13 +19,13 @@ default = []
 highlight = ["dep:oxlight"]
 # Mermaid diagrams rendered to SVG with oxmaid.
 mermaid = ["dep:oxmaid"]
-# Also build oxmaid's Mermaid 13 renderer (`RenderOptions::mermaid13`), which adds
+# Also build oxmaid's Mermaid 12 renderer (`RenderOptions::mermaid12`), which adds
 # several megabytes to a binary.
-mermaid13 = ["mermaid", "oxmaid/mermaid13"]
+mermaid12 = ["mermaid", "oxmaid/mermaid12"]
 
 [dependencies]
 oxlight = { version = "0.3.4", optional = true }
-oxmaid = { version = "0.7.1", optional = true, default-features = false }
+oxmaid = { version = "0.8", optional = true, default-features = false }
 
 [dev-dependencies]
 serde_json = "1.0.154"
