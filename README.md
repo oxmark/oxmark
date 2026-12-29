@@ -278,6 +278,10 @@ Mermaid 12's output, enable the `mermaid12` feature and start from
 `oxmaid::RenderOptions::mermaid12()`. The feature adds several megabytes to a
 binary.
 
+A formula in a label (`$$x^2$$`) stays as text, unless your crate enables
+oxmaid's `math` feature: `oxmaid = { version = "0.9", default-features = false,
+features = ["math"] }`.
+
 The SVG is safe to inline: oxmaid escapes text and attributes, keeps only
 plain inline tags (`<b>`, `<em>`...) in labels, turns `javascript:` links
 into `about:blank`, and drops unsafe style values; the props of the fence go
