@@ -104,7 +104,14 @@ fn assert_safe(html: &str) {
         if inner.starts_with('/') {
             continue;
         }
-        let mut parts = inner.split_whitespace();
+        // Split at the spaces outside of quotes.
+        let mut quoted = false;
+        let mut parts = inner
+            .split(|c: char| {
+                quoted ^= c == '"';
+                !quoted && c.is_whitespace()
+            })
+            .filter(|part| !part.is_empty());
         let name = parts.next().unwrap_or("");
         assert!(
             !["image", "use", "animate", "set", "style"].contains(&name)
@@ -146,6 +153,15 @@ const PAYLOADS: &[&str] = &[
     "flowchart LR\n  accTitle: </title><script>alert(1)</script>\n  accDescr: <img src=x onerror=alert(1)>\n  A --> B",
 ];
 
+/// Diagram types that only Mermaid 13 has, or draws in its own way.
+const MERMAID_13_PAYLOADS: &[&str] = &[
+    "yaml\ntitle: <script>alert(1)</script>\nurl: \"javascript:alert(1)\"\nimg: \"<img src=x onerror=alert(1)>\"",
+    "json\n{\"<svg onload=alert(1)>\": \"<img src=x onerror=alert(1)>\", \"a\": \"javascript:alert(1)\"}",
+    "zenuml\n  title <script>alert(1)</script>\n  A->B: <img src=x onerror=alert(1)>\n  // <iframe srcdoc=x>\n  B->A: [x](javascript:alert(1))",
+    "C4Context\n  title <script>alert(1)</script>\n  Person(a, \"<img src=x onerror=alert(1)>\", \"<iframe srcdoc=x>\", $link=\"javascript:alert(1)\")",
+    "flowchart LR\n  mermaid one[\"<img src=x onerror=alert(1)>\"] {\n    flowchart LR\n      A[\"<script>alert(1)</script>\"] --> B\n      click A \"javascript:alert(1)\"\n  }\n  one --> C",
+];
+
 fn render_payload(payload: &str, svg: &RenderOptions) -> String {
     let md = format!("```mermaid {{onclick=\"alert(1)\" :onload=\"x\" style=\"background:url(javascript:alert(1))\"}}\n{payload}\n```\n");
     let html = HtmlOptions {
@@ -165,6 +181,14 @@ fn diagrams_are_safe() {
     }
     // Mermaid 13 rejects some of them: they stay code blocks.
     assert!(drawn > PAYLOADS.len() / 2, "{drawn} drawn");
+    for p in MERMAID_13_PAYLOADS {
+        let html = render_payload(p, &RenderOptions::default());
+        assert!(
+            html.starts_with("<div class=\"mermaid\""),
+            "not drawn: {p}\n{html}"
+        );
+        assert_safe(&html);
+    }
 }
 
 #[cfg(feature = "mermaid12")]
